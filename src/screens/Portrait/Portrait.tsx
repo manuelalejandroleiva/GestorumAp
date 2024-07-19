@@ -5,16 +5,17 @@ import { tw } from '@/lib'
 import { Avatar } from 'react-native-elements'
 import { colorpallet } from '@/src/color/color'
 import { ArrowFront } from '@/src/Icons/ButtonArrowFront'
-import PieChart from 'react-native-pie-chart'
+import { PieChart } from "react-native-gifted-charts"
+
 
 const Portrait = () => {
 
-    const widthAndHeight = 225
-    const series = [{ value: 1, label: 'A' },
-    { value: 1, label: 'B' },
-    { value: 4, label: 'C' },
-    { value: 8, label: 'D' },]
-    const sliceColor = ['#5CFE0B', '#7B3153', '#D49433', '#B132A9']
+    const pieData = [
+        { value: 8, color: '#B132A9', text: '8' },
+        { value: 1, color: '#5CFE0B', text: '1' },
+        { value: 1, color: '#7B3153', text: '1' },
+        { value: 4, color: '#D49433', text: '4' },
+    ];
     const [leyend, setLeyend] = useState([
         {
             color: '#B132A9',
@@ -61,50 +62,53 @@ const Portrait = () => {
 
                     <View style={tw`flex w-[346px]  items-center justify-around h-[364px] bg-[${colorpallet.graphcolor}] rounded-lg mt-4 shadow-md`}>
                         <PieChart
-                            widthAndHeight={widthAndHeight}
-                            series={series.map(item => item.value)}
+                            donut
                             
-                            sliceColor={sliceColor}
-                            
+                            showText
+                            textColor="white"
+                            radius={110}
+                            textSize={20}
+                            focusOnPress
+                            showValuesAsLabels
 
-                            coverRadius={0.50}
-                            coverFill={colorpallet.graphcolor}
+                            textBackgroundRadius={15}
+                            data={pieData}
                         />
 
                         <View style={tw`flex w-full flex-row ml-2 items-center justify-between`}>
                             <View style={tw`flex items-start justify-around w-[290px] mx-2`}>
-                            {leyend.map((s, index) => (
-                                <View key={index} style={tw`flex flex-row  items-center justify-around`}>
-                                    {/* Grupo de elementos */}
-                                    <View style={tw`flex flex-row mx-2 ${index.toString()==='2'?`right-1`:``} `}>
-                                        <View style={[tw`w-[12px] h-[9px] bg-[${s.color}]`, { marginTop: 4 }]} />
-                                        <Text style={tw`text-white font-semibold `}>{s.name}</Text>
-                                        
-                                    </View>
-                                    
-                                    <View style={tw`flex flex-row mx-2  `}>
-                                        
-                                        <View style={[tw`w-[12px] h-[9px] bg-[${s.color}]`, { marginTop: 4 }]} />
-                                        <Text style={tw`text-white font-semibold `}>{s.name}</Text>
-                                        
-                                    </View>
-                                    <View style={tw`flex flex-row mx-2 ${index.toString()==='2'?`pl-1`:``} `}>
-                                        
-                                        <View style={[tw`w-[12px] h-[9px] bg-[${s.color}]`, { marginTop: 4 }]} />
-                                        <Text style={tw`text-white font-semibold `}>{s.name}</Text>
-                                        
+                                {leyend.map((s, index) => (
+                                    <View key={index} style={tw`flex flex-row  items-center justify-around`}>
+                                        {/* Grupo de elementos */}
+                                        <View style={tw`flex flex-row mx-2 ${index.toString() === '2' ? `right-1` : ``} `}>
+                                            <View style={[tw`w-[12px] h-[9px] bg-[${s.color}]`, { marginTop: 4 }]} />
+                                            <Text style={tw`text-white font-semibold `}>{s.name}</Text>
+
+                                        </View>
+
+                                        <View style={tw`flex flex-row mx-2  `}>
+
+                                            <View style={[tw`w-[12px] h-[9px] bg-[${s.color}]`, { marginTop: 4 }]} />
+                                            <Text style={tw`text-white font-semibold `}>{s.name}</Text>
+
+                                        </View>
+                                        <View style={tw`flex flex-row mx-2 ${index.toString() === '2' ? `pl-1` : ``} `}>
+
+                                            <View style={[tw`w-[12px] h-[9px] bg-[${s.color}]`, { marginTop: 4 }]} />
+                                            <Text style={tw`text-white font-semibold `}>{s.name}</Text>
+
+                                        </View>
+
                                     </View>
 
-                                </View>
-                                
-                            ))}
+                                ))}
 
                             </View>
                             <TouchableOpacity style={tw`flex items-end justify-between mt-8 mr-4 pt-4`}>
-                            <ArrowFront background={colorpallet.textprimary} color={colorpallet.graphcolor}/>
+                                <ArrowFront background={colorpallet.textprimary} color={colorpallet.graphcolor} />
                             </TouchableOpacity>
 
-                            
+
                         </View>
 
 
