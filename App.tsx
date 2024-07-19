@@ -8,20 +8,18 @@ import { ToastProvider } from 'react-native-toast-notifications';
 import { NavigationContainer } from '@react-navigation/native';
 
 import { navigationRef } from './RootNavigation';
+import Routes from './src/routes/Routes';
 
 export default function App() {
   return (
-
-   
-
     <Provider store={store}>
       <StatusBar style="auto" />
-      {/* <ToastProvider>
+      <ToastProvider>
         <NavigationContainer ref={navigationRef} >
-          <Navigator />
+          <Routes />
         </NavigationContainer>
 
-      </ToastProvider> */}
+      </ToastProvider>
 
 
     </Provider>
