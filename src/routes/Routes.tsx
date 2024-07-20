@@ -98,26 +98,7 @@ const Routes = () => {
         </GestureHandlerRootView>
 
 
-        // <Stack.Navigator>
-        //     <Stack.Screen
-        //         name='Login'
-        //         component={Login}
-        //         options={{
-        //             headerShown:false
-        //         }}
-
-        //     />
-        //      <Stack.Screen
-        //         name='Start'
-        //         component={Portrait}
-        //         options={{
-        //             headerShown:false
-        //         }}
-
-        //     />
-
-
-        // </Stack.Navigator >
+       
     )
 }
 
