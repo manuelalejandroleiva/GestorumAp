@@ -49,7 +49,7 @@ export const Login = () => {
             <Buttons
               type='button'
               text='INICIAR SESIÓN'
-              onPress={() => navigates('Incidencias')} />
+              onPress={() => navigates('Inicio')} />
 
 
           </View>
