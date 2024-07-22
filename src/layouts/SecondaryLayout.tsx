@@ -7,29 +7,30 @@ import { Image } from 'react-native'
 import Animate from '../components/Animation/Animate'
 import { navigates } from '@/RootNavigation'
 import { DrawerActions, useNavigation } from '@react-navigation/native'
-import { createDrawerNavigator } from '@react-navigation/drawer'
+import { CustomDropdown as Dropdown } from '../components/Common/Dropdown'
 
 
 interface Props {
     children: ReactNode,
     text?: string
-  
+    drop?:boolean,
+
 }
 
-const SecondaryLayout = ({ children, text }: Props) => {
+const SecondaryLayout = ({ children, text ,drop=false }: Props) => {
 
-    
-    
+
+
     const navigation = useNavigation(); // Initialize navigation object
     const toggleDrawers = () => {
         navigation.dispatch(DrawerActions.toggleDrawer());
     };
-    
+
     return (
         <View style={tw`flex relative w-full items-center justify-between `}>
             <SafeAreaView style={[tw`flex w-full h-[200px] items-center justify-around pt-6 bg-[${colorpallet.primary}]`, { zIndex: 10 }]}>
                 <View style={tw`flex w-full flex-row items-center  justify-around `}>
-                    <TouchableOpacity style={tw`flex w-full items-center justify-around pr-10 `}>
+                    <TouchableOpacity style={tw`flex w-full items-center justify-around pr-10 `}  >
                         <ArrowBack />
                     </TouchableOpacity>
 
@@ -38,9 +39,13 @@ const SecondaryLayout = ({ children, text }: Props) => {
                         <View style={tw`flex w-full items-center justify-around pt-4
             `}>
                             <Text style={tw`text-[${colorpallet.textprimary}] `}> {text}</Text>
+                            
                         </View>
+                        {drop && <View style={tw`flex w-full items-center justify-around  px-8 top-6 `}>
+                                <Dropdown style={tw`flex w-[319px] h-[41px]`} placeholder='Filtrar Sucursales' placeholderTextColor={'#585858'} />
+                            </View>}
                     </View>
-                    <TouchableOpacity style={tw`flex w-full items-center justify-end pl-8  `} onPress={()=>toggleDrawers() }>
+                    <TouchableOpacity style={tw`flex w-full items-center justify-end pl-8  `} onPress={() => toggleDrawers()}>
                         <Collapse color='white' />
                     </TouchableOpacity>
                 </View>
@@ -48,8 +53,14 @@ const SecondaryLayout = ({ children, text }: Props) => {
 
 
 
+
+
+
+
+
             </SafeAreaView>
-            
+
+
             <View style={[tw`flex relative w-full h-[695px] bg-gray-300 items-center justify-between `, { zIndex: 11 }]}>
 
                 {children}

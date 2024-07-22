@@ -10,6 +10,8 @@ import { Avatar } from 'react-native-elements';
 import { Lines } from '../Icons/Line';
 import { Pencil } from '../Icons/Pencil';
 import { Collapse } from '../Icons';
+import { Home } from '../Icons/Home';
+import Incidencias from '../screens/Incidencias/Incidencias';
 
 
 const CustomDrawerContent = (props: any) => {
@@ -50,7 +52,7 @@ const CustomDrawerContent = (props: any) => {
             </View>
 
             <DrawerItemList {...props} />
-            <View style={tw`flex items-start justify-start mx-4 pt-4`}>
+            <View style={tw`flex items-start justify-start mx-4 pb-4`}>
                 <Text style={[tw`font-bold text-[#00ACAC] text-md`]}>Configuración general</Text>
                 <Text style={tw` text-sm  pt-4`}>Tema oscuro</Text>
 
@@ -74,16 +76,19 @@ const Routes = () => {
     const Drawer = createDrawerNavigator();
     return (
         <GestureHandlerRootView style={{ flex: 1 }} >
-            <Drawer.Navigator initialRouteName="Inicio" drawerContent={props => <CustomDrawerContent {...props} />} >
+            <Drawer.Navigator initialRouteName="Login" drawerContent={props => <CustomDrawerContent {...props} />} >
 
-                <Drawer.Screen name="Inicio" component={Login} options={{
-                    headerShown: false
+               
+
+                <Drawer.Screen name="Inicio" component={Portrait} options={{
+                    headerShown: false,
+
                 }} />
                 <Drawer.Screen name="Enrolar empleados" component={Portrait} options={{
                     headerShown: false
                 }} />
 
-                <Drawer.Screen name="Incidencias" component={Portrait} options={{
+                <Drawer.Screen name="Incidencias" component={Incidencias} options={{
                     headerShown: false
                 }} />
                 <Drawer.Screen name="Documentación" component={Portrait} options={{
@@ -92,13 +97,18 @@ const Routes = () => {
                 <Drawer.Screen name="Registro facial" component={Portrait} options={{
                     headerShown: false
                 }} />
+                 <Drawer.Screen name="Login" component={Login} options={{
+                    headerShown: false,
+                    drawerLabel: () => null, // Oculta el ítem en el drawer
+
+                }} />
 
 
             </Drawer.Navigator>
         </GestureHandlerRootView>
 
 
-       
+
     )
 }
 
