@@ -6,6 +6,7 @@ import { Avatar } from 'react-native-elements'
 import { colorpallet } from '@/src/color/color'
 import { ArrowFront } from '@/src/Icons/ButtonArrowFront'
 import { PieChart } from "react-native-gifted-charts"
+import { navigates } from '@/RootNavigation'
 
 
 const Portrait = () => {
@@ -54,8 +55,12 @@ const Portrait = () => {
 
                     </View>
                     <View style={tw`flex w-[346px] flex-row items-center justify-around h-[60px] bg-[${colorpallet.textprimary}] rounded-lg mt-4 shadow-md`}>
+
                         <Text style={tw`text-base font-semibold text-white`}> REGISTRAR ASISTENCIA</Text>
-                        <ArrowFront color='#5A646E' />
+                        <TouchableOpacity onPress={()=>navigates('code')} >
+                            <ArrowFront color='#5A646E' />
+                        </TouchableOpacity>
+
 
                     </View>
 
@@ -63,7 +68,7 @@ const Portrait = () => {
                     <View style={tw`flex w-[346px]  items-center justify-around h-[364px] bg-[${colorpallet.graphcolor}] rounded-lg mt-4 shadow-md`}>
                         <PieChart
                             donut
-                            
+
                             showText
                             textColor="white"
                             radius={110}
