@@ -19,7 +19,7 @@
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"
       },
-      "package": "com.movilizandoideas.Gestorum"
+      "package": "com.movilizandoideas.gestorum"
     },
     "web": {
       "favicon": "./assets/favicon.png"
