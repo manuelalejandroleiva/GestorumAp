@@ -12,6 +12,8 @@ import { useDeviceContext } from "twrnc";
 
 import tw from "@/lib/tailwind";
 import { colorpallet } from "@/src/color/color";
+import ArrowFront from "@/src/Icons/ArrowFront";
+import ArrowFronts from "@/src/Icons/ArrowFront";
 
 
 export const CustomButton = (
@@ -23,6 +25,7 @@ export const CustomButton = (
       color?: string;
       text_color?: string;
       text:string;
+      icon?:boolean;
     }
 ) => {
   useDeviceContext(tw);
@@ -74,8 +77,12 @@ export const CustomButton = (
         ]}
       >
         
-        <View style={tw`flex items-center justify-center flex-row-reverse mx-2  `}>
+        <View style={tw`flex w-full flex-row items-center justify-center    `}>
           <Text style={textStyle}>{props.text}</Text>
+          <View style={tw`flex items-end justify-end left-12 `}>
+          {props.icon && <ArrowFronts  /> }
+          </View>
+          
 
         </View>
       </TouchableOpacity>

@@ -13,7 +13,8 @@ export function getTime() {
     hours = hours ? hours : 12; // Si es 0, cambiar a 12 (medianoche)
 
     // Formatear los minutos para tener siempre dos dígitos
-    minutes = minutes < 10 ? +'0' + minutes : minutes;
+    //@ts-ignore
+    minutes = minutes < 10 ? '0' + minutes.toString(): minutes.toString();
 
     // Construir la cadena de tiempo en formato deseado
     const time = `${hours}:${minutes} ${ampm}`;
