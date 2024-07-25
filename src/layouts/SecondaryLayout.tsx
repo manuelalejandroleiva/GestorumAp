@@ -8,16 +8,19 @@ import Animate from '../components/Animation/Animate'
 import { navigates } from '@/RootNavigation'
 import { DrawerActions, useNavigation } from '@react-navigation/native'
 import { CustomDropdown as Dropdown } from '../components/Common/Dropdown'
+import TextInput from '../components/Common/TextInput'
+import Lupa from '../Icons/Lupa'
 
 
 interface Props {
     children: ReactNode,
     text?: string
-    drop?:boolean,
+    drop?: boolean,
+    inputText?: boolean
 
 }
 
-const SecondaryLayout = ({ children, text ,drop=false }: Props) => {
+const SecondaryLayout = ({ children, text, drop = false, inputText = false }: Props) => {
 
 
 
@@ -39,11 +42,20 @@ const SecondaryLayout = ({ children, text ,drop=false }: Props) => {
                         <View style={tw`flex w-full items-center justify-around pt-4
             `}>
                             <Text style={tw`text-[${colorpallet.textprimary}] `}> {text}</Text>
-                            
+
                         </View>
-                        {drop && <View style={tw`flex w-full items-center justify-around  px-8 top-6 `}>
-                                <Dropdown style={tw`flex w-[319px] h-[41px]`} placeholder='Filtrar Sucursales' placeholderTextColor={'#585858'} />
-                            </View>}
+                        {drop ? <View style={tw`flex w-full items-center justify-around  px-8 top-6 `}>
+                            <Dropdown style={tw`flex w-[319px] h-[41px]`} placeholder='Filtrar Sucursales' placeholderTextColor={'#585858'} />
+                        </View> : inputText ? <View style={tw`flex w-[350px] items-center justify-around rounded-lg  px-8 bottom-4 `}>
+                            <TextInput
+                                
+                                type='email'
+                                leftIcon={<Lupa color='#474A56' />}
+                                style={tw`rounded border-2 `}
+                                placeholder="Buscar Empleado"
+
+                            />
+                        </View> : ``}
                     </View>
                     <TouchableOpacity style={tw`flex w-full items-center justify-end pl-8  `} onPress={() => toggleDrawers()}>
                         <Collapse color='white' />

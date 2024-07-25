@@ -10,12 +10,18 @@ import { getTime } from '@/lib/utils'
 import { useAppDispatch, useAppSelector } from '@/src/Store/hooks'
 import { setTIme } from '@/src/Store/time.store';
 import { RootState } from '@/src/Store'
+import { CustomButton as Buttons } from '@/src/components/Common/Button'
+import { navigates } from '@/RootNavigation'
 
 
 const Asistencia = () => {
 
     const dispatch = useAppDispatch()
     const data = useAppSelector((state: RootState) => state.timeSlice);
+
+    const saveData=()=>{
+        navigates('code')
+    }
 
     return (
 
@@ -61,7 +67,7 @@ const Asistencia = () => {
                     </View>
                     <View style={tw`flex-grow-1 w-full flex-row items-center justify-between `}>
                         <TouchableOpacity style={{
-                            ...tw`flex flex-row w-[151.64px] h-[60px] items-center justify-start px-4  rounded px-2 mx-2 ${data.reg_entrada_e ? `bg-yellow-500`:``}`,
+                            ...tw`flex flex-row w-[151.64px] h-[60px] items-center justify-start px-4  rounded px-2 mx-2 ${data.reg_entrada_e ? `bg-yellow-500` : ``}`,
                             elevation: 4, // Ajusta este valor para cambiar la elevación y por lo tanto la profundidad de la sombra
                         }} onPress={() =>
                             dispatch(setTIme({ reg_entrada_e: getTime() }))
@@ -75,7 +81,7 @@ const Asistencia = () => {
                             </View>
                         </TouchableOpacity>
                         <TouchableOpacity style={{
-                            ...tw`flex flex-row w-[151.64px] h-[60px] items-center justify-start px-4  rounded px-2 mx-2 ${data.reg_entrada_s ? `bg-yellow-500`:``}`,
+                            ...tw`flex flex-row w-[151.64px] h-[60px] items-center justify-start px-4  rounded px-2 mx-2 ${data.reg_entrada_s ? `bg-yellow-500` : ``}`,
                             elevation: 4, // Ajusta este valor para cambiar la elevación y por lo tanto la profundidad de la sombra
                         }} onPress={() =>
                             dispatch(setTIme({ reg_entrada_s: getTime() }))
@@ -96,7 +102,7 @@ const Asistencia = () => {
                     </View>
                     <View style={tw`flex-grow-1 w-full flex-row items-center justify-between `}>
                         <TouchableOpacity style={{
-                            ...tw`flex flex-row w-[151.64px] h-[60px] items-center justify-start px-4  rounded px-2 mx-2  ${data.reg_comida ? `bg-yellow-500`:``}`,
+                            ...tw`flex flex-row w-[151.64px] h-[60px] items-center justify-start px-4  rounded px-2 mx-2  ${data.reg_comida ? `bg-yellow-500` : ``}`,
                             elevation: 4, // Ajusta este valor para cambiar la elevación y por lo tanto la profundidad de la sombra
                         }} onPress={() =>
                             dispatch(setTIme({ reg_comida: getTime() }))
@@ -110,7 +116,7 @@ const Asistencia = () => {
                             </View>
                         </TouchableOpacity>
                         <TouchableOpacity style={{
-                            ...tw`flex flex-row w-[155.64px] h-[60px] items-center justify-start px-4  rounded px-2 mx-2 ${data.reg_descanso_c ? `bg-yellow-500`:``} `,
+                            ...tw`flex flex-row w-[155.64px] h-[60px] items-center justify-start px-4  rounded px-2 mx-2 ${data.reg_descanso_c ? `bg-yellow-500` : ``} `,
                             elevation: 4, // Ajusta este valor para cambiar la elevación y por lo tanto la profundidad de la sombra
                         }} onPress={() =>
                             dispatch(setTIme({ reg_descanso_c: getTime() }))
@@ -131,7 +137,7 @@ const Asistencia = () => {
                     </View>
                     <View style={tw`flex-grow-1 w-full flex-row items-center justify-between `}>
                         <TouchableOpacity style={{
-                            ...tw`flex flex-row w-[155.64px] h-[60px] items-center justify-start px-4  rounded px-2 mx-2 ${data.reg_t_ext_entrada ? `bg-yellow-500`:``} `,
+                            ...tw`flex flex-row w-[155.64px] h-[60px] items-center justify-start px-4  rounded px-2 mx-2 ${data.reg_t_ext_entrada ? `bg-yellow-500` : ``} `,
                             elevation: 4, // Ajusta este valor para cambiar la elevación y por lo tanto la profundidad de la sombra
                         }} onPress={() => {
                             dispatch(setTIme({ reg_t_ext_entrada: getTime() }))
@@ -145,7 +151,7 @@ const Asistencia = () => {
                             </View>
                         </TouchableOpacity>
                         <TouchableOpacity style={{
-                            ...tw`flex flex-row w-[155.64px] h-[60px] items-center justify-start px-4  rounded px-2 mx-2 ${data.reg_t_ext_salida ? `bg-yellow-500`:``}`,
+                            ...tw`flex flex-row w-[155.64px] h-[60px] items-center justify-start px-4  rounded px-2 mx-2 ${data.reg_t_ext_salida ? `bg-yellow-500` : ``}`,
                             elevation: 4, // Ajusta este valor para cambiar la elevación y por lo tanto la profundidad de la sombra
                         }} onPress={() => {
                             dispatch(setTIme({ reg_t_ext_salida: getTime() }))
@@ -164,11 +170,19 @@ const Asistencia = () => {
                     <View style={tw`pt-4`}>
 
                     </View>
+                </View>
 
-
-
+                <View style={tw`flex w-[360px] pt-4`}>
+                    <Buttons
+                        color='#FF5B57'
+                        type='button'
+                        text='SIGUIENTE EMPLEADO'
+                        icon
+                        onPress={() => saveData()} />
 
                 </View>
+
+
 
 
 

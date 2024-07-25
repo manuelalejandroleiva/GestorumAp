@@ -14,6 +14,7 @@ import { Home } from '../Icons/Home';
 import Incidencias from '../screens/Incidencias/Incidencias';
 import Qrcode from '../screens/QRcode/Qrcode';
 import Asistencia from '../screens/Asistencia/Asistencia';
+import Enrolar from '../screens/EnrolarEmpleados/Enrolar';
 
 
 const CustomDrawerContent = (props: any) => {
@@ -86,7 +87,7 @@ const Routes = () => {
                     headerShown: false,
 
                 }} />
-                <Drawer.Screen name="Enrolar empleados" component={Portrait} options={{
+                <Drawer.Screen name="Enrolar empleados" component={Enrolar} options={{
                     headerShown: false
                 }} />
 
