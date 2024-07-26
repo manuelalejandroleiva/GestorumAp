@@ -15,6 +15,8 @@ import Incidencias from '../screens/Incidencias/Incidencias';
 import Qrcode from '../screens/QRcode/Qrcode';
 import Asistencia from '../screens/Asistencia/Asistencia';
 import Enrolar from '../screens/EnrolarEmpleados/Enrolar';
+import Signature from '../screens/Asistencia/Signature';
+import Signatures from '../screens/Asistencia/Signature';
 
 
 const CustomDrawerContent = (props: any) => {
@@ -55,14 +57,14 @@ const CustomDrawerContent = (props: any) => {
             </View>
 
             <DrawerItemList {...props} />
-            <View style={tw`flex items-start justify-start mx-4 bottom-17`}>
+            <View style={tw`flex items-start justify-start mx-4 bottom-25`}>
                 <Text style={[tw`font-bold text-[#00ACAC] text-md`]}>Configuración general</Text>
                 <Text style={tw` text-sm  pt-4`}>Tema oscuro</Text>
 
 
             </View>
 
-            <View style={tw`flex items-start justify-start mx-4 bottom-10`}>
+            <View style={tw`flex items-start justify-start mx-4 bottom-18`}>
                 <Text style={[tw`font-bold text-[#00ACAC] text-md`]}>Versión de app: V 2.5.2</Text>
 
                 <Text style={tw` text-sm text-[#005189]  pt-4`}>Cerrar sesión</Text>
@@ -111,6 +113,11 @@ const Routes = () => {
 
                 }} />
                  <Drawer.Screen name="Asistencia" component={Asistencia} options={{
+                    headerShown: false,
+                    drawerLabel: () => null, // Oculta el ítem en el drawer
+
+                }} />
+                 <Drawer.Screen name="Signature" component={Signatures} options={{
                     headerShown: false,
                     drawerLabel: () => null, // Oculta el ítem en el drawer
 

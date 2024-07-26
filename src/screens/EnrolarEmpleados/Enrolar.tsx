@@ -9,35 +9,49 @@ import ArrowLeft from '@/src/Icons/ArrowLeft'
 import { InfinityScroll } from '@/src/components/InfinityScroll'
 import { Avatar } from 'react-native-elements'
 import GreenButton from '@/src/Icons/GreenButton'
+import { navigates } from '@/RootNavigation'
 
 
 const Enrolar = () => {
 
     const [rollState, setRollState] = useState<boolean>(false)
-    const [dataState, setDataState] = useState([{
+    const [dataState] = useState([{
+        id:1,
         name: 'José Antonio Pérez Ruíz',
         state: 'R',
-
         rol: 'Team Member | Operaciones JIB'
     }, {
-        name: 'José Antonio Pérez Ruíz',
+        id:2,
+        name: 'José Antonio',
         state: 'NR',
-
+        rol: 'Team Member | Operaciones JIB'
+    },
+    {
+        id:3,
+        name: 'José Antonio Carlos Ruis',
+        state: 'NR',
         rol: 'Team Member | Operaciones JIB'
     }])
+    const [dataStatecopy, setDataStateCopy] = useState(dataState);
 
-    const [filterState, setFilterState] = useState<string| null>(null);
+
+
+
 
     // Función para alternar el filtro
     const FilterRolState = () => {
-       
+
+        setDataStateCopy(!rollState ? dataState.filter(x => x.state === 'NR') : dataState.filter(x => x.state === 'R'));
+
         setRollState(!rollState)
+        
     };
 
-  
+
 
     const renderItem = ({ item }: any) => (
-        <TouchableOpacity style={tw`flex  w-[368px] h-[80px]  bg-white rounded-lg items-center justify-around  mt-4 shadow-lg`}>
+        <TouchableOpacity style={tw`flex  w-[368px] h-[80px]  bg-white rounded-lg items-center justify-around  mt-4 shadow-lg`} 
+        onPress={()=>navigates('Signature')}>
             <View style={tw`flex w-full  items-start flex-row justify-around`}>
                 <Avatar
                     size={10}
@@ -108,7 +122,7 @@ const Enrolar = () => {
             </View>
 
             <InfinityScroll
-                data={dataState}
+                data={dataStatecopy}
                 Component={renderItem} />
 
 
