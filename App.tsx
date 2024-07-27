@@ -6,6 +6,7 @@ import { store } from './src/Store';
 import React from 'react';
 import { ToastProvider } from 'react-native-toast-notifications';
 import { NavigationContainer } from '@react-navigation/native';
+import { ModalPortal } from "react-native-modals";
 
 import { navigationRef } from './RootNavigation';
 import Routes from './src/routes/Routes';
@@ -20,6 +21,8 @@ export default function App() {
         </NavigationContainer>
 
       </ToastProvider>
+
+      <ModalPortal />
 
 
     </Provider>
