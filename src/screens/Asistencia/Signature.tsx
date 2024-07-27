@@ -19,16 +19,7 @@ const Signatures = () => {
         const path = FileSystem.cacheDirectory + "sign.png";
 
 
-        FileSystem.writeAsStringAsync(
-            path,
-            signature.replace("data:image/png;base64,", ""),
-
-            { encoding: FileSystem.EncodingType.Base64 }
-        )
-            //@ts-ignore
-            .then(() => FileSystem.getInfoAsync(path))
-            .then(console.log)
-            .catch(console.error);
+        ref.current?.readSignature();
 
     };
 

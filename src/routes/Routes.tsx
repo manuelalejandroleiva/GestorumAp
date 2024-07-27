@@ -17,6 +17,7 @@ import Asistencia from '../screens/Asistencia/Asistencia';
 import Enrolar from '../screens/EnrolarEmpleados/Enrolar';
 import Signature from '../screens/Asistencia/Signature';
 import Signatures from '../screens/Asistencia/Signature';
+import IncidenciasPrincipal from '../screens/Incidencias/IncidenciasPrincipal';
 
 
 const CustomDrawerContent = (props: any) => {
@@ -57,14 +58,14 @@ const CustomDrawerContent = (props: any) => {
             </View>
 
             <DrawerItemList {...props} />
-            <View style={tw`flex items-start justify-start mx-4 bottom-25`}>
+            <View style={tw`flex items-start justify-start mx-4 mt-4`}>
                 <Text style={[tw`font-bold text-[#00ACAC] text-md`]}>Configuración general</Text>
                 <Text style={tw` text-sm  pt-4`}>Tema oscuro</Text>
 
 
             </View>
 
-            <View style={tw`flex items-start justify-start mx-4 bottom-18`}>
+            <View style={tw`flex items-start justify-start mx-4 mt-4 `}>
                 <Text style={[tw`font-bold text-[#00ACAC] text-md`]}>Versión de app: V 2.5.2</Text>
 
                 <Text style={tw` text-sm text-[#005189]  pt-4`}>Cerrar sesión</Text>
@@ -93,7 +94,7 @@ const Routes = () => {
                     headerShown: false
                 }} />
 
-                <Drawer.Screen name="Incidencias" component={Incidencias} options={{
+                <Drawer.Screen name="Incidencias" component={IncidenciasPrincipal} options={{
                     headerShown: false
                 }} />
                 <Drawer.Screen name="Documentación" component={Portrait} options={{
@@ -105,21 +106,25 @@ const Routes = () => {
                  <Drawer.Screen name="Login" component={Login} options={{
                     headerShown: false,
                     drawerLabel: () => null, // Oculta el ítem en el drawer
+                    drawerItemStyle: { display: 'none' }
 
                 }} />
                   <Drawer.Screen name="code" component={Qrcode} options={{
                     headerShown: false,
                     drawerLabel: () => null, // Oculta el ítem en el drawer
+                    drawerItemStyle: { display: 'none' }
 
                 }} />
                  <Drawer.Screen name="Asistencia" component={Asistencia} options={{
                     headerShown: false,
                     drawerLabel: () => null, // Oculta el ítem en el drawer
+                    drawerItemStyle: { display: 'none' }
 
                 }} />
                  <Drawer.Screen name="Signature" component={Signatures} options={{
                     headerShown: false,
                     drawerLabel: () => null, // Oculta el ítem en el drawer
+                    drawerItemStyle: { display: 'none' }
 
                 }} />
 
