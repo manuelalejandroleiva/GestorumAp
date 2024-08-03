@@ -6,5 +6,6 @@ export const colorpallet={
     colorbutton:"#6F6F6F",
     redRoll:"#FF5B57",
     green:'#00ACAC',
-    gray:'#7B6F72'
+    gray:'#7B6F72',
+    red:'#FF5B57',
 }

@@ -65,7 +65,7 @@ const Portrait = () => {
                     </View>
 
 
-                    <View style={tw`flex w-[346px]  items-center justify-around h-[364px] bg-[${colorpallet.graphcolor}] rounded-lg mt-4 shadow-md`}>
+                    <View style={tw`flex w-[346px]  items-center justify-between max-h-[490px]  bg-[${colorpallet.graphcolor}] rounded-lg mt-4 pb-4 shadow-md`}>
                         <PieChart
                             donut
 
@@ -109,7 +109,7 @@ const Portrait = () => {
                                 ))}
 
                             </View>
-                            <TouchableOpacity style={tw`flex items-end justify-between mt-8 mr-4 pt-4`}>
+                            <TouchableOpacity style={tw`flex items-end justify-between mt-8 mr-4 pt-4`} onPress={()=>navigates('Incidenciass')}>
                                 <ArrowFront background={colorpallet.textprimary} color={colorpallet.graphcolor} />
                             </TouchableOpacity>
 

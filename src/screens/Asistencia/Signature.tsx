@@ -68,7 +68,7 @@ const Signatures = () => {
 
                 </View>
 
-                <View style={tw`flex w-[346px] h-[350px] bg-white rounded-lg shadow-lg  items-start justify-start mt-4 px-2 `}>
+                <View style={tw`flex w-[346px] min-h-[320px] bg-white rounded-lg shadow-lg  items-start justify-start mt-4 px-2 `}>
                     <Text style={tw`text-[#B9B9B9] text-lg`}>Ingresar firma dentro del recuadro</Text>
                     <Signature
                         ref={ref}
