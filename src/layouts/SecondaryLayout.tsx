@@ -5,7 +5,7 @@ import { colorpallet } from '../color/color'
 import { ArrowBack, Collapse } from '../Icons'
 import { Image } from 'react-native'
 import Animate from '../components/Animation/Animate'
-import { navigates } from '@/RootNavigation'
+import { goBack, navigates } from '@/RootNavigation'
 import { DrawerActions, useNavigation } from '@react-navigation/native'
 import { CustomDropdown as Dropdown } from '../components/Common/Dropdown'
 import TextInput from '../components/Common/TextInput'
@@ -33,7 +33,7 @@ const SecondaryLayout = ({ children, text, drop = false, inputText = false }: Pr
         <View style={tw`flex relative w-full items-center justify-between `}>
             <SafeAreaView style={[tw`flex w-full h-[200px] items-center justify-around pt-6 bg-[${colorpallet.primary}]`, { zIndex: 10 }]}>
                 <View style={tw`flex w-full flex-row items-center  justify-around `}>
-                    <TouchableOpacity style={tw`flex w-full items-center justify-around pr-10 `}  >
+                    <TouchableOpacity style={tw`flex w-full items-center justify-around pr-10 `}  onPress={goBack} >
                         <ArrowBack />
                     </TouchableOpacity>
 
@@ -44,9 +44,10 @@ const SecondaryLayout = ({ children, text, drop = false, inputText = false }: Pr
                             <Text style={tw`text-[${colorpallet.textprimary}] `}> {text}</Text>
 
                         </View>
+                        <View style={tw`flex w-full items-center`}>
                         {drop ? <View style={tw`flex w-full items-center justify-around  px-8 top-6 `}>
                             <Dropdown style={tw`flex w-[319px] h-[41px]`} placeholder='Filtrar Sucursales' placeholderTextColor={'#585858'} />
-                        </View> : inputText ? <View style={tw`flex w-[350px] items-center justify-around rounded-lg  px-8 bottom-4 `}>
+                        </View> : inputText ? <View style={tw`flex-grow-1 w-full  items-center justify-around rounded-lg  px-8 bottom-4 `}>
                             <TextInput
                                 
                                 type='email'
@@ -56,6 +57,9 @@ const SecondaryLayout = ({ children, text, drop = false, inputText = false }: Pr
 
                             />
                         </View> : ``}
+
+                        </View>
+                        
                     </View>
                     <TouchableOpacity style={tw`flex w-full items-center justify-end pl-8  `} onPress={() => toggleDrawers()}>
                         <Collapse color='white' />
