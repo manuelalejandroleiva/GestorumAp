@@ -19,6 +19,7 @@ import Signature from '../screens/Asistencia/Signature';
 import Signatures from '../screens/Asistencia/Signature';
 import IncidenciasPrincipal from '../screens/Incidencias/IncidenciasPrincipal';
 import IncidenciasScroll from '../screens/Incidencias/IncidenciasScroll';
+import Documentacion from '../screens/Documentacion/Documentacion';
 
 
 const CustomDrawerContent = (props: any) => {
@@ -98,7 +99,7 @@ const Routes = () => {
                 <Drawer.Screen name="Incidencias" component={IncidenciasPrincipal} options={{
                     headerShown: false
                 }} />
-                <Drawer.Screen name="Documentación" component={Portrait} options={{
+                <Drawer.Screen name="Documentación" component={Documentacion} options={{
                     headerShown: false
                 }} />
                 <Drawer.Screen name="Registro facial" component={Portrait} options={{

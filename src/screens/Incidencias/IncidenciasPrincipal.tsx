@@ -416,10 +416,11 @@ const IncidenciasPrincipal = () => {
 
                 </View>
                 {item.persondata.map((s, t: number) => {
+                    
                     return (
-                        <TouchableOpacity key={t} style={tw`flex  w-[368px] h-[100px] mx-4  bg-white rounded-lg items-center justify-around  mt-4 mb-2 shadow-lg`}
+                        <TouchableOpacity  style={tw`flex  w-[368px] h-[100px] mx-4  bg-white rounded-lg items-center justify-around  mt-4 mb-2 shadow-lg`}
                         >
-                            <View style={tw`flex w-full  items-start flex-row justify-around`}>
+                            <View style={tw`flex w-full  items-start flex-row justify-around`} key={t}>
                                 <Avatar
                                     size={10}
                                     rounded
