@@ -20,6 +20,10 @@ import Signatures from '../screens/Asistencia/Signature';
 import IncidenciasPrincipal from '../screens/Incidencias/IncidenciasPrincipal';
 import IncidenciasScroll from '../screens/Incidencias/IncidenciasScroll';
 import Documentacion from '../screens/Documentacion/Documentacion';
+import Documentaciontable from '../screens/Documentacion/Documentaciontable';
+import DocumentacionFotografia from '../screens/Documentacion/DocumentacionFotografia';
+import Fotografia from '../screens/Documentacion/Fotografia';
+
 
 
 const CustomDrawerContent = (props: any) => {
@@ -102,6 +106,22 @@ const Routes = () => {
                 <Drawer.Screen name="Documentación" component={Documentacion} options={{
                     headerShown: false
                 }} />
+
+                <Drawer.Screen name="DEmpleados" component={Documentaciontable} options={{
+                    headerShown: false,
+                    drawerLabel: () => null, // Oculta el ítem en el drawer
+                    drawerItemStyle: { display: 'none' }
+
+                }} />
+
+
+                <Drawer.Screen name="DFotografias" component={DocumentacionFotografia} options={{
+                    headerShown: false,
+                    drawerLabel: () => null, // Oculta el ítem en el drawer
+                    drawerItemStyle: { display: 'none' }
+
+                }} />
+              
                 <Drawer.Screen name="Registro facial" component={Portrait} options={{
                     headerShown: false
                 }} />
@@ -136,6 +156,12 @@ const Routes = () => {
 
                 }} />
                 <Drawer.Screen name="Incidenciass" component={Incidencias} options={{
+                    headerShown: false,
+                    drawerLabel: () => null, // Oculta el ítem en el drawer
+                    drawerItemStyle: { display: 'none' }
+
+                }} />
+                 <Drawer.Screen name="Fotografias" component={Fotografia} options={{
                     headerShown: false,
                     drawerLabel: () => null, // Oculta el ítem en el drawer
                     drawerItemStyle: { display: 'none' }

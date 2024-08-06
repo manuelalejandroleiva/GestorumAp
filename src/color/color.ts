@@ -7,5 +7,6 @@ export const colorpallet={
     redRoll:"#FF5B57",
     green:'#00ACAC',
     gray:'#7B6F72',
+    
     red:'#FF5B57',
 }
