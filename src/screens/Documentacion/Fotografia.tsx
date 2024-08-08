@@ -1,16 +1,22 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { StyleSheet, Text, View, Button } from 'react-native';
+import { StyleSheet, View, Button } from 'react-native';
 import { Camera, CameraType, FlashMode } from 'expo-camera/legacy';
-import * as MediaLibrary from 'expo-media-library';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { CustomButton as Buttons } from '@/src/components/Common/Button';
+import { useAppDispatch, useAppSelector } from '@/src/Store/hooks';
+import { setPicture } from '@/src/Store/Picture.store';
+import { RootState } from '@/src/Store';
 import { colorpallet } from '@/src/color/color';
 import { tw } from '@/lib';
+import { navigates } from '@/RootNavigation';
 
 const Fotografia = () => {
   const [hasCameraPermission, setHasPermission] = useState<boolean>(false);
+  const [imageArray, setImageArray] = useState<string[]>([]);
   const [cameraType, setCameraType] = useState(CameraType.back);
   const [flash, setFlash] = useState(FlashMode.off);
+
+  
+  const dispatch = useAppDispatch();
   const cameraRef = useRef<Camera | null>(null);
 
   const checkPermissions = useCallback(async () => {
@@ -30,18 +36,28 @@ const Fotografia = () => {
     checkPermissions();
   }, [checkPermissions]);
 
+
+ 
+
   const takePictures = async () => {
     if (cameraRef.current) {
       try {
         const data = await cameraRef.current.takePictureAsync();
-        console.log(data);
+        const newImagePath = data.uri; // Asumiendo que data.uri contiene la ruta de la imagen
+
+        // Actualiza el array de imágenes y despacha la acción
+        setImageArray(prevImageArray => {
+          const updatedArray = [...prevImageArray, newImagePath];
+          dispatch(setPicture({ path: updatedArray, amount:0 }));
+          return updatedArray;
+        });
+        navigates('DFotografias',{name:'Testing'})
       } catch (error) {
         console.log(error);
       }
     }
   };
 
- 
   return (
     <View style={tw`flex-1`}>
       <Camera
