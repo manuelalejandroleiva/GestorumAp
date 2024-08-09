@@ -12,7 +12,8 @@ import { CustomButton as Buttons } from '@/src/components/Common/Button';
 import { colorpallet } from '@/src/color/color';
 import SecondaryLayout from '@/src/layouts/SecondaryLayout';
 import { navigates } from '@/RootNavigation';
-import { setPicture } from '@/src/Store/Picture.store';
+import { resetPicture, setPicture } from '@/src/Store/Picture.store';
+import { setScanneds } from '@/src/Store/access.store';
 
 const DocumentacionFotografia = () => {
     const routes = useRoute();
@@ -35,15 +36,27 @@ const DocumentacionFotografia = () => {
     };
 
     const reducePicture = () => {
+        // Create a copy of the path array
+        let elementArray = [...data.path];
+        // Remove the first element from the copy
+        elementArray.pop();
+        // Dispatch the updated picture data
+        if (elementArray.length === 0) {
+            dispatch(resetPicture());
+            setIndex(0); // Reset index if the array is empty
+        } else {
+            dispatch(setPicture({
+                path: elementArray,
+                amount: elementArray.length // Update amount to match the length of the array
+            }));
+            setIndex(Math.max(0, elementArray.length - 1)); // Ensure index is valid
+        }
+    };
 
-        const pathArray = data.path ? [...data.path] : [];  // Clone the array to avoid mutation
-        const pathItem = pathArray.pop();
-        dispatch(setPicture({
-            path: pathItem ? [pathItem] : [],  // Use array with the single item or empty array
-            amount: 0
-        }));
 
-    }
+
+
+
 
     return (
         <SecondaryLayout text='DOCUMENTACIÓN DE EMPLEADOS'>
@@ -62,11 +75,15 @@ const DocumentacionFotografia = () => {
                             <Text style={tw`text-sm`}>{name && name}</Text>
                         </View>
                         <View style={tw`flex flex-row items-end justify-end px-4`}>
-                            <TouchableOpacity onPress={() => navigates('Fotografias')}>
-                                <Plus color="#00ACAC" />
+                            <TouchableOpacity onPress={() => {
+                                dispatch(setScanneds({ scanned: false }))
+                                navigates('code', { start: true })
+                            }}>
+                                <Plus color="#00ACAC" width='18' height='18' />
                             </TouchableOpacity>
+
                             <View style={tw`flex flex-row w-[60px] px-1`}>
-                                <Text style={tw`text-sm text-[${colorpallet.textprimary}]`}>{index + 1}</Text>
+                                <Text style={tw`text-sm text-[${colorpallet.textprimary}]`}>{data.path.length === 0 ? 0 : index + 1}</Text>
                                 <Text style={{ letterSpacing: 1 }}> de </Text>
                                 <Text style={tw`text-sm text-[${colorpallet.textprimary}]`}>{data.path.length}</Text>
                             </View>
@@ -79,7 +96,7 @@ const DocumentacionFotografia = () => {
 
                 <TouchableOpacity
                     style={tw`flex-grow w-[346px] h-[368px] items-center justify-center bg-white rounded-lg mt-4`}
-                    onPress={() => navigates('Fotografias')}
+                    onPress={() => navigates('code', { start: true })}
                 >
                     {imageUri ? (
                         <Image
@@ -101,7 +118,7 @@ const DocumentacionFotografia = () => {
                     <TouchableOpacity onPress={changePictureminus}>
                         <BtnPrev />
                     </TouchableOpacity>
-                    <Text>{index + 1} de {data.path.length}</Text>
+                    <Text>{data.path.length === 0 ? 0 : index + 1} de {data.path.length}</Text>
                     <TouchableOpacity onPress={changePictureplus}>
                         <BtnGetStarted />
                     </TouchableOpacity>

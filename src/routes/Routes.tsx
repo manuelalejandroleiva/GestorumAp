@@ -6,13 +6,14 @@ import Portrait from '../screens/Portrait/Portrait';
 import { createDrawerNavigator, DrawerContentScrollView, DrawerItemList } from '@react-navigation/drawer';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { tw } from '@/lib';
+
 import { Avatar } from 'react-native-elements';
 import { Lines } from '../Icons/Line';
 import { Pencil } from '../Icons/Pencil';
 import { Collapse } from '../Icons';
 import { Home } from '../Icons/Home';
 import Incidencias from '../screens/Incidencias/Incidencias';
-import Qrcode from '../screens/QRcode/Qrcode';
+
 import Asistencia from '../screens/Asistencia/Asistencia';
 import Enrolar from '../screens/EnrolarEmpleados/Enrolar';
 import Signature from '../screens/Asistencia/Signature';
@@ -22,7 +23,12 @@ import IncidenciasScroll from '../screens/Incidencias/IncidenciasScroll';
 import Documentacion from '../screens/Documentacion/Documentacion';
 import Documentaciontable from '../screens/Documentacion/Documentaciontable';
 import DocumentacionFotografia from '../screens/Documentacion/DocumentacionFotografia';
-import Fotografia from '../screens/Documentacion/Fotografia';
+import { Qrcode } from '../screens/QrCode/QrCode';
+import Facial from '../screens/Facial/Facial';
+import FacialCamera from '../screens/Facial/FacialCamera';
+
+
+
 
 
 
@@ -121,8 +127,8 @@ const Routes = () => {
                     drawerItemStyle: { display: 'none' }
 
                 }} />
-              
-                <Drawer.Screen name="Registro facial" component={Portrait} options={{
+
+                <Drawer.Screen name="Registro facial" component={Facial} options={{
                     headerShown: false
                 }} />
                 <Drawer.Screen name="Login" component={Login} options={{
@@ -161,7 +167,8 @@ const Routes = () => {
                     drawerItemStyle: { display: 'none' }
 
                 }} />
-                 <Drawer.Screen name="Fotografias" component={Fotografia} options={{
+
+                <Drawer.Screen name="FacialCamera" component={FacialCamera} options={{
                     headerShown: false,
                     drawerLabel: () => null, // Oculta el ítem en el drawer
                     drawerItemStyle: { display: 'none' }

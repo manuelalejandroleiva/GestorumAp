@@ -3,26 +3,29 @@ import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
 
 export interface Alert {
-  access: boolean;
+  access?: boolean;
+  scanned:boolean,
   
 }
 
 const initialState: Alert = {
-  access:false
+  access:false,
+  scanned:false
 };
 
 const accessSlice = createSlice({
   name: "alertStore",
   initialState,
   reducers: {
-    setAlert: (state, action: PayloadAction<Alert>) => {
+    setScanneds: (state, action: PayloadAction<Alert>) => {
+      
       return {
         ...state,
         ...action.payload,
-        access: action.payload.access,
+        
       };
     },
-    resetAlert: (state) => {
+    resetScanneds: (state) => {
       return {
         ...initialState,
       };
@@ -32,4 +35,4 @@ const accessSlice = createSlice({
 
 export default accessSlice.reducer;
 
-export const { setAlert, resetAlert } = accessSlice.actions;
+export const { setScanneds, resetScanneds } = accessSlice.actions;

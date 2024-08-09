@@ -19,8 +19,11 @@ export default function App() {
         <NavigationContainer ref={navigationRef} >
           <Routes />
         </NavigationContainer>
+        
 
       </ToastProvider>
+
+      
 
       <ModalPortal />
 

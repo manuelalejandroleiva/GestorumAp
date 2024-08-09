@@ -7,9 +7,13 @@ import { colorpallet } from '@/src/color/color'
 import { ArrowFront } from '@/src/Icons/ButtonArrowFront'
 import { PieChart } from "react-native-gifted-charts"
 import { navigates } from '@/RootNavigation'
+import { useAppDispatch } from '@/src/Store/hooks'
+import { setScanneds } from '@/src/Store/access.store'
 
 
 const Portrait = () => {
+
+    const dispatch=useAppDispatch()
 
     const pieData = [
         { value: 8, color: '#B132A9', text: '8' },
@@ -57,7 +61,11 @@ const Portrait = () => {
                     <View style={tw`flex w-[346px] flex-row items-center justify-around h-[60px] bg-[${colorpallet.textprimary}] rounded-lg mt-4 shadow-md`}>
 
                         <Text style={tw`text-base font-semibold text-white`}> REGISTRAR ASISTENCIA</Text>
-                        <TouchableOpacity onPress={()=>navigates('code')} >
+                        <TouchableOpacity onPress={()=>{
+                            dispatch(setScanneds({scanned:true}))
+                            navigates('code',{start:false})
+                            
+                        }} >
                             <ArrowFront color='#5A646E' />
                         </TouchableOpacity>
 
