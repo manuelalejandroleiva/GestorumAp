@@ -99,7 +99,7 @@ export  function Qrcode() {
     <View style={styles.container}>
       <CameraView
         ref={cameraref}
-        onBarcodeScanned={scanned ? undefined : handleBarCodeScanned}
+        onBarcodeScanned={scanned ? undefined : handleBarCodeScanned}        
         barcodeScannerSettings={scanned ? {
           barcodeTypes: ["qr"],
         } : undefined}

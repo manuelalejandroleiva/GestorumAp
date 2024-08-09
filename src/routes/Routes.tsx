@@ -24,6 +24,8 @@ import Documentacion from '../screens/Documentacion/Documentacion';
 import Documentaciontable from '../screens/Documentacion/Documentaciontable';
 import DocumentacionFotografia from '../screens/Documentacion/DocumentacionFotografia';
 import { Qrcode } from '../screens/QrCode/QrCode';
+import Facial from '../screens/Facial/Facial';
+import FacialCamera from '../screens/Facial/FacialCamera';
 
 
 
@@ -125,8 +127,8 @@ const Routes = () => {
                     drawerItemStyle: { display: 'none' }
 
                 }} />
-              
-                <Drawer.Screen name="Registro facial" component={Portrait} options={{
+
+                <Drawer.Screen name="Registro facial" component={Facial} options={{
                     headerShown: false
                 }} />
                 <Drawer.Screen name="Login" component={Login} options={{
@@ -165,7 +167,14 @@ const Routes = () => {
                     drawerItemStyle: { display: 'none' }
 
                 }} />
-                 
+
+                <Drawer.Screen name="FacialCamera" component={FacialCamera} options={{
+                    headerShown: false,
+                    drawerLabel: () => null, // Oculta el ítem en el drawer
+                    drawerItemStyle: { display: 'none' }
+
+                }} />
+
 
             </Drawer.Navigator>
         </GestureHandlerRootView>
