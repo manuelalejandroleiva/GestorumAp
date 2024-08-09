@@ -12,15 +12,19 @@ import { setTIme } from '@/src/Store/time.store';
 import { RootState } from '@/src/Store'
 import { CustomButton as Buttons } from '@/src/components/Common/Button'
 import { navigates } from '@/RootNavigation'
+import { setScanneds } from '@/src/Store/access.store'
 
 
 const Asistencia = () => {
 
     const dispatch = useAppDispatch()
     const data = useAppSelector((state: RootState) => state.timeSlice);
+    
 
     const saveData=()=>{
-        navigates('code')
+
+        dispatch(setScanneds({scanned:true}))
+        navigates('code',{start:false})
     }
 
     return (
