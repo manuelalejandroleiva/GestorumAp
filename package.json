@@ -17,6 +17,7 @@
     "axios": "^1.7.2",
     "expo": "~51.0.21",
     "expo-camera": "~15.0.14",
+    "expo-face-detector": "^12.7.1",
     "expo-media-library": "^16.0.4",
     "expo-status-bar": "~1.12.1",
     "react": "18.2.0",
@@ -36,6 +37,7 @@
     "react-native-svg": "15.2.0",
     "react-native-svg-charts": "^5.4.0",
     "react-native-toast-notifications": "^3.4.0",
+    "react-native-vision-camera": "^4.5.1",
     "react-native-webview": "^13.10.5",
     "react-redux": "^9.1.2",
     "twrnc": "^4.4.0"

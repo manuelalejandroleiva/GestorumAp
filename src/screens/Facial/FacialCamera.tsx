@@ -36,7 +36,7 @@ const FacialCamera = () => {
 
                 <TouchableOpacity
                     style={tw`flex-grow w-[346px] h-[368px] items-center justify-center bg-white rounded-lg mt-4`}
-                    onPress={() => navigates('code', { start: true })}
+                    onPress={() => navigates('code', { start: "Facial" })}
                 >
 
                     <Image source={require('@/assets/img/CameraAbrir.png')}

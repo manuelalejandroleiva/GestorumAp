@@ -3697,6 +3697,11 @@ expo-constants@~16.0.0:
     "@expo/config" "~9.0.0"
     "@expo/env" "~0.3.0"
 
+expo-face-detector@^12.7.1:
+  version "12.7.1"
+  resolved "https://registry.yarnpkg.com/expo-face-detector/-/expo-face-detector-12.7.1.tgz#a5a62fd06454c50c3bbe0057fb7a22eec6a373a9"
+  integrity sha512-j8OunUSJ7krucxmI7lW7JNrZBeGWZ8bm91ukoSRTRjRmUq2db/14WnTK/Urv9spdNAZ8+yFFojgQ/kyRJlMrvQ==
+
 expo-file-system@~17.0.1:
   version "17.0.1"
   resolved "https://registry.yarnpkg.com/expo-file-system/-/expo-file-system-17.0.1.tgz#b9f8af8c1c06ec71d96fd7a0d2567fa9e1c88f15"
@@ -6336,6 +6341,11 @@ react-native-toast-notifications@^3.4.0:
   version "3.4.0"
   resolved "https://registry.yarnpkg.com/react-native-toast-notifications/-/react-native-toast-notifications-3.4.0.tgz#9f2c79ec80fba4af6b788ecddf704f94cf21dbc2"
   integrity sha512-ZvB//jLhRiBRemtcH7vGP1maiKCikqtW4aDqo+QYvEIOcX0y3GrjxRayVAqI4oh0qJgd/26DkbM8COobj+0MEQ==
+
+react-native-vision-camera@^4.5.1:
+  version "4.5.1"
+  resolved "https://registry.yarnpkg.com/react-native-vision-camera/-/react-native-vision-camera-4.5.1.tgz#245a2b4b894b75c104342fd3e14e934462203d90"
+  integrity sha512-ob7gfBYin4lG2zlzRr5y4rYJN3NCCyJotFX1z3ul8V0N2GwkCGh31cko6hF9DXG4VocSPVYKt+K5W0CWLp3y0g==
 
 react-native-webview@^13.10.5:
   version "13.10.5"
