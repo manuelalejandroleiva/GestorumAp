@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { Text, View, StyleSheet, TouchableOpacity } from "react-native";
-import { Camera, CameraView } from "expo-camera";
+
+import { Camera, Camera as CameraPhoto, CameraType } from "expo-camera/legacy";
+import * as FaceDetector from "expo-face-detector";
 import { navigates } from "@/RootNavigation";
 import { tw } from "@/lib";
 import DestroyRed from "@/src/Icons/DestroyRed";
@@ -12,19 +14,25 @@ import { useFocusEffect, useRoute } from "@react-navigation/native";
 import CameraIcon from "@/src/Icons/Camera";
 import Plus from "@/src/Icons/plus";
 import GreenButton from "@/src/Icons/GreenButton";
+import { CameraView } from "expo-camera";
+import { setScanneds } from "@/src/Store/access.store";
 
-export  function Qrcode() {
+
+
+export function Qrcode() {
   const [hasPermission, setHasPermission] = useState<boolean | null>(null);
   const cameraref = useRef<CameraView | null>(null);
+  const refFrontCamera = useRef<CameraPhoto | null>(null)
   const route = useRoute();
   //@ts-ignore
   const { start } = route.params;
 
   const [imageArray, setImageArray] = useState<string[]>([]);
   const dispatch = useAppDispatch();
-  const data = useAppSelector((state: RootState) => state.accessSlice);
+  const dataElement = useAppSelector((state: RootState) => state.accessSlice);
   const dataPicture = useAppSelector((state: RootState) => state.pictureSlice);
-  const [scanned, setScanned] = useState(data.scanned);
+
+  const [scanned, setScanned] = useState(dataElement.scanned);
 
   const checkPermissions = useCallback(async () => {
     const storedPermission = await AsyncStorage.getItem('cameraPermission');
@@ -53,7 +61,7 @@ export  function Qrcode() {
   useEffect(() => {
     checkPermissions();
   }, [checkPermissions]);
-  
+
 
   const takePictures = async () => {
     if (cameraref.current) {
@@ -62,16 +70,16 @@ export  function Qrcode() {
         const datas = await cameraref.current.takePictureAsync();
         //@ts-ignore
         const newImagePath = datas.uri;
-  
+
         // Update the state with the new image path
-        dispatch(setPicture({ 
-          path: [...dataPicture.path, newImagePath], 
-          amount: dataPicture.path.length + 1 
+        dispatch(setPicture({
+          path: [...dataPicture.path, newImagePath],
+          amount: dataPicture.path.length + 1
         }));
-  
+
         // Optionally update local state if needed
         setImageArray(prevImageArray => [...prevImageArray, newImagePath]);
-  
+
         navigates('DFotografias', { name: 'Testing' });
       } catch (error) {
         console.log(error);
@@ -79,13 +87,9 @@ export  function Qrcode() {
     }
   };
 
-  const handleBarCodeScanned = ({ type, datas }: any) => {
-    
-    if (data.scanned) {
-      console.log('Data return scanned', datas);
-      navigates('Asistencia');
-
-    }
+  const handleBarCodeScanned = ({ type, data }: { type: string; data: string }) => {
+    console.log('Data return scanned', data); // Updated from datas to data
+    navigates('Asistencia');
   };
 
   if (hasPermission === null) {
@@ -95,25 +99,54 @@ export  function Qrcode() {
     return <Text>No access to camera</Text>;
   }
 
+  const handlefaceDetected = ({ faces }: { faces: any[] }) => {
+    if (faces.length) {
+      //console.log('Detected faces:', JSON.parse(JSON.stringify(faces)));
+      const jsonString = JSON.stringify(faces);
+      const base64Encoded = btoa(
+        String.fromCharCode(...new Uint8Array(new TextEncoder().encode(jsonString)))
+      );
+      console.log('Is this',base64Encoded)
+      dispatch(setScanneds({ active: false }))
+
+      navigates('Registro facial')
+    }
+  }
+
+
+
   return (
     <View style={styles.container}>
-      <CameraView
-        ref={cameraref}
-        onBarcodeScanned={scanned ? undefined : handleBarCodeScanned}        
-        barcodeScannerSettings={scanned ? {
-          barcodeTypes: ["qr"],
-        } : undefined}
-        style={StyleSheet.absoluteFillObject}
-      />
+      {start !== "Facial" ? (
+        <View style={tw`flex-1 items-center justify-center`}>
+          <CameraView
+            ref={cameraref}
+            onBarcodeScanned={dataElement.scanned ? handleBarCodeScanned : undefined}
+            barcodeScannerSettings={dataElement.scanned ? { barcodeTypes: ["qr"] } : undefined}
+            facing={CameraType.back}
+            style={StyleSheet.absoluteFillObject}
+          />
 
-      {start ? (
-        <TouchableOpacity
-          style={[tw`flex-1  w-full items-center justify-end bottom-2`, { zIndex: 18 }]}
-          onPress={takePictures}
-        >
-          <Plus color="gray" width="60" height="60" />
-        </TouchableOpacity>
-      ) : null}
+          {start ? <TouchableOpacity
+            style={[tw`flex-1 w-full items-center justify-end bottom-2`, { zIndex: 18 }]}
+            onPress={takePictures}
+          >
+            <Plus color="gray" width="60" height="60" />
+          </TouchableOpacity> : null}
+        </View>
+      ) :
+        dataElement.active ? <CameraPhoto
+          ref={refFrontCamera}
+          style={StyleSheet.absoluteFillObject}
+          onFacesDetected={handlefaceDetected}
+          faceDetectorSettings={{
+            mode: FaceDetector.FaceDetectorMode.fast,
+            detectLandmarks: FaceDetector.FaceDetectorLandmarks.all,
+            runClassifications: FaceDetector.FaceDetectorClassifications.all,
+            minDetectionInterval: 10000,
+            tracking: true,
+          }}
+          type={CameraType.front} /> : null}
     </View>
   );
 }

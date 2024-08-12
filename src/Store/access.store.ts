@@ -4,13 +4,15 @@ import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
 export interface Alert {
   access?: boolean;
-  scanned:boolean,
+  scanned?:boolean,
+  active?:boolean
   
 }
 
 const initialState: Alert = {
   access:false,
-  scanned:false
+  scanned:false,
+  active:false
 };
 
 const accessSlice = createSlice({
