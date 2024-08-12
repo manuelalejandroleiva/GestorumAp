@@ -143,8 +143,8 @@ export function Qrcode() {
             mode: FaceDetector.FaceDetectorMode.fast,
             detectLandmarks: FaceDetector.FaceDetectorLandmarks.all,
             runClassifications: FaceDetector.FaceDetectorClassifications.all,
-            minDetectionInterval: 8600,
-            tracking: false,
+            minDetectionInterval: 10000,
+            tracking: true,
           }}
           type={CameraType.front} /> : null}
     </View>
