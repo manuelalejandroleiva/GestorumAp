@@ -15,6 +15,7 @@ import CameraIcon from "@/src/Icons/Camera";
 import Plus from "@/src/Icons/plus";
 import GreenButton from "@/src/Icons/GreenButton";
 import { CameraView } from "expo-camera";
+import { setScanneds } from "@/src/Store/access.store";
 
 
 
@@ -30,6 +31,7 @@ export function Qrcode() {
   const dispatch = useAppDispatch();
   const dataElement = useAppSelector((state: RootState) => state.accessSlice);
   const dataPicture = useAppSelector((state: RootState) => state.pictureSlice);
+
   const [scanned, setScanned] = useState(dataElement.scanned);
 
   const checkPermissions = useCallback(async () => {
@@ -97,8 +99,18 @@ export function Qrcode() {
     return <Text>No access to camera</Text>;
   }
 
-  const handlefaceDetected = ({ faces }: any) => {
-    console.log(faces)
+  const handlefaceDetected = ({ faces }: { faces: any[] }) => {
+    if (faces.length) {
+      //console.log('Detected faces:', JSON.parse(JSON.stringify(faces)));
+      const jsonString = JSON.stringify(faces);
+      const base64Encoded = btoa(
+        String.fromCharCode(...new Uint8Array(new TextEncoder().encode(jsonString)))
+      );
+      console.log('Is this',base64Encoded)
+      dispatch(setScanneds({ active: false }))
+
+      navigates('Registro facial')
+    }
   }
 
 
@@ -123,7 +135,7 @@ export function Qrcode() {
           </TouchableOpacity> : null}
         </View>
       ) :
-        <CameraPhoto
+        dataElement.active ? <CameraPhoto
           ref={refFrontCamera}
           style={StyleSheet.absoluteFillObject}
           onFacesDetected={handlefaceDetected}
@@ -131,10 +143,10 @@ export function Qrcode() {
             mode: FaceDetector.FaceDetectorMode.fast,
             detectLandmarks: FaceDetector.FaceDetectorLandmarks.all,
             runClassifications: FaceDetector.FaceDetectorClassifications.all,
-            minDetectionInterval: 1900,
-            tracking: true,
+            minDetectionInterval: 8600,
+            tracking: false,
           }}
-          type={CameraType.front} />}
+          type={CameraType.front} /> : null}
     </View>
   );
 }
