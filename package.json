@@ -19,6 +19,7 @@
     "expo-camera": "~15.0.14",
     "expo-face-detector": "^12.7.1",
     "expo-media-library": "^16.0.4",
+    "expo-secure-store": "~13.0.2",
     "expo-status-bar": "~1.12.1",
     "react": "18.2.0",
     "react-minimal-pie-chart": "^8.4.0",
