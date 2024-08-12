@@ -24,6 +24,8 @@ const accessSlice = createSlice({
       return {
         ...state,
         ...action.payload,
+        scanned:action.payload.scanned,
+        active:action.payload.active
         
       };
     },

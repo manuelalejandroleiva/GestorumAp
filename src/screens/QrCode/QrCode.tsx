@@ -112,7 +112,7 @@ export function Qrcode() {
       navigates('Registro facial')
     }
   }
-
+  console.log(dataElement.scanned)
 
 
   return (
