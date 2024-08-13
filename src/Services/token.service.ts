@@ -1,5 +1,8 @@
 
 import * as SecureStore from "expo-secure-store";
+import { TOkenData } from "../interfaces/AuthInterfaces";
+
+
 
 
 class TokenService {
@@ -37,7 +40,7 @@ async  getfullRefreshToken(): Promise<any | null> {
       return null;
   }
   }
-  async getFullToken(): Promise<any | null> {
+  async getFullToken(): Promise<TOkenData | null> {
     try {
       const tokenObject = (await SecureStore.getItemAsync('user'));
       const tokenString:any = JSON.parse(String(tokenObject));
@@ -47,14 +50,14 @@ async  getfullRefreshToken(): Promise<any | null> {
   }
   }
 
-  async updateLocalAccessToken(token:any): Promise<void> {
+  async updateLocalAccessToken(token:TOkenData): Promise<void> {
     
-    const tokenString:any = JSON.parse(String(token));
+    const tokenString:any = JSON.parse(token.token);
     //tokenString.accessToken = token;
     await SecureStore.setItemAsync('user', JSON.stringify(tokenString))
   }
 
- async updateLocalRefreshToken(token: any): Promise<void> {
+ async updateLocalRefreshToken(token: TOkenData): Promise<void> {
     //@ts-ignore
     
     const tokenString:AuthResponse = JSON.parse(String(token));
@@ -71,7 +74,7 @@ async  getfullRefreshToken(): Promise<any | null> {
   }
 
  
- async setToken(user: any): Promise<void> {
+ async setToken(user: TOkenData): Promise<void> {
     //localStorage.setItem("user", JSON.stringify(user));
     await SecureStore.setItemAsync('user', JSON.stringify(user))
   }

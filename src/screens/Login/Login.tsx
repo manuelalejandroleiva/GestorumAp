@@ -1,73 +1,110 @@
-import { KeyboardAvoidingView, SafeAreaView, StyleSheet, Text, View } from 'react-native'
-import React, { useState } from 'react'
-import { tw } from '@/lib'
-
-import { TouchableOpacity } from 'react-native-gesture-handler'
-import PrincipalLayout from '@/src/layouts/PrincipalLayout'
-import TextInput from '@/src/components/Common/TextInput'
-import { CustomButton as Buttons } from '@/src/components/Common/Button'
-import { EmailIcon } from '@/src/Icons/email'
-import { Eyeclose } from '@/src/Icons/eyeclose'
-import { Icon } from 'react-native-elements'
-import { navigates } from '@/RootNavigation'
-
+import React, { useState } from 'react';
+import { SafeAreaView, StyleSheet, Text, View } from 'react-native';
+import { tw } from '@/lib'; // Ensure this works correctly
+import { TouchableOpacity } from 'react-native-gesture-handler';
+import PrincipalLayout from '@/src/layouts/PrincipalLayout';
+import TextInput from '@/src/components/Common/TextInput'; // Ensure this is a valid React Native component
+import { CustomButton as Buttons } from '@/src/components/Common/Button'; // Ensure this is a valid React Native component
+import { EmailIcon } from '@/src/Icons/email';
+import { Icon } from 'react-native-elements';
+import { navigates } from '@/RootNavigation';
+import { useFieldControl } from '@/lib/Forms';
+import { AuthInput } from '@/src/interfaces/AuthInterfaces';
+import FontAwesome from "react-native-vector-icons/FontAwesome";
+import AuthService from '@/src/Services/Auth.service';
+import TokenService from '@/src/Services/token.service';
+import { useAppDispatch } from '@/src/Store/hooks';
+import { setUser } from '@/src/Store/user.store';
+import SweetAlert from 'react-bootstrap-sweetalert'; // Ensure this is a valid React Native component
+import { useToast } from 'react-native-toast-notifications';
+import { colorpallet } from '@/src/color/color';
 
 export const Login = () => {
+  const [isSecureEntry, setIsSecureEntry] = useState(true);
+  const dispatch = useAppDispatch();
+  const toast = useToast()
 
-  const [isSecureEntry, setisSecureEntry] = useState(true);
+  const userData = {
+    email: useFieldControl<string>("", []),
+    password: useFieldControl<string>("", []),
+    error: useFieldControl<boolean>(false, [])
+  };
+
+  const loginFunction = async () => {
+    const userPayload: AuthInput = {
+      user: {
+        email: userData.email.value,
+        password: userData.password.value
+      }
+    };
+    try {
+      const executeQuery = (await AuthService.login(userPayload)).data;
+      await TokenService.setToken({
+        token: executeQuery.data.token,
+        connect: executeQuery.data.user.connect
+      });
+      dispatch(setUser(executeQuery.data.user));
+      navigates('Inicio');
+    } catch (error: any) {
+      showToast("Credenciales Invalidas")
+    }
+  };
+  const showToast = (msg: string) => {
+    toast.show(msg, {
+      placement: "bottom",
+      type: "success",
+      duration: 3000,
+      successColor: colorpallet.red,
+      successIcon: <FontAwesome name="check" size={18} color={"white"} />,
+    });
+  };
+
+
   return (
     <PrincipalLayout text='INICIA SESIÓN PARA ACCEDER A TU CUENTA'>
       <SafeAreaView style={tw`flex w-full items-center justify-between bg-white rounded-xl h-full pt-4`}>
-        <View style={[tw`flex w-[335px] h-[49px] items-center justify-start ml-4  mt-8 `, { zIndex: 0 }]}>
+        <View style={[tw`flex w-[335px] h-[49px] items-center justify-start ml-4 mt-8`, { zIndex: 0 }]}>
           <TextInput
             label='Correo electrónico'
             type='email'
             rightIcon={<EmailIcon color='#474A56' />}
-            style={tw`rounded border-2 `}
+            style={tw`rounded border-2`}
             placeholder="Ingresa tu correo electrónico"
-
+            value={userData.email.value}
+            onChangeText={(s) => userData.email.handleInputValue(s)}
           />
-          <TextInput type="email" label={'Contraseña'}
+          <TextInput
+            label='Contraseña'
             placeholder='Ingresa tu contraseña'
-
             rightIcon={
               <TouchableOpacity>
                 <Icon
-                  // @ts-ignore
                   name={isSecureEntry ? "eye-slash" : "eye"}
                   size={20}
                   type="font-awesome"
                   color="#9CA3AF"
-                  onPress={() => {
-                    setisSecureEntry((prev) => !prev);
-                  }}
+                  onPress={() => setIsSecureEntry((prev) => !prev)}
                 />
               </TouchableOpacity>
-            } secureTextEntry={isSecureEntry} />
-
-          <View style={tw`flex w-full items-center justify-between pt-4 `}>
+            }
+            secureTextEntry={isSecureEntry}
+            value={userData.password.value}
+            onChangeText={(s) => userData.password.handleInputValue(s)}
+          />
+          <View style={tw`flex w-full items-center justify-between pt-4`}>
             <Buttons
               type='button'
               text='INICIAR SESIÓN'
-              onPress={() => navigates('Inicio')} />
-
-
+              onPress={loginFunction}
+            />
           </View>
 
 
+
         </View>
-
-
-
-
       </SafeAreaView>
-
     </PrincipalLayout>
+  );
+};
 
-  )
-}
-
-
-
-
-const styles = StyleSheet.create({})
+const styles = StyleSheet.create({});
