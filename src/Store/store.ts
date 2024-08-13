@@ -2,6 +2,7 @@ import { configureStore, ThunkAction, Action } from "@reduxjs/toolkit";
 import accessSlice from './access.store'
 import timeSlice from './time.store'
 import pictureSlice from './Picture.store'
+import userSlice from './user.store'
 
 
 
@@ -12,7 +13,8 @@ export const store = configureStore({
   reducer: {
    accessSlice,
    timeSlice,
-   pictureSlice
+   pictureSlice,
+   userSlice
    
   },
 });

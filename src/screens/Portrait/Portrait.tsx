@@ -7,13 +7,15 @@ import { colorpallet } from '@/src/color/color'
 import { ArrowFront } from '@/src/Icons/ButtonArrowFront'
 import { PieChart } from "react-native-gifted-charts"
 import { navigates } from '@/RootNavigation'
-import { useAppDispatch } from '@/src/Store/hooks'
+import { useAppDispatch, useAppSelector } from '@/src/Store/hooks'
 import { setScanneds } from '@/src/Store/access.store'
+import { RootState } from '@/src/Store'
 
 
 const Portrait = () => {
 
     const dispatch=useAppDispatch()
+    const data = useAppSelector((state: RootState) => state.userSlice);
 
     const pieData = [
         { value: 8, color: '#B132A9', text: '8' },
@@ -40,6 +42,7 @@ const Portrait = () => {
         },
 
     ])
+
     return (
         <SecondaryLayout text='INICIO'  >
             <View style={tw`flex w-full items-center justify-around`}>
@@ -48,12 +51,12 @@ const Portrait = () => {
                         <Avatar
                             size={20}
                             rounded
-                            containerStyle={[tw`w-[114px] h-[114px] bottom-8 `, { zIndex: 15 }]}
-                            source={require('@/assets/img/profilePicture.png')}
+                            containerStyle={[tw`w-[114px] h-[130px] bottom-8 `, { zIndex: 15 }]}
+                            source={{uri:`https://${data.photo}`}}
 
                         />
                         <View style={tw`flex w-full items-center justify-around  mb-4`}>
-                            <Text style={tw` text-[${colorpallet.primary}] font-semibold text-lg`}>Bienvenido {'\n'} ALEPONCE</Text>
+                            <Text style={tw` text-[${colorpallet.primary}] font-semibold text-lg`}>Bienvenido {'\n'} {data.fullname}</Text>
                         </View>
 
 
