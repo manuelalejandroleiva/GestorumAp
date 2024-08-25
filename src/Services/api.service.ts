@@ -30,7 +30,7 @@ class ApiService {
         if (err.response) {
           // Si la respuesta es un 401 (Unauthorized)
           if (err.response.status === 401) {
-            
+
             // Redirigir al usuario a la página de login
             navigates('Login' as never);
 

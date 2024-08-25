@@ -91,13 +91,20 @@ export const Login = () => {
             value={userData.password.value}
             onChangeText={(s) => userData.password.handleInputValue(s)}
           />
+
+          <TouchableOpacity style={tw`flex w-screen items-start justify-start  px-8`} onPress={() => navigates('ForgotPassword')}>
+            <Text style={tw`text-[${colorpallet.red}] text-sm font-bold`}> ¿OLVIDASTE TU CONTRASEÑA?</Text>
+          </TouchableOpacity>
           <View style={tw`flex w-full items-center justify-between pt-4`}>
+
             <Buttons
               type='button'
               text='INICIAR SESIÓN'
               onPress={loginFunction}
             />
           </View>
+
+
 
 
 

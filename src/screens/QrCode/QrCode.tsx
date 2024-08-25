@@ -101,12 +101,16 @@ export function Qrcode() {
 
   const handlefaceDetected = ({ faces }: { faces: any[] }) => {
     if (faces.length) {
-      //console.log('Detected faces:', JSON.parse(JSON.stringify(faces)));
+      console.log('Detected faces:', JSON.parse(JSON.stringify(faces)));
       const jsonString = JSON.stringify(faces);
-      const base64Encoded = btoa(
-        String.fromCharCode(...new Uint8Array(new TextEncoder().encode(jsonString)))
-      );
-      console.log('Is this',base64Encoded)
+      
+      console.log(jsonString)
+      
+
+      // const base64Encoded = btoa(
+      //   String.fromCharCode(...new Uint8Array(new TextEncoder().encode(jsonString)))
+      // );
+      // console.log('Is this',base64Encoded)
       dispatch(setScanneds({ active: false }))
 
       navigates('Registro facial')
@@ -143,7 +147,7 @@ export function Qrcode() {
             mode: FaceDetector.FaceDetectorMode.fast,
             detectLandmarks: FaceDetector.FaceDetectorLandmarks.all,
             runClassifications: FaceDetector.FaceDetectorClassifications.all,
-            minDetectionInterval: 10000,
+            minDetectionInterval: 3000,
             tracking: true,
           }}
           type={CameraType.front} /> : null}
