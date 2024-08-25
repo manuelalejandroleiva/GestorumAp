@@ -19,13 +19,13 @@ import ArrowFronts from "@/src/Icons/ArrowFront";
 export const CustomButton = (
   props: ViewProps &
     TouchableOpacityProps & {
-      type?: "outlined" | "button" | "approve" | "reject";
+      type?: "outlined" | "button" | "approve" | "reject" | "modal";
       disabled?: boolean;
       loading?: boolean;
       color?: string;
       text_color?: string;
-      text:string;
-      icon?:boolean;
+      text: string;
+      icon?: boolean;
     }
 ) => {
   useDeviceContext(tw);
@@ -43,6 +43,14 @@ export const CustomButton = (
       textStyle = tw` text-base font-semibold text-white`;
 
       break;
+
+
+
+    case "modal":
+      btnStyle = tw`border border-[${color}] bg-[${color}] h-[49px] rounded-none`;
+      textStyle = tw`text-base font-semibold text-white`;
+      break;
+      
     case "reject":
 
       btnStyle = tw`border border-[${color}] border-2 bg-[#FFFFFF] h-[43px] rounded-full`;
@@ -76,13 +84,13 @@ export const CustomButton = (
           tw`rounded-full  flex flex-row justify-center items-center`,
         ]}
       >
-        
+
         <View style={tw`flex w-full flex-row items-center justify-center    `}>
           <Text style={textStyle}>{props.text}</Text>
           <View style={tw`flex items-end justify-end left-12 `}>
-          {props.icon && <ArrowFronts  /> }
+            {props.icon && <ArrowFronts />}
           </View>
-          
+
 
         </View>
       </TouchableOpacity>

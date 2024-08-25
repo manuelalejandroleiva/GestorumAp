@@ -15,15 +15,8 @@ const PrincipalLayout = ({ children, text }: Props) => {
   return (
     <View style={tw`flex w-full items-center justify-around `}>
       <SafeAreaView style={[tw`flex w-full h-[400px] items-center justify-around pt-6 bg-[${colorpallet.primary}]`, { zIndex: 10 }]}>
-        {/* <View style={tw`flex w-full flex-row items-center  justify-evenly `}>
-          <TouchableOpacity style={tw`flex w-full items-center justify-around pr-8 `}>
-            <ArrowBack />
-          </TouchableOpacity>
-          <TouchableOpacity style={tw`flex w-full items-center justify-end   `}>
-            <Collapse />
-          </TouchableOpacity>
-        </View> */}
-        <View style={tw`flex w-full items-center justify-between  mb-8 `}>
+       
+        <View style={tw`flex w-full items-center justify-between  bottom-6 `}>
           <Image source={require('@/assets/img/logo.png')} style={tw`w-[340px] h-[85px]`} />
           <View style={tw`flex w-full items-center justify-around pt-4
             `}>

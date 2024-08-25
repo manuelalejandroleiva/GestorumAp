@@ -26,6 +26,7 @@ import DocumentacionFotografia from '../screens/Documentacion/DocumentacionFotog
 import { Qrcode } from '../screens/QrCode/QrCode';
 import Facial from '../screens/Facial/Facial';
 import FacialCamera from '../screens/Facial/FacialCamera';
+import Password from '../screens/Login/Password';
 
 
 
@@ -169,6 +170,13 @@ const Routes = () => {
                 }} />
 
                 <Drawer.Screen name="FacialCamera" component={FacialCamera} options={{
+                    headerShown: false,
+                    drawerLabel: () => null, // Oculta el ítem en el drawer
+                    drawerItemStyle: { display: 'none' }
+
+                }} />
+
+                <Drawer.Screen name="ForgotPassword" component={Password} options={{
                     headerShown: false,
                     drawerLabel: () => null, // Oculta el ítem en el drawer
                     drawerItemStyle: { display: 'none' }
