@@ -46,13 +46,13 @@ export const Login = () => {
       dispatch(setUser(executeQuery.data.user));
       navigates('Inicio');
     } catch (error: any) {
-      showToast("Credenciales Invalidas")
+      showToast("Credenciales Invalidas","success")
     }
   };
-  const showToast = (msg: string) => {
+  const showToast = (msg: string,type:string) => {
     toast.show(msg, {
       placement: "bottom",
-      type: "success",
+      type: type,
       duration: 3000,
       successColor: colorpallet.red,
       successIcon: <FontAwesome name="check" size={18} color={"white"} />,
