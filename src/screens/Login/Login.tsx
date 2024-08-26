@@ -46,7 +46,7 @@ export const Login = () => {
       dispatch(setUser(executeQuery.data.user));
       navigates('Inicio');
     } catch (error: any) {
-      showToast("Credenciales Invalidas","success")
+      showToast("Credenciales Inválidas","success")
     }
   };
   const showToast = (msg: string,type:string) => {
