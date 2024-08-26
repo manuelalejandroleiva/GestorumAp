@@ -3,8 +3,8 @@ import axios, { AxiosInstance } from "axios";
 import TokenService from "./token.service";
 import { navigates } from "@/RootNavigation";
 
-const baseURL = "https://sandbox.gestorumael.com";
-const url = "https://sandbox.gestorumael.com/api/v2"
+const baseURL = process.env.API_URL_LOGIN;
+const url = process.env.API_URL_ORIGINAL
 
 class ApiService {
   api: AxiosInstance;
