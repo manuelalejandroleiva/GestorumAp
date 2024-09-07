@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { SafeAreaView, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView, StyleSheet, Text, View,Keyboard } from 'react-native';
 import { tw } from '@/lib'; // Ensure this works correctly
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import PrincipalLayout from '@/src/layouts/PrincipalLayout';
@@ -44,6 +44,7 @@ export const Login = () => {
         connect: executeQuery.data.user.connect
       });
       dispatch(setUser(executeQuery.data.user));
+      Keyboard.dismiss()
       navigates('Inicio');
     } catch (error: any) {
       showToast("Credenciales Inválidas","success")
