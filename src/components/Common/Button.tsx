@@ -19,7 +19,7 @@ import ArrowFronts from "@/src/Icons/ArrowFront";
 export const CustomButton = (
   props: ViewProps &
     TouchableOpacityProps & {
-      type?: "outlined" | "button" | "approve" | "reject" | "modal";
+      type?: "outlined" | "button" | "approve" | "reject" | "modal" | 'square';
       disabled?: boolean;
       loading?: boolean;
       color?: string;
@@ -43,6 +43,12 @@ export const CustomButton = (
       textStyle = tw` text-base font-semibold text-white`;
 
       break;
+
+    case "square":
+      btnStyle = tw`border border-[${color}] bg-[${color}] h-[49px] w-[150px] rounded-none `;
+      textStyle = tw`text-base font-semibold text-white`;
+      break;
+
 
 
 

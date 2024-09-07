@@ -40,33 +40,39 @@ class ApiService {
         const originalConfig = err.config;
 
         if (err.response) {
-          // Si la respuesta es un 401 (Unauthorized)
+          // Verificar si el error es un 401 (Unauthorized)
           if (err.response.status === 401) {
-
             // Redirigir al usuario a la página de login
-            navigates('Login' as never);
+            navigates('Login');
 
             // Limpiar el token almacenado
             TokenService.removeToken();
-          } else {
 
-            const rs = await TokenService.getFullToken();
-            const newTokens = rs;
-            originalConfig.headers[
-              "Authorization"
-            ] = `Bearer ${newTokens?.token}`;
-            originalConfig.headers[
-              "X-API-TOKEN"
-            ] = `${newTokens?.token}`;
-            return this.api(originalConfig);
-
+            return Promise.reject(err);  // Salir del interceptor
           }
         }
 
-        //Check if refreshToken exists and hasn't expired
+        // Intentar obtener el token completo si no es un error 401
+        const tokens = await TokenService.getFullToken();
 
+        // Si no existe token, redirigir a la página de login
+        if (!tokens || !tokens.token) {
+          navigates('Login');
+          TokenService.removeToken();
+          return Promise.reject('No token found');
+        }
 
-        return Promise.reject(err);
+        // Si existe token, intentar hacer la solicitud nuevamente con el token actualizado
+        originalConfig.headers["Authorization"] = `Bearer ${tokens.token}`;
+        originalConfig.headers["X-API-TOKEN"] = `${tokens.token}`;
+
+        try {
+          // Intentar nuevamente la solicitud con el token actualizado
+          return this.api(originalConfig);
+        } catch (retryError) {
+          // En caso de que el reintento falle, rechazar la promesa
+          return Promise.reject(retryError);
+        }
       }
     );
     //THis is the original
@@ -78,33 +84,39 @@ class ApiService {
         const originalConfig = err.config;
 
         if (err.response) {
-          // Si la respuesta es un 401 (Unauthorized)
+          // Verificar si el error es un 401 (Unauthorized)
           if (err.response.status === 401) {
-
             // Redirigir al usuario a la página de login
-            navigates('Login' as never);
+            navigates('Login');
 
             // Limpiar el token almacenado
             TokenService.removeToken();
-          } else {
 
-            const rs = await TokenService.getFullToken();
-            const newTokens = rs;
-            originalConfig.headers[
-              "Authorization"
-            ] = `Bearer ${newTokens?.token}`;
-            originalConfig.headers[
-              "X-API-TOKEN"
-            ] = `${newTokens?.token}`;
-            return this.api(originalConfig);
-
+            return Promise.reject(err);  // Salir del interceptor
           }
         }
 
-        //Check if refreshToken exists and hasn't expired
+        // Intentar obtener el token completo si no es un error 401
+        const tokens = await TokenService.getFullToken();
 
+        // Si no existe token, redirigir a la página de login
+        if (!tokens || !tokens.token) {
+          navigates('Login');
+          TokenService.removeToken();
+          return Promise.reject('No token found');
+        }
 
-        return Promise.reject(err);
+        // Si existe token, intentar hacer la solicitud nuevamente con el token actualizado
+        originalConfig.headers["Authorization"] = `Bearer ${tokens.token}`;
+        originalConfig.headers["X-API-TOKEN"] = `${tokens.token}`;
+
+        try {
+          // Intentar nuevamente la solicitud con el token actualizado
+          return this.api(originalConfig);
+        } catch (retryError) {
+          // En caso de que el reintento falle, rechazar la promesa
+          return Promise.reject(retryError);
+        }
       }
     );
 

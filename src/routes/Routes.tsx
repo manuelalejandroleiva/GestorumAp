@@ -95,12 +95,16 @@ const Routes = () => {
     const Drawer = createDrawerNavigator();
     return (
         <GestureHandlerRootView style={{ flex: 1 }} >
-            <Drawer.Navigator initialRouteName="Login" drawerContent={props => <CustomDrawerContent {...props} />} >
+            <Drawer.Navigator initialRouteName="Login" screenOptions={{
+                swipeEdgeWidth: 0,
+            }} drawerContent={props => <CustomDrawerContent {...props} />} >
 
 
 
                 <Drawer.Screen name="Inicio" component={Portrait} options={{
                     headerShown: false,
+                    swipeEnabled: false,
+                    
 
                 }} />
                 <Drawer.Screen name="Enrolar empleados" component={Enrolar} options={{
@@ -135,7 +139,8 @@ const Routes = () => {
                 <Drawer.Screen name="Login" component={Login} options={{
                     headerShown: false,
                     drawerLabel: () => null, // Oculta el ítem en el drawer
-                    drawerItemStyle: { display: 'none' }
+                    drawerItemStyle: { display: 'none' },
+                    swipeEnabled: false
 
                 }} />
                 <Drawer.Screen name="code" component={Qrcode} options={{

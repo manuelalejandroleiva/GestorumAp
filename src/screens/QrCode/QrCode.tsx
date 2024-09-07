@@ -16,6 +16,12 @@ import Plus from "@/src/Icons/plus";
 import GreenButton from "@/src/Icons/GreenButton";
 import { CameraView } from "expo-camera";
 import { setScanneds } from "@/src/Store/access.store";
+import { FacialData, FacialDataWrapper, PickFacialWrapper, RegistrarAttendance } from "@/src/interfaces/FacialInterface";
+import EmployeeService from '@/src/Services/Employee.serviice';
+import { CustomButton as Buttons } from '@/src/components/Common/Button'
+import eventBus from "@/EventBus";
+import { setFacial } from "@/src/Store/facial.store";
+import { colorpallet } from "@/src/color/color";
 
 
 
@@ -23,13 +29,15 @@ export function Qrcode() {
   const [hasPermission, setHasPermission] = useState<boolean | null>(null);
   const cameraref = useRef<CameraView | null>(null);
   const refFrontCamera = useRef<CameraPhoto | null>(null)
+  const [detected, setDetected] = useState<boolean>(false)
   const route = useRoute();
   //@ts-ignore
-  const { start } = route.params;
+  const { start, read } = route.params;
 
   const [imageArray, setImageArray] = useState<string[]>([]);
   const dispatch = useAppDispatch();
   const dataElement = useAppSelector((state: RootState) => state.accessSlice);
+  const dataFacial = useAppSelector((state: RootState) => state.facialSlice);
   const dataPicture = useAppSelector((state: RootState) => state.pictureSlice);
 
   const [scanned, setScanned] = useState(dataElement.scanned);
@@ -99,24 +107,32 @@ export function Qrcode() {
     return <Text>No access to camera</Text>;
   }
 
-  const handlefaceDetected = ({ faces }: { faces: any[] }) => {
-    if (faces.length) {
-      console.log('Detected faces:', JSON.parse(JSON.stringify(faces)));
-      const jsonString = JSON.stringify(faces);
-      
-      console.log(jsonString)
-      
+  const handlefaceDetected = async ({ faces }: { faces: any[] }) => {
 
-      // const base64Encoded = btoa(
-      //   String.fromCharCode(...new Uint8Array(new TextEncoder().encode(jsonString)))
-      // );
-      // console.log('Is this',base64Encoded)
-      dispatch(setScanneds({ active: false }))
-
-      navigates('Registro facial')
+    if (faces.length && !read && detected) {
+      const facial: FacialDataWrapper = {
+        employee_id: dataFacial && dataFacial?.idEmployee,
+        ...faces[0]
+      };
+      const response = await EmployeeService.addFaces(facial)
+      console.log(response.data)
+      dispatch(setScanneds({ active: false }));
+      navigates('Registro facial');
+    } else if (faces.length && read && detected) {
+      console.log(detected)
+      const facial: PickFacialWrapper = {
+        ...faces[0]
+      };
+      console.log(facial)
+      // const response = (await EmployeeService.readFaces(facial)).data
+      // console.log(response.success)
+      // dispatch(setFacial({ error: response.success ? 0 : 1 }))
+      dispatch(setScanneds({ active: false }));
+      navigates('Asistencia');
     }
-  }
-  
+    setDetected(false)
+  };
+
 
 
   return (
@@ -139,18 +155,41 @@ export function Qrcode() {
           </TouchableOpacity> : null}
         </View>
       ) :
-        dataElement.active ? <CameraPhoto
-          ref={refFrontCamera}
-          style={StyleSheet.absoluteFillObject}
-          onFacesDetected={handlefaceDetected}
-          faceDetectorSettings={{
-            mode: FaceDetector.FaceDetectorMode.fast,
-            detectLandmarks: FaceDetector.FaceDetectorLandmarks.all,
-            runClassifications: FaceDetector.FaceDetectorClassifications.all,
-            minDetectionInterval: 3000,
-            tracking: true,
-          }}
-          type={CameraType.front} /> : null}
+        dataElement.active ?
+          <><CameraPhoto
+            ref={refFrontCamera}
+            style={[tw`w-full h-[70%] bg-black`, { aspectRatio: 1 }]}
+            type={CameraType.front}
+            onFacesDetected={handlefaceDetected}
+            faceDetectorSettings={{
+              mode: FaceDetector.FaceDetectorMode.accurate,
+              detectLandmarks: FaceDetector.FaceDetectorLandmarks.all,
+              runClassifications: FaceDetector.FaceDetectorClassifications.all,
+              minDetectionInterval: 5000, // 5 segundos en milisegundos
+              tracking: true,
+            }} /><View style={tw`flex w-full flex-row items-center justify-around pt-8 `}>
+              <Buttons
+                color={colorpallet.blue}
+                type='square'
+                text='Capturar'
+
+
+                style={tw`w-[150px]`}
+                onPress={() => setDetected(true)} />
+
+
+              <Buttons
+                color={colorpallet.graphcolor}
+                type='square'
+                text='Cancelar'
+
+                style={tw`w-[150px]`}
+                onPress={() => {
+                  dispatch(setScanneds({ active: false }))
+                  navigates('Inicio')
+                }} />
+            </View></>
+          : null}
     </View>
   );
 }
@@ -160,5 +199,30 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: "column",
     justifyContent: "center",
+  },
+  camera: {
+    width: '100%', // O ajusta el ancho según sea necesario
+    height: '70%',
+    aspectRatio: 1, // Mantiene la proporción 1:1, ajusta si es necesario
+    backgroundColor: 'black', // Añade un color de fondo para que se vea mejor
+  },
+  buttonContainer: {
+    flex: 0.1,
+    height: 450,
+
+    flexDirection: 'row',
+    justifyContent: 'center',
+  },
+  button: {
+    flex: 0.3,
+    alignSelf: 'flex-end',
+    alignItems: 'center',
+    backgroundColor: '#fff',
+    padding: 10,
+
+  },
+  text: {
+    fontSize: 18,
+    color: '#000',
   },
 });
