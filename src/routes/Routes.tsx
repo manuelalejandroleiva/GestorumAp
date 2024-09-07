@@ -14,7 +14,7 @@ import { Collapse } from '../Icons';
 import { Home } from '../Icons/Home';
 import Incidencias from '../screens/Incidencias/Incidencias';
 
-import Asistencia from '../screens/Asistencia/Asistencia';
+
 import Enrolar from '../screens/EnrolarEmpleados/Enrolar';
 import Signature from '../screens/Asistencia/Signature';
 import Signatures from '../screens/Asistencia/Signature';
@@ -27,6 +27,7 @@ import { Qrcode } from '../screens/QrCode/QrCode';
 import Facial from '../screens/Facial/Facial';
 import FacialCamera from '../screens/Facial/FacialCamera';
 import Password from '../screens/Login/Password';
+import Asistencia from '../screens/Asistencia/Asistencia';
 
 
 
