@@ -31,6 +31,7 @@ export const Login = () => {
   };
 
   const loginFunction = async () => {
+   
     const userPayload: AuthInput = {
       user: {
         email: userData.email.value,
@@ -38,7 +39,9 @@ export const Login = () => {
       }
     };
     try {
+      
       const executeQuery = (await AuthService.login(userPayload)).data;
+      console.log(executeQuery)
       await TokenService.setToken({
         token: executeQuery.data.token,
         connect: executeQuery.data.user.connect

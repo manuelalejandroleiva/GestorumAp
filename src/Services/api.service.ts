@@ -14,6 +14,7 @@ class ApiService {
   constructor() {
 
     //This is temporary for the login functionality
+    console.log(baseURL)
 
     this.api = axios.create({
       baseURL: baseURL,
