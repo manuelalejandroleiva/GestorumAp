@@ -1,5 +1,5 @@
-import { Dimensions, StyleSheet, Text, TouchableOpacity, View, Animated, Modal, SafeAreaView } from 'react-native';
-import React, { useCallback, useState } from 'react';
+import { Dimensions, StyleSheet, Text, TouchableOpacity, View, Animated, Modal, SafeAreaView, ScrollView } from 'react-native';
+import React, { useCallback, useEffect, useState } from 'react';
 import SecondaryLayout from '@/src/layouts/SecondaryLayout';
 import { tw } from '@/lib';
 import Pipe from '@/src/Icons/Pipe';
@@ -11,10 +11,11 @@ import ArrowLeft from '@/src/Icons/ArrowLeft';
 import RedCross from '@/src/Icons/RedCross';
 import Cross from '@/src/Icons/Cross';
 import { InfinityScroll } from '@/src/components/InfinityScroll';
-import { Data } from '@/src/interfaces/IncidenciasInterface';
+import { Data, DataGRaph } from '@/src/interfaces/IncidenciasInterface';
 import { navigates } from '@/RootNavigation';
 import { Avatar } from 'react-native-elements';
 import GreenButton from '@/src/Icons/GreenButton';
+import IncidenciasService from '@/src/Services/Incidencias.service'
 import Ray from '@/src/Icons/ray';
 
 
@@ -24,6 +25,7 @@ const IncidenciasPrincipal = () => {
     // Estado para controlar la visibilidad del modal
 
     const [secondAligment, setSecondAligment] = useState<boolean>(false)
+    const [graphData, setGraphData] = useState<DataGRaph>()
 
     const [stateManagement, setStateManagement] = useState([
         {
@@ -397,6 +399,17 @@ const IncidenciasPrincipal = () => {
         setSecondAligment(true)
     }
 
+    const getData = useCallback(async () => {
+        const data = (await IncidenciasService.getIncidencias()).data.data
+        setGraphData(data)
+
+    }, [])
+
+    useEffect(() => {
+        getData()
+
+    }, [getData])
+
     // Función para cerrar el modal
 
 
@@ -416,9 +429,9 @@ const IncidenciasPrincipal = () => {
 
                 </View>
                 {item.persondata.map((s, t: number) => {
-                    
+
                     return (
-                        <TouchableOpacity  style={tw`flex  w-[368px] h-[100px] mx-4  bg-white rounded-lg items-center justify-around  mt-4 mb-2 shadow-lg`}
+                        <TouchableOpacity style={tw`flex  w-[368px] h-[100px] mx-4  bg-white rounded-lg items-center justify-around  mt-4 mb-2 shadow-lg`}
                         >
                             <View style={tw`flex w-full  items-start flex-row justify-around`} key={t}>
                                 <Avatar
@@ -558,6 +571,11 @@ const IncidenciasPrincipal = () => {
                                 <View style={tw`flex items-start justify-start`}>
                                     <Text style={tw`font-bold uppercase `}>Seleccionar proceso</Text>
                                 </View>
+                                <View style={tw`flex w-[100px]`}></View>
+
+
+
+
 
 
 
@@ -566,6 +584,17 @@ const IncidenciasPrincipal = () => {
 
                                 </TouchableOpacity>
 
+                            </View>
+
+                            <View style={tw`flex w-[360px] items-center justify-center `}>
+                                {graphData?.company_process_model.map((s, t) => {
+                                    return (
+                                        <TouchableOpacity key={t} style={tw`flex w-full flex-row py-2 px-4`}>
+                                            <Text style={tw`font-semibold`}>{s.process_name}</Text>
+
+                                        </TouchableOpacity>
+                                    )
+                                })}
                             </View>
 
                             <View style={tw`flex w-full items-center justify-around px-2 bottom-4`}>
@@ -603,6 +632,18 @@ const IncidenciasPrincipal = () => {
 
                             </View>
 
+
+                            <ScrollView showsVerticalScrollIndicator contentContainerStyle={tw` w-full flex-grow bg-white`}>
+                                {graphData?.profit_centers.map((s, t) => {
+                                    return (
+                                        <TouchableOpacity key={t} style={tw`flex w-full flex-row py-2 px-4`}>
+                                            <Text style={tw`font-semibold`}>{s.name}</Text>
+
+                                        </TouchableOpacity>
+                                    )
+                                })}
+                            </ScrollView>
+
                             <View style={tw`flex w-full items-center justify-around px-2 bottom-8`}>
                                 <Buttons
                                     color={colorpallet.green}
@@ -638,6 +679,18 @@ const IncidenciasPrincipal = () => {
                                 </TouchableOpacity>
 
                             </View>
+
+                            <ScrollView showsVerticalScrollIndicator contentContainerStyle={tw`w-full flex-grow bg-white items-center justify-center`}>
+                                {graphData?.dates && graphData.dates.length > 0 && graphData.dates[0] ? (
+                                    graphData.dates[0].map((s, t) => (
+                                        <TouchableOpacity key={t} style={tw`flex w-full flex-row py-2 px-4`}>
+                                            <Text style={tw`font-semibold`}>{`${s.initial_date } - ${s.final_date}`}</Text>
+                                        </TouchableOpacity>
+                                    ))
+                                ) : (
+                                    <Text style={tw`text-center py-4`}>No data available</Text>
+                                )}
+                            </ScrollView>
 
                             <View style={tw`flex w-full items-center justify-around px-2 bottom-4`}>
                                 <Buttons

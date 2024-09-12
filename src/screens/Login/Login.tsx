@@ -47,6 +47,7 @@ export const Login = () => {
         connect: executeQuery.data.user.connect
       });
       dispatch(setUser(executeQuery.data.user));
+      
       Keyboard.dismiss()
       navigates('Inicio');
     } catch (error: any) {

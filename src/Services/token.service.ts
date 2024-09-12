@@ -10,6 +10,7 @@ class TokenService {
     try {
       const tokenObject = await SecureStore.getItemAsync('user');
       const tokenString:any = JSON.parse(String(tokenObject));
+
       return tokenString.refreshToken;
   } catch (error) {
       
