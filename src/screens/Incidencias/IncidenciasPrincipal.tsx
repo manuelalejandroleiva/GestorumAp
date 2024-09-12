@@ -400,7 +400,7 @@ const IncidenciasPrincipal = () => {
     }
 
     const getData = useCallback(async () => {
-        const data = (await IncidenciasService.getIncidencias()).data.data
+        const data = (await IncidenciasService.Incidents()).data.data
         setGraphData(data)
 
     }, [])

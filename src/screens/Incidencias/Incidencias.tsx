@@ -27,14 +27,14 @@ const Incidencias = () => {
     const [state, setState] = useState<boolean>(false);
 
     const transformData = (centers: any) => {
-        return centers.reduce((acc: any, center: any) => {
+        return centers.reduce((incidentsCostCenter: any, center: any) => {
             const incidents = center.incidents.flat();
 
             // Generate pieData and legend based on the actual incidents
             //@ts-ignore
             const pieData = incidents.map(incident => {
                 //@ts-ignore
-                const color = colorMap[incident.name] || '#FFFFFF'; // Default to white if not found
+                const color = colorMap[incident.name] ; // Default to white if not found
                 return {
                     value: incident.total,
                     color: color,
@@ -50,20 +50,20 @@ const Incidencias = () => {
                 name: `  ${incident.name}`,
             }));
 
-            acc.push({
+            incidentsCostCenter.push({
                 name: center.name,
                 pieData: pieData,
                 leyend: leyend,
             });
 
-            return acc;
+            return incidentsCostCenter;
         }, []);
     };
 
     const getData = useCallback(async () => {
         try {
             setState(true);
-            const response = await IncidenciasService.getIncidenciasCentroCosto();
+            const response = await IncidenciasService.IncidentsProfitCenter();
             const transformedData = transformData(response.data.data);
             setData(transformedData);
         } catch (error) {

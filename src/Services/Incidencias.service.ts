@@ -1,11 +1,11 @@
 import { AxiosResponse } from "axios";
 import ApiService from "./api.service";
 import AxiosHeaders from "./axiosheaders.service";
-import { CostoCentro, IncidenciasInterface } from "../interfaces/IncidenciasInterface";
+import { ProfitCenter, IncidentsInterface } from "../interfaces/IncidenciasInterface";
 
 class IncidenciasService {
 
-    async getIncidencias(): Promise<AxiosResponse<IncidenciasInterface>> {
+    async Incidents(): Promise<AxiosResponse<IncidentsInterface>> {
         try {
             const response = await ApiService.api2.get('/incidents_information', {
                 headers: (await AxiosHeaders.headersWithCredentials())
@@ -19,7 +19,7 @@ class IncidenciasService {
         }
     }
 
-    async getIncidenciasCentroCosto(): Promise<AxiosResponse<CostoCentro>> {
+    async IncidentsProfitCenter(): Promise<AxiosResponse<ProfitCenter>> {
         try {
             const response = await ApiService.api2.get('/incidents_by_profit_center', {
                 headers: (await AxiosHeaders.headersWithCredentials())

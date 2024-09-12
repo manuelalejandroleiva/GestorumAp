@@ -29,7 +29,7 @@ export interface Data{
 
 
 
-export interface IncidenciasInterface {
+export interface IncidentsInterface {
     success: boolean;
     data:    DataGRaph;
 }
@@ -86,7 +86,7 @@ export interface ProfitCenter {
 }
 
 
-export interface CostoCentro {
+export interface ProfitCenter {
     success: boolean;
     data:    Datum[];
 }

@@ -60,17 +60,17 @@ const Portrait = () => {
   const getData = async () => {
     try {
       setState(true); // Cambia el estado antes de hacer la llamada async
-      const response = await IncidenciasService.getIncidenciasCentroCosto();
+      const response = await IncidenciasService.IncidentsProfitCenter();
       const data = response.data.data.map(s => s.incidents);
 
       // Procesamiento de datos
-      const result = data.flat().reduce((acc: any, item) => {
+      const result = data.flat().reduce((incidentdashboard: any, item) => {
         const { name, total } = item;
-        if (!acc[name]) {
-          acc[name] = 0;
+        if (!incidentdashboard[name]) {
+            incidentdashboard[name] = 0;
         }
-        acc[name] += total;
-        return acc;
+        incidentdashboard[name] += total;
+        return incidentdashboard;
       }, {});
 
       const colors = ['#B132A9', '#5CFE0B', '#7B3153', '#D49433'];
