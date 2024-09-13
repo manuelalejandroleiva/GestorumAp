@@ -28,13 +28,19 @@ const SecondaryLayout = ({ children, text, drop = false, inputText = false }: Pr
 
 
     const navigation = useNavigation(); // Initialize navigation object
-    const dispatch=useAppDispatch()
+    const dispatch = useAppDispatch()
     const toggleDrawers = () => {
         navigation.dispatch(DrawerActions.toggleDrawer());
     };
 
-    const searchUnits=(e:string)=>{
-        dispatch(setIncidenciaList({search:e}))
+    const searchUnits = (e: string) => {
+        dispatch(setIncidenciaList({ search: e }))
+
+    }
+
+
+    const searchEmpleados=(e:string)=>{
+        dispatch(setIncidenciaList({ empleadossearch: e }))
 
     }
 
@@ -42,7 +48,7 @@ const SecondaryLayout = ({ children, text, drop = false, inputText = false }: Pr
         <View style={tw`flex relative w-full items-center justify-between `}>
             <SafeAreaView style={[tw`flex w-full h-[200px] items-center justify-around pt-6 bg-[${colorpallet.primary}]`, { zIndex: 10 }]}>
                 <View style={tw`flex w-full flex-row items-center  justify-around `}>
-                    <TouchableOpacity style={tw`flex w-full items-center justify-around pr-10 `}  onPress={goBack} >
+                    <TouchableOpacity style={tw`flex w-full items-center justify-around pr-10 `} onPress={goBack} >
                         <ArrowBack />
                     </TouchableOpacity>
 
@@ -54,30 +60,31 @@ const SecondaryLayout = ({ children, text, drop = false, inputText = false }: Pr
 
                         </View>
                         <View style={tw`flex w-full items-center`}>
-                        {drop ? <View style={tw`flex w-full items-center justify-around  px-8  `}>
-                        <TextInput
-                                
-                                type='user'
-                                leftIcon={<Lupa color='#474A56' />}
-                                style={tw`flex w-[319px] h-[41px] `}
-                                placeholder="Filtrar Sucursales"
-                                onChangeText={(e:string)=>searchUnits(e)}
+                            {drop ? <View style={tw`flex w-full items-center justify-around  px-8  `}>
+                                <TextInput
 
-                            />
-                            
-                        </View> : inputText ? <View style={tw`flex-grow-1 w-full  items-center justify-around rounded-lg  px-8 bottom-4 `}>
-                            <TextInput
-                                
-                                type='email'
-                                leftIcon={<Lupa color='#474A56' />}
-                                style={tw`rounded border-2 `}
-                                placeholder="Buscar Empleado"
+                                    type='user'
+                                    leftIcon={<Lupa color='#474A56' />}
+                                    style={tw`flex w-[319px] h-[41px] `}
+                                    placeholder="Filtrar Sucursales"
+                                    onChangeText={(e: string) => searchUnits(e)}
 
-                            />
-                        </View> : ``}
+                                />
+
+                            </View> : inputText ? <View style={tw`flex-grow-1 w-full  items-center justify-around rounded-lg  px-8 bottom-4 `}>
+                                <TextInput
+
+                                    type='email'
+                                    leftIcon={<Lupa color='#474A56' />}
+                                    style={tw`rounded border-2 `}
+                                    placeholder="Buscar Empleado"
+                                    onChangeText={(e: string) => searchEmpleados(e)}
+
+                                />
+                            </View> : ``}
 
                         </View>
-                        
+
                     </View>
                     <TouchableOpacity style={tw`flex w-full items-center justify-end pl-8  `} onPress={() => toggleDrawers()}>
                         <Collapse color='white' />

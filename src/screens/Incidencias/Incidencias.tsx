@@ -16,20 +16,22 @@ const colorMap = {
     'Vacaciones': '#B132A9',
     'Hora extra': '#D49433',
     'Retardo': '#7B3153',
+    'Castigo': '#008000',
     'Registró entrada': '#5CFE0B',
     'Sin registro(F)': '#D49433',
     'Incapacidad': '#D49433',
     'Asistencia': '#002366',
     'Jornada incompleta': '#046307',
-    'Permiso Jornada': '#2C2C2C',
-    'Descanso': '#1E90FF'
+    'Descanso': '#1E90FF',
+    'Permiso Jornada': '#008000',
     // Add other incident types and their colors here
 };
 
 const Incidencias = () => {
     const [data, setData] = useState([]);
+    const [copyData, setCopyData] = useState([...data])
     const [state, setState] = useState<boolean>(false);
-    const dispatch=useAppDispatch()
+    const dispatch = useAppDispatch()
     const searchData = useAppSelector((state: RootState) => state.IncidenciasListSlice);
 
     const transformData = (centers: any) => {
@@ -39,8 +41,10 @@ const Incidencias = () => {
             // Generate pieData and legend based on the actual incidents
             //@ts-ignore
             const pieData = incidents.map(incident => {
+
+                
                 //@ts-ignore
-                const color = colorMap[incident.name]; // Default to white if not found
+                const color = colorMap[incident.name] || '#008000'; // Default to white if not found
                 return {
                     value: incident.total,
                     color: color,
@@ -53,7 +57,7 @@ const Incidencias = () => {
             //@ts-ignore
             const leyend = pieData.map(incident => ({
                 color: incident.color,
-                name: `  ${incident.name}`,
+                name: `${incident.name}`,
             }));
 
             incidentsCostCenter.push({
@@ -71,8 +75,8 @@ const Incidencias = () => {
             setState(true);
             const response = await IncidenciasService.IncidentsProfitCenter();
             const transformedData = transformData(response.data.data);
-
             setData(transformedData);
+            setCopyData(transformedData)
         } catch (error) {
             console.error('Error fetching data:', error);
         } finally {
@@ -81,20 +85,22 @@ const Incidencias = () => {
     }, []);
 
     const handleSearch = useCallback(() => {
-        
-        if (searchData.search.length>0) {
+
+        if (searchData.search && searchData.search.length > 0) {
             //@ts-ignore
             const filteredIncidencias = data.filter(x => x.name.toLowerCase().includes(searchData.search.toLowerCase()));
             setData(filteredIncidencias);
-        }else{
-            getData()
+        } else {
+            setData(
+                [...copyData]
+            )
         }
-    
+
     }, [searchData.search, dispatch]);
 
     useEffect(() => {
         handleSearch();
-    }, [ handleSearch]);
+    }, [handleSearch]);
 
 
     useEffect(() => {
@@ -138,6 +144,9 @@ const Incidencias = () => {
                 <InfinityScroll
                     Component={renderItem}
                     data={data}
+                    SeparatorComponent={() => <View style={{ height: 20 }} />}
+                    contentContainerStyle={tw`pb-40`}
+
                 />
             ) : (
                 <View style={tw`w-full items-center justify-center py-10`}>

@@ -4,12 +4,14 @@ import { DataModel } from "../interfaces/IncidenciasInterface";
 
 
 export interface IncidenciaInterface {
-    search:string
+    search?:string,
+    empleadossearch?:string
 
 }
 
 const initialState: IncidenciaInterface = {
-    search:""
+    search:"",
+    empleadossearch:""
 
 };
 
