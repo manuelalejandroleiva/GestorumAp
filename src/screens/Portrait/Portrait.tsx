@@ -75,7 +75,24 @@ const Portrait = () => {
         return incidentdashboard;
       }, {});
 
-      const colors = ['#B132A9', '#5CFE0B', '#7B3153', '#D49433'];
+      const colors = [
+        '#FF5733', // Vibrant orange
+        '#33FF57', // Bright green
+        '#3357FF', // Bright blue
+        '#FF33A8', // Bright pink
+        '#FFFF33', // Bright yellow
+        '#00FFFF', // Cyan
+        '#FF6600', // Bright orange
+        '#00FF00', // Lime green
+        '#FF0000', // Red
+        '#00FF7F', // Spring green
+        '#FF1493', // Deep pink
+        '#FFD700', // Gold
+        '#ADFF2F', // Green yellow
+        '#8A2BE2', // Blue violet
+        '#FF6347', // Tomato
+        '#4682B4', // Steel blue
+    ];
 
       const pieData = Object.entries(result).map(([name, total], index) => ({
         value: total as number,

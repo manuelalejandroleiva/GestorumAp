@@ -18,7 +18,7 @@ const colorMap = {
     'Retardo': '#7B3153',
     'Castigo': '#008000',
     'Registró entrada': '#5CFE0B',
-    'Sin registro(F)': '#D49433',
+    'Sin registro(F)': '#FF5733',
     'Incapacidad': '#D49433',
     'Asistencia': '#002366',
     'Jornada incompleta': '#046307',

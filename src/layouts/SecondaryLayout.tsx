@@ -53,7 +53,9 @@ const SecondaryLayout = ({ children, text, drop = false, inputText = false }: Pr
                     </TouchableOpacity>
 
                     <View style={tw`flex w-full items-center justify-between  pt-12  `}>
-                        <Image source={require('@/assets/img/logo.png')} style={tw`w-[268px] h-[37px]`} />
+                        <TouchableOpacity onPress={()=>navigates('Inicio')}>
+                            <Image source={require('@/assets/img/logo.png')} style={tw`w-[268px] h-[37px]`} />
+                            </TouchableOpacity>
                         <View style={tw`flex w-full items-center justify-around pt-4
             `}>
                             <Text style={tw`text-[${colorpallet.textprimary}] `}> {text}</Text>
