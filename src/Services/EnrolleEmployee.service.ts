@@ -7,7 +7,7 @@ class EnrolleEmployee {
 
     async getEnrolleEmployees(): Promise<AxiosResponse<EmployeeRolleInterface>> {
         // Make the API call and wait for the response
-        const response = await ApiService.api2.get<EmployeeRolleInterface>('', {
+        const response = await ApiService.api2.get<EmployeeRolleInterface>('/employees', {
             headers: (await AxiosHeaders.headersWithCredentials())
         });
 
@@ -15,3 +15,5 @@ class EnrolleEmployee {
         return response;
     }
 }
+const singleton = new EnrolleEmployee();
+export default singleton;

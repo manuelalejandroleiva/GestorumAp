@@ -103,7 +103,7 @@ export const CustomDropdown = (
   const loadDataOptions = () => {
     setFiltering(true);
     if (state.onEdit) {
-      const info = data?.filter((e: DropDownItem) => {
+      const info = data && data?.filter((e: DropDownItem) => {
         return e.label.toLowerCase().includes(value.value.toLowerCase());
       });
       setDataOptions(info);

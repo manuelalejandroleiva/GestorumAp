@@ -1,5 +1,5 @@
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
-import React, { useState } from 'react'
+import React, { useCallback, useState } from 'react'
 import SecondaryLayout from '@/src/layouts/SecondaryLayout'
 import { tw } from '@/lib'
 import { colorpallet } from '@/src/color/color'
@@ -10,6 +10,7 @@ import { InfinityScroll } from '@/src/components/InfinityScroll'
 import { Avatar } from 'react-native-elements'
 import GreenButton from '@/src/Icons/GreenButton'
 import { navigates } from '@/RootNavigation'
+
 
 
 const Enrolar = () => {
@@ -33,6 +34,9 @@ const Enrolar = () => {
         rol: 'Team Member | Operaciones JIB'
     }])
     const [dataStatecopy, setDataStateCopy] = useState(dataState);
+
+
+   
 
 
 

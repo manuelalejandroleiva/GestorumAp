@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import SecondaryLayout from '@/src/layouts/SecondaryLayout';
 import { PieChart } from 'react-native-gifted-charts';
@@ -8,6 +8,9 @@ import { InfinityScroll } from '@/src/components/InfinityScroll';
 import IncidenciasService from '@/src/Services/Incidencias.service';
 import { groupItems } from '@/src/data/group';
 import { Avatar } from 'react-native-elements';
+import { useAppDispatch, useAppSelector } from '@/src/Store/hooks';
+import { resetIncidenciaList, setIncidenciaList } from '@/src/Store/IncidenciaList.store';
+import { RootState } from '@/src/Store';
 
 const colorMap = {
     'Vacaciones': '#B132A9',
@@ -26,6 +29,8 @@ const colorMap = {
 const Incidencias = () => {
     const [data, setData] = useState([]);
     const [state, setState] = useState<boolean>(false);
+    const dispatch=useAppDispatch()
+    const searchData = useAppSelector((state: RootState) => state.IncidenciasListSlice);
 
     const transformData = (centers: any) => {
         return centers.reduce((incidentsCostCenter: any, center: any) => {
@@ -35,7 +40,7 @@ const Incidencias = () => {
             //@ts-ignore
             const pieData = incidents.map(incident => {
                 //@ts-ignore
-                const color = colorMap[incident.name] ; // Default to white if not found
+                const color = colorMap[incident.name]; // Default to white if not found
                 return {
                     value: incident.total,
                     color: color,
@@ -66,6 +71,7 @@ const Incidencias = () => {
             setState(true);
             const response = await IncidenciasService.IncidentsProfitCenter();
             const transformedData = transformData(response.data.data);
+
             setData(transformedData);
         } catch (error) {
             console.error('Error fetching data:', error);
@@ -73,6 +79,23 @@ const Incidencias = () => {
             setState(false);
         }
     }, []);
+
+    const handleSearch = useCallback(() => {
+        
+        if (searchData.search.length>0) {
+            //@ts-ignore
+            const filteredIncidencias = data.filter(x => x.name.toLowerCase().includes(searchData.search.toLowerCase()));
+            setData(filteredIncidencias);
+        }else{
+            getData()
+        }
+    
+    }, [searchData.search, dispatch]);
+
+    useEffect(() => {
+        handleSearch();
+    }, [ handleSearch]);
+
 
     useEffect(() => {
         getData();
@@ -118,14 +141,14 @@ const Incidencias = () => {
                 />
             ) : (
                 <View style={tw`w-full items-center justify-center py-10`}>
-                 <Avatar
-                            size={150}
-                            rounded
-                            containerStyle={[tw`w-[250px] h-[250px] mx-4 `, { zIndex: 15 }]}
-                            source={require('@/assets/img/clockgestorum.gif')}
+                    <Avatar
+                        size={150}
+                        rounded
+                        containerStyle={[tw`w-[250px] h-[250px] mx-4 `, { zIndex: 15 }]}
+                        source={require('@/assets/img/clockgestorum.gif')}
 
-                        />
-              </View>
+                    />
+                </View>
             )}
         </SecondaryLayout>
     );

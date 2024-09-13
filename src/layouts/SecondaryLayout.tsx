@@ -10,6 +10,9 @@ import { DrawerActions, useNavigation } from '@react-navigation/native'
 import { CustomDropdown as Dropdown } from '../components/Common/Dropdown'
 import TextInput from '../components/Common/TextInput'
 import Lupa from '../Icons/Lupa'
+import { useAppDispatch, useAppSelector } from '../Store/hooks'
+import { RootState } from '../Store'
+import { setIncidenciaList } from '../Store/IncidenciaList.store'
 
 
 interface Props {
@@ -25,9 +28,15 @@ const SecondaryLayout = ({ children, text, drop = false, inputText = false }: Pr
 
 
     const navigation = useNavigation(); // Initialize navigation object
+    const dispatch=useAppDispatch()
     const toggleDrawers = () => {
         navigation.dispatch(DrawerActions.toggleDrawer());
     };
+
+    const searchUnits=(e:string)=>{
+        dispatch(setIncidenciaList({search:e}))
+
+    }
 
     return (
         <View style={tw`flex relative w-full items-center justify-between `}>
@@ -45,8 +54,17 @@ const SecondaryLayout = ({ children, text, drop = false, inputText = false }: Pr
 
                         </View>
                         <View style={tw`flex w-full items-center`}>
-                        {drop ? <View style={tw`flex w-full items-center justify-around  px-8 top-6 `}>
-                            <Dropdown style={tw`flex w-[319px] h-[41px]`} placeholder='Filtrar Sucursales' placeholderTextColor={'#585858'} />
+                        {drop ? <View style={tw`flex w-full items-center justify-around  px-8  `}>
+                        <TextInput
+                                
+                                type='user'
+                                leftIcon={<Lupa color='#474A56' />}
+                                style={tw`flex w-[319px] h-[41px] `}
+                                placeholder="Filtrar Sucursales"
+                                onChangeText={(e:string)=>searchUnits(e)}
+
+                            />
+                            
                         </View> : inputText ? <View style={tw`flex-grow-1 w-full  items-center justify-around rounded-lg  px-8 bottom-4 `}>
                             <TextInput
                                 
