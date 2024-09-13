@@ -1,4 +1,4 @@
-import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import SecondaryLayout from '@/src/layouts/SecondaryLayout';
 import { tw } from '@/lib';
@@ -19,6 +19,8 @@ import Exclamation from '@/src/Icons/Exclamation';
 import { Lines } from '@/src/Icons/Line';
 import { resetFacial, setFacial } from '@/src/Store/facial.store';
 import { groupItems } from '@/src/data/group';
+import { black } from 'react-native-paper/lib/typescript/styles/themes/v2/colors';
+import { ScrollView } from 'react-native-gesture-handler';
 
 interface PieDataItem {
   value: number;
@@ -67,7 +69,7 @@ const Portrait = () => {
       const result = data.flat().reduce((incidentdashboard: any, item) => {
         const { name, total } = item;
         if (!incidentdashboard[name]) {
-            incidentdashboard[name] = 0;
+          incidentdashboard[name] = 0;
         }
         incidentdashboard[name] += total;
         return incidentdashboard;
@@ -95,15 +97,15 @@ const Portrait = () => {
     }
   };
 
-  useMemo(() => {
+  useEffect(() => {
     error();
     getData();
   }, [facialData.error]);
 
   return (
     <SecondaryLayout text="INICIO">
-      <View style={tw`flex w-full items-center justify-around`}>
-        <View style={tw`flex w-full items-center justify-around pt-4`}>
+       <ScrollView showsVerticalScrollIndicator contentContainerStyle={tw` w-full flex-grow `}>
+        <View style={tw`flex w-full items-center justify-around py-4`}>
           <View
             style={tw`flex-grow-1 w-[346px] h-[160px] bg-white rounded-lg items-center justify-around pt-2 shadow-lg`}
           >
@@ -136,7 +138,7 @@ const Portrait = () => {
                 donut
                 showText
                 textColor="white"
-                radius={110}
+                radius={80}
                 textSize={15}
                 focusOnPress
                 showValuesAsLabels
@@ -165,15 +167,19 @@ const Portrait = () => {
               </View>
             </View>
           ) : (
-            <View style={tw`flex-1 w-full items-center justify-between py-10`}>
-              <Image
-                source={require('@/assets/img/clockgestorum.gif')}
-                style={tw`flex w-full max-h-[200px]`}
-              />
+            <View style={tw`w-full items-center justify-center py-10`}>
+              <Avatar
+                            size={150}
+                            rounded
+                            containerStyle={[tw`w-[250px] h-[250px] mx-4 `, { zIndex: 15 }]}
+                            source={require('@/assets/img/clockgestorum.gif')}
+
+                        />
             </View>
           )}
         </View>
-      </View>
+        
+      </ScrollView>
 
       {/* Modal para seleccionar si es facial o QR */}
       <Modals width="390" heigt="262" stateappear={stateManagement[0].appear}>

@@ -11,14 +11,19 @@ import ArrowLeft from '@/src/Icons/ArrowLeft';
 import RedCross from '@/src/Icons/RedCross';
 import Cross from '@/src/Icons/Cross';
 import { InfinityScroll } from '@/src/components/InfinityScroll';
-import { Data, DataGRaph } from '@/src/interfaces/IncidenciasInterface';
+import { Data, DataGRaph, DataModel } from '@/src/interfaces/IncidenciasInterface';
 import { navigates } from '@/RootNavigation';
 import { Avatar } from 'react-native-elements';
 import GreenButton from '@/src/Icons/GreenButton';
 import IncidenciasService from '@/src/Services/Incidencias.service'
 import Ray from '@/src/Icons/ray';
-
-
+import { useAppDispatch, useAppSelector } from '@/src/Store/hooks';
+import { setIncidencia } from '@/src/Store/Incidencia.store';
+import { RootState } from '@/src/Store';
+import { useFieldControl } from '@/lib/Forms';
+import CircleYellow from '@/src/Icons/CircleYellow';
+import CircleGray from '@/src/Icons/CircleGray';
+import Circlegray from '@/src/Icons/CircleGray';
 
 
 const IncidenciasPrincipal = () => {
@@ -26,6 +31,14 @@ const IncidenciasPrincipal = () => {
 
     const [secondAligment, setSecondAligment] = useState<boolean>(false)
     const [graphData, setGraphData] = useState<DataGRaph>()
+    const dispatch = useAppDispatch()
+    const data = useAppSelector((state: RootState) => state.IncidenciasSlice);
+
+    const dataModal = {
+        week: useFieldControl<DataModel>({}, []),
+        profitcenter: useFieldControl<DataModel>({}, []),
+        period: useFieldControl<DataModel>({}, [])
+    }
 
     const [stateManagement, setStateManagement] = useState([
         {
@@ -512,10 +525,17 @@ const IncidenciasPrincipal = () => {
                         <View style={tw`flex items-start justify-start px-4`}>
                             <Pipe color="#B9B9B9" />
                         </View>
-                        <View style={tw`flex w-[250px]`}>
+                        <View style={tw`flex ${data.incidencia_week?.name ? `min-w-[180px]` : `w-[250px]`}`}>
                             <Text style={tw`text-lg text-[#585858]`}>Proceso</Text>
                         </View>
+
+                        <View style={tw`flex items-center justify-end  `}>
+                            <Text style={tw`font-normal text-[#585858] ${data.incidencia_week?.name === 'Quincenal' ? `px-[-2]` : `px-1`}`}> {data.incidencia_week?.name}</Text>
+
+                        </View>
                         <View style={tw`flex items-center justify-end pt-2 px-4`}>
+
+
                             <ArrowDown />
                         </View>
                     </TouchableOpacity>
@@ -528,10 +548,15 @@ const IncidenciasPrincipal = () => {
                         <View style={tw`flex items-start justify-start px-4`}>
                             <Pipe color="#B9B9B9" />
                         </View>
-                        <View style={tw`flex w-[250px]`}>
+                        <View style={tw`flex-grow-1 ${data.incidencia_ccosto?.name ? `w-[155px]` : `w-[250px]`}`}>
                             <Text style={tw`text-lg text-[#585858]`}>Centro de costos</Text>
                         </View>
-                        <View style={tw`flex items-center justify-end pt-2 px-4`}>
+                        <View style={tw`flex items-center justify-end   `}>
+                            <Text style={tw`text-sm text-[#585858] lowercase`}> {data.incidencia_ccosto?.name}</Text>
+
+                        </View>
+                        <View style={tw`flex flex-row items-center justify-end pt-2 px-4`}>
+
                             <ArrowDown />
                         </View>
                     </TouchableOpacity>
@@ -543,10 +568,15 @@ const IncidenciasPrincipal = () => {
                         <View style={tw`flex items-start justify-start px-4`}>
                             <Pipe color="#B9B9B9" />
                         </View>
-                        <View style={tw`flex w-[250px]`}>
+                        <View style={tw`flex-grow-1 ${data.incidencia_date?.name ? `w-[90px]` : `w-[250px]`}`}>
                             <Text style={tw`text-lg text-[#585858]`}>Periodo</Text>
                         </View>
-                        <View style={tw`flex items-center justify-end pt-2 px-4`}>
+                        <View style={tw`flex items-center justify-end   `}>
+                            <Text style={tw`text-sm text-[#585858]`}> {data.incidencia_date?.name}</Text>
+                        </View>
+
+                        <View style={tw`flex flex-row items-center justify-end pt-2 px-4`}>
+
                             <ArrowDown />
                         </View>
                     </TouchableOpacity>
@@ -589,10 +619,31 @@ const IncidenciasPrincipal = () => {
                             <View style={tw`flex w-[360px] items-center justify-center `}>
                                 {graphData?.company_process_model.map((s, t) => {
                                     return (
-                                        <TouchableOpacity key={t} style={tw`flex w-full flex-row py-2 px-4`}>
-                                            <Text style={tw`font-semibold`}>{s.process_name}</Text>
+                                        <View key={t} style={tw`flex flex-row w-full items-center justify-between`}>
+                                            <TouchableOpacity key={t} style={tw`flex w-full flex-row py-2 px-4`} onPress={() =>
+                                                dataModal.week.handleInputValue({
+                                                    id: s.id,
+                                                    name: s.process_name
+                                                })}>
+                                                <View style={tw`flex flex-row w-full items-center justify-between`}>
+                                                    {dataModal.week.value.name === s.process_name ?
+                                                        <><Text style={tw`font-bold`}>{s.process_name}</Text><View style={tw`flex  items-center justify-end`}>
 
-                                        </TouchableOpacity>
+                                                            <CircleYellow />
+
+                                                        </View></> :
+                                                        <><Text style={tw`font-normal`}>{s.process_name}</Text><View style={tw`flex items-center justify-end`}>
+                                                            <Circlegray />
+
+                                                        </View></>
+                                                    }
+
+                                                </View>
+
+
+                                            </TouchableOpacity>
+                                        </View>
+
                                     )
                                 })}
                             </View>
@@ -603,6 +654,17 @@ const IncidenciasPrincipal = () => {
                                     type='button'
                                     text='Aplicar'
                                     style={tw`w-[350px] `}
+                                    onPress={() => {
+                                        dispatch(
+                                            setIncidencia({
+                                                incidencia_week: {
+                                                    id: dataModal.week.value['id'],
+                                                    name: dataModal.week.value['name']
+                                                }
+                                            }))
+
+                                        openCloseModal(0)
+                                    }}
                                 />
 
                             </View>
@@ -636,10 +698,31 @@ const IncidenciasPrincipal = () => {
                             <ScrollView showsVerticalScrollIndicator contentContainerStyle={tw` w-full flex-grow bg-white`}>
                                 {graphData?.profit_centers.map((s, t) => {
                                     return (
-                                        <TouchableOpacity key={t} style={tw`flex w-full flex-row py-2 px-4`}>
-                                            <Text style={tw`font-semibold`}>{s.name}</Text>
+                                        <TouchableOpacity key={t} style={tw`flex w-full flex-row py-2 px-4`} onPress={() => {
+                                            dataModal.profitcenter.handleInputValue({
+                                                id: s.id,
+                                                name: s.name
+                                            })
+                                        }}>
+                                            <View style={tw`flex flex-row w-full items-center justify-between`}>
+                                                {dataModal.profitcenter.value.name === s.name ?
+                                                    <><Text style={tw`font-bold`}>{s.name}</Text><View style={tw`flex  items-center justify-end`}>
+
+                                                        <CircleYellow />
+
+                                                    </View></> :
+                                                    <><Text style={tw`font-normal`}>{s.name}</Text><View style={tw`flex items-center justify-end`}>
+                                                        <Circlegray />
+
+                                                    </View></>
+                                                }
+
+                                            </View>
+
 
                                         </TouchableOpacity>
+
+
                                     )
                                 })}
                             </ScrollView>
@@ -650,6 +733,16 @@ const IncidenciasPrincipal = () => {
                                     type='button'
                                     text='Aplicar'
                                     style={tw`w-[350px] `}
+                                    onPress={() => {
+                                        dispatch(setIncidencia({
+                                            incidencia_ccosto: {
+                                                id: dataModal.profitcenter.value['id'],
+                                                name: dataModal.profitcenter.value['name']
+                                            }
+
+                                        }))
+                                        openCloseModal(1)
+                                    }}
                                 />
 
                             </View>
@@ -683,8 +776,33 @@ const IncidenciasPrincipal = () => {
                             <ScrollView showsVerticalScrollIndicator contentContainerStyle={tw`w-full flex-grow bg-white items-center justify-center`}>
                                 {graphData?.dates && graphData.dates.length > 0 && graphData.dates[0] ? (
                                     graphData.dates[0].map((s, t) => (
-                                        <TouchableOpacity key={t} style={tw`flex w-full flex-row py-2 px-4`}>
-                                            <Text style={tw`font-semibold`}>{`${s.initial_date } - ${s.final_date}`}</Text>
+                                        <TouchableOpacity key={t} style={tw`flex w-full flex-row py-2 px-4`} onPress={() => {
+
+                                            dataModal.period.handleInputValue({
+                                                id: s.id,
+                                                name: `${s.initial_date} - ${s.final_date}`
+                                            })
+
+                                        }}>
+                                             <View style={tw`flex flex-row w-full items-center justify-between`}>
+                                                {dataModal.period.value.name === `${s.initial_date} - ${s.final_date}` ?
+                                                    <><Text style={tw`font-bold`}>{`${s.initial_date} - ${s.final_date}`}</Text>
+                                                    <View style={tw`flex  items-center justify-end`}>
+
+                                                        <CircleYellow />
+
+                                                    </View></> :
+                                                    <>
+                                                    <Text style={tw`font-normal`}>{`${s.initial_date} - ${s.final_date}`}</Text>
+                                                    <View style={tw`flex items-center justify-end`}>
+                                                        <Circlegray />
+
+                                                    </View></>
+                                                }
+
+                                            </View>
+
+                                            
                                         </TouchableOpacity>
                                     ))
                                 ) : (
@@ -699,6 +817,18 @@ const IncidenciasPrincipal = () => {
                                     type='button'
                                     text='Aplicar'
                                     style={tw`w-[350px] `}
+
+                                    onPress={() => {
+                                        dispatch(
+                                            setIncidencia({
+                                                incidencia_date: {
+                                                    id: dataModal.period.value['id'],
+                                                    name: dataModal.period.value['name']
+                                                }
+                                            }))
+
+                                        openCloseModal(2)
+                                    }}
                                 />
 
                             </View>

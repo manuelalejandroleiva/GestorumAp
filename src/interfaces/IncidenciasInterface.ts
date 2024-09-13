@@ -127,3 +127,11 @@ export interface DataInterface{
     name:string,
     incidents:Incident[]
 }
+
+
+
+export interface DataModel {
+    id?: number,
+    name?: string
+}
+

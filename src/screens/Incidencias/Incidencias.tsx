@@ -7,6 +7,7 @@ import { colorpallet } from '@/src/color/color';
 import { InfinityScroll } from '@/src/components/InfinityScroll';
 import IncidenciasService from '@/src/Services/Incidencias.service';
 import { groupItems } from '@/src/data/group';
+import { Avatar } from 'react-native-elements';
 
 const colorMap = {
     'Vacaciones': '#B132A9',
@@ -116,12 +117,15 @@ const Incidencias = () => {
                     data={data}
                 />
             ) : (
-                <View style={tw`flex-1 w-full items-center justify-center`}>
-                    <Image
-                        source={require('@/assets/img/clockgestorum.gif')}
-                        style={tw`flex w-full max-h-[200px]`}
-                    />
-                </View>
+                <View style={tw`w-full items-center justify-center py-10`}>
+                 <Avatar
+                            size={150}
+                            rounded
+                            containerStyle={[tw`w-[250px] h-[250px] mx-4 `, { zIndex: 15 }]}
+                            source={require('@/assets/img/clockgestorum.gif')}
+
+                        />
+              </View>
             )}
         </SecondaryLayout>
     );
