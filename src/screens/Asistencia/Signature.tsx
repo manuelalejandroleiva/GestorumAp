@@ -29,13 +29,7 @@ const Signatures = () => {
     }
   };
 
-  const handleEmpty = () => {
-    if (!signature) {
-      console.log('Signature is empty');
-    } else {
-      console.log('Signature is available');
-    }
-  };
+ 
 
   const handleClear = () => {
     ref.current?.clearSignature();
