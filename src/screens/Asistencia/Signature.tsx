@@ -1,4 +1,4 @@
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import React, { useRef, useState } from 'react';
 import SecondaryLayout from '@/src/layouts/SecondaryLayout';
 import { tw } from '@/lib';
@@ -147,7 +147,7 @@ const Signatures = () => {
 
   return (
     <SecondaryLayout text='ASISTENCIA DE EMPLEADOS'>
-      <View style={tw`flex w-full items-center justify-around`}>
+      <ScrollView showsVerticalScrollIndicator contentContainerStyle={tw` w-full flex-grow `}>
         <View style={tw`flex w-[346px] bg-white rounded-lg shadow-lg items-center justify-between mt-4`}>
           <View style={tw`flex items-center justify-center top-4`}>
             <Avatar
@@ -198,7 +198,7 @@ const Signatures = () => {
           style={tw`w-[346px] pt-4`}
           onPress={handleSavePress}
         />
-      </View>
+      </ScrollView>
     </SecondaryLayout>
   );
 };

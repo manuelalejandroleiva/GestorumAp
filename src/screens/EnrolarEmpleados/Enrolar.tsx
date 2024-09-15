@@ -27,6 +27,7 @@ const Enrolar = () => {
 
 
     const [rollState, setRollState] = useState<boolean>(false);
+    const [state,setState]=useState<boolean>(false)
     const searchData = useAppSelector((state: RootState) => state.IncidenciasListSlice);
     const datas = useAppSelector((state: RootState) => state.facialSlice);
     
@@ -39,6 +40,7 @@ const Enrolar = () => {
 
     const getEmployeeEnrolled = useCallback(async () => {
         try {
+            setState(true)
             const response = await EnrolarService.getEnrolleEmployees();
             const data = response.data.data;
     
@@ -50,6 +52,7 @@ const Enrolar = () => {
             setEmployeeEnrolled(filteredEmployees);
             setDataStateCopy(filteredEmployees); // Copiar la lista filtrada en dataStateCopy
             setDataCopy(data); // Mantener una copia del conjunto completo de datos
+            setState(false)
         } catch (error) {
             console.error('Error fetching employees:', error);
         }
@@ -168,10 +171,24 @@ const Enrolar = () => {
                     )}
                 </TouchableOpacity>
             </View>
-            <InfinityScroll
-                data={dataStateCopy}
-                Component={renderItem}
-            />
+            {!state ?(
+                 <InfinityScroll
+                 data={dataStateCopy}
+                 Component={renderItem}
+             />
+
+            ):(
+                <View style={tw`flex-1 w-full items-center justify-center`}>
+                  <Avatar
+                                size={150}
+                                rounded
+                                containerStyle={[tw`w-[250px] h-[250px] mx-4 `, { zIndex: 15 }]}
+                                source={require('@/assets/img/clockgestorum.gif')}
+    
+                            />
+                </View>
+              ) }
+           
         </SecondaryLayout>
     );
 };
