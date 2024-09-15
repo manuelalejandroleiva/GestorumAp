@@ -106,8 +106,8 @@ export function Qrcode() {
           ...dataFacial,
           picture: newImagePath
         }))
-        navigates('Signature',{
-          read:true
+        navigates('Signature', {
+          read: true
         });
 
       } catch (error) {
@@ -218,15 +218,29 @@ export function Qrcode() {
             ref={cameraref2}
 
             facing={CameraType.front}
-            style={StyleSheet.absoluteFillObject}
+            style={[tw`w-full h-[70%] bg-black`, { aspectRatio: 1 }]}
           />
 
-          {read == undefined ? <TouchableOpacity
-            style={[tw`flex-1 w-full items-center justify-end bottom-2`, { zIndex: 18 }]}
-            onPress={takeSelfie}
-          >
-            <Plus color="gray" width="60" height="60" />
-          </TouchableOpacity> : null}
+          {read == undefined ? <View style={tw`flex w-full flex-row items-center justify-around pt-8 `}>
+            <Buttons
+              color={colorpallet.blue}
+              type='square'
+              text='Capturar'
+              style={tw`w-[150px]`}
+              onPress={takeSelfie} />
+
+
+            <Buttons
+              color={colorpallet.graphcolor}
+              type='square'
+              text='Cancelar'
+
+              style={tw`w-[150px]`}
+              onPress={() => {
+                dispatch(setScanneds({ active: false }))
+                navigates('Enrolar empleados')
+              }} />
+          </View> : null}
         </View>}
     </View>
   );
