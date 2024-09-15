@@ -1,5 +1,5 @@
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
-import React from 'react'
+import React, { useMemo } from 'react'
 import { createStackNavigator } from '@react-navigation/stack';
 import { Login } from '../screens/Login';
 import Portrait from '../screens/Portrait/Portrait';
@@ -29,12 +29,19 @@ import FacialCamera from '../screens/Facial/FacialCamera';
 import Password from '../screens/Login/Password';
 import Asistencia from '../screens/Asistencia/Asistencia';
 
+import TokenService from "@/src/Services/token.service";
+import { useAppSelector } from '../Store/hooks';
+import { RootState } from '../Store';
 
 
 
 
 
-const CustomDrawerContent = (props: any) => {
+
+const CustomDrawerContent = (props: any) => { 
+
+    const data = useAppSelector((state: RootState) => state.userSlice);
+    
     return (
         <DrawerContentScrollView {...props}>
             <View style={tw`flex w-full flex-row items-center justify-between `}>
@@ -50,7 +57,7 @@ const CustomDrawerContent = (props: any) => {
                     size={20}
                     rounded
                     containerStyle={[tw`w-[114px] h-[114px] pb-4 `, { zIndex: 15 }]}
-                    source={require('@/assets/img/profilePicture.png')}
+                    source={ { uri: `https://${data.photo}`}}
 
                 />
                 <TouchableOpacity style={[tw` flex w-full items-center justify-end bottom-10 left-6 `, { zIndex: 18 }]}>
@@ -58,10 +65,10 @@ const CustomDrawerContent = (props: any) => {
 
                 </TouchableOpacity>
                 <View style={tw`flex flex-row items-center justify-around `}>
-                    <Text style={tw`font-bold text-lg uppercase mx-1 `}>padilla solís</Text>
-                    <Text style={tw`font-semibold text-sm uppercase pt-1 `}>luis ernesto</Text>
+                    <Text style={tw`font-bold text-lg uppercase mx-1 `}>Bienvenido: {data.fullname}</Text>
+                    
                 </View>
-                <Text style={tw`font-semibold text-lg uppercase mx-1 `}>ALEPONCE</Text>
+                
 
 
                 <Lines color='#B9B9B9' />

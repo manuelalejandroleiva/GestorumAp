@@ -28,7 +28,7 @@ import { colorpallet } from "@/src/color/color";
 export function Qrcode() {
   const [hasPermission, setHasPermission] = useState<boolean | null>(null);
   const cameraref = useRef<CameraView | null>(null);
-  const cameraref2 = useRef<CameraView | null>(null);
+  const refFrontCamera2 = useRef<CameraPhoto | null>(null);
   const refFrontCamera = useRef<CameraPhoto | null>(null)
   const [detected, setDetected] = useState<boolean>(false)
   const route = useRoute();
@@ -51,6 +51,7 @@ export function Qrcode() {
     }
 
     const { status } = await Camera.requestCameraPermissionsAsync();
+
     const permissionGranted = status === 'granted';
     await AsyncStorage.setItem('cameraPermission', permissionGranted ? 'granted' : 'denied');
     setHasPermission(permissionGranted);
@@ -98,9 +99,9 @@ export function Qrcode() {
 
 
   const takeSelfie = async () => {
-    if (cameraref2.current) {
+    if (refFrontCamera2.current) {
       try {
-        const datas = await cameraref2.current.takePictureAsync();
+        const datas = await refFrontCamera2.current.takePictureAsync();
         const newImagePath = datas?.uri;
         dispatch(setFacial({
           ...dataFacial,
@@ -112,12 +113,16 @@ export function Qrcode() {
         });
 
       } catch (error) {
+        console.log(error)
 
       }
 
     }
 
   }
+
+
+
 
   const handleBarCodeScanned = ({ type, data }: { type: string; data: string }) => {
     console.log('Data return scanned', data); // Updated from datas to data
@@ -210,19 +215,16 @@ export function Qrcode() {
                 style={tw`w-[150px]`}
                 onPress={() => {
                   dispatch(setScanneds({ active: false }))
+                  refFrontCamera2.current = null;
                   navigates('Inicio')
                 }} />
             </View></>
-          : null :
-        <View style={tw`flex-1 items-center justify-center`}>
-          <CameraView
-            ref={cameraref2}
-
-            facing={CameraType.front}
-            style={[tw`w-full h-[70%] bg-black`, { aspectRatio: 1 }]}
-          />
-
-          {read == undefined ? <View style={tw`flex w-full flex-row items-center justify-around pt-8 `}>
+          : null : <><CameraPhoto
+          ref={refFrontCamera2}
+          style={[tw`w-full h-[70%] bg-black`]}
+          type={CameraType.front}
+          
+         /><View style={tw`flex w-full flex-row items-center justify-around pt-8 `}>
             <Buttons
               color={colorpallet.blue}
               type='square'
@@ -239,10 +241,15 @@ export function Qrcode() {
               style={tw`w-[150px]`}
               onPress={() => {
                 dispatch(setScanneds({ active: false }))
+                refFrontCamera2.current = null;
                 navigates('Enrolar empleados')
               }} />
-          </View> : null}
-        </View>}
+          </View></>
+      
+          
+
+
+        }
     </View>
   );
 }
