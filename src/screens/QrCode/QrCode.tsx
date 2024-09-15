@@ -106,6 +106,7 @@ export function Qrcode() {
           ...dataFacial,
           picture: newImagePath
         }))
+        dispatch(setScanneds({ active: false }))
         navigates('Signature', {
           read: true
         });
