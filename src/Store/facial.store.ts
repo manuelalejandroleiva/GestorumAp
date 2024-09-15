@@ -7,6 +7,7 @@ export interface FacialInterface {
   idEmployee?: string
   picture?: string
   name?: string,
+  enrolled?:boolean,
   error?: number,
 
 }
@@ -14,6 +15,7 @@ export interface FacialInterface {
 const initialState: FacialInterface = {
   idEmployee: "",
   picture: "",
+  
   name: "",
   error: 3
 };

@@ -9,27 +9,129 @@ import * as FileSystem from 'expo-file-system';
 import DestroyRed from '@/src/Icons/DestroyRed';
 import { CustomButton as Buttons } from '@/src/components/Common/Button';
 import { colorpallet } from '@/src/color/color';
+import { useAppDispatch, useAppSelector } from '@/src/Store/hooks';
+import { RootState } from '@/src/Store';
+import TokenService from "@/src/Services/token.service"
+import FirmaServiceAction from "@/src/Services/FirmaActions.service"
+import { encode, decode as base64Decode } from 'base-64';
+
+import { PayloadSignature } from '@/src/interfaces/EnrolleEmployeeInterface';
+import { navigates } from '@/RootNavigation';
+import { setScanneds } from '@/src/Store/access.store';
+import { useRoute } from '@react-navigation/native';
+import FontAwesome from "react-native-vector-icons/FontAwesome";
+import { useToast } from 'react-native-toast-notifications';
+import { resetFacial, setFacial } from '@/src/Store/facial.store';
+
+
+
+
+
 
 const Signatures = () => {
   const ref = useRef<SignatureViewRef>(null);
-  const [signature, setSignature] = useState<string | null>(null);
+
+  const data = useAppSelector((state: RootState) => state.facialSlice);
+  const dispatch = useAppDispatch()
+  const route = useRoute()
+  //@ts-ignore
+  const { read } = route.params;
+
+  const toast = useToast()
+
+
+
+  async function fetchImageAsBase64(url: string): Promise<string> {
+    try {
+      // Descargar la imagen
+      const response = await fetch(url);
+
+      // Obtener el tipo de contenido
+      const contentType = response.headers.get('Content-Type') || 'image/jpeg' || 'image/png' || 'image/jpg'; // Valor por defecto si no se puede obtener el tipo de contenido
+
+      // Leer la imagen como un blob
+      const blob = await response.blob();
+      const reader = new FileReader();
+
+      return new Promise<string>((resolve, reject) => {
+        reader.onloadend = () => {
+          const base64Image = reader.result as string;
+          // Asegurarse de que el tipo MIME en la cadena base64 es el correcto
+          resolve(base64Image.replace(/^data:application\/octet-stream/, `data:${contentType}`));
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    } catch (error) {
+      console.error('Error al convertir la imagen a base64:', error);
+      throw error;
+    }
+  }
+
+  async function convertLocalImageToBase64(fileUri: string): Promise<string | null> {
+    try {
+      // Leer el archivo como un string base64
+      const base64String = await FileSystem.readAsStringAsync(fileUri, {
+        encoding: FileSystem.EncodingType.Base64,
+      });
+
+      // Puedes ajustar el tipo MIME según el tipo de imagen
+      const mimeType = 'image/jpeg'; // O 'image/png', etc.
+      const base64Image = `data:${mimeType};base64,${base64String}`;
+
+      return base64Image; // Devolver la cadena base64
+    } catch (error) {
+      console.error('Error al convertir la imagen a base64:', error);
+      return null; // Devolver null en caso de error
+    }
+  }
+
+
+
 
   // Handle the base64 signature data
-  const handleOK = async (base64Signature: string) => {
-    setSignature(base64Signature);
-    console.log('Base64 Signature:', base64Signature);
-
-    // Example: Save to file system
-    const path = FileSystem.cacheDirectory + 'sign.png';
+  const handleOK = async (base64Signature?: string) => {
+    // setSignature(base64Signature);
     try {
-      await FileSystem.writeAsStringAsync(path, base64Signature, { encoding: FileSystem.EncodingType.Base64 });
-      console.log('Signature saved to:', path);
+      const token = await TokenService.getFullToken()
+      const base64 = !read ?
+        await fetchImageAsBase64(`${process.env.API_PROTOCOL}` + data.picture) :
+        await convertLocalImageToBase64(data.picture as string)
+      const payloadSignature: PayloadSignature = {
+        sign: base64Signature ? base64Signature : ``,
+        id: data.idEmployee ? +data.idEmployee : 0,
+        key: encode(`http://` + base64Decode(token?.connect as string) + `/`),
+        avatar: base64 as string
+      }
+
+      const request = (await FirmaServiceAction.postSignature(payloadSignature)).data
+      if (request.success) {
+
+        ref.current?.clearSignature();
+        navigates('Enrolar empleados', {
+          routes: true, read: true
+        })
+
+      }
+
+
     } catch (error) {
       console.log('Error saving signature:', error);
     }
   };
 
- 
+  const showToast = (msg: string, type: string) => {
+    toast.show(msg, {
+      placement: "bottom",
+      type: type,
+      duration: 3000,
+      successColor: colorpallet.red,
+      successIcon: <FontAwesome name="check" size={18} color={"white"} />,
+    });
+  };
+
+
+
 
   const handleClear = () => {
     ref.current?.clearSignature();
@@ -37,7 +139,9 @@ const Signatures = () => {
 
   const handleSavePress = () => {
     if (ref.current) {
+
       ref.current.readSignature();
+
     }
   };
 
@@ -50,21 +154,25 @@ const Signatures = () => {
               size={20}
               rounded
               containerStyle={[tw`w-[114px] h-[114px]`, { zIndex: 15 }]}
-              source={require('@/assets/img/profilePicture.png')}
+              source={{ uri: !read ? `https://${data.picture}` : data.picture }}
             />
           </View>
 
-          <TouchableOpacity style={[tw`flex w-full items-center justify-end bottom-4 left-8`, { zIndex: 18 }]}>
+          <TouchableOpacity style={[tw`flex w-full items-center justify-end bottom-4 left-8`, { zIndex: 18 }]}
+            onPress={() => {
+              dispatch(setScanneds({ scanned: true }));
+              navigates('code', { start: "Facial", read: undefined })
+            }}>
             <Pencil />
           </TouchableOpacity>
 
           <View style={tw`flex flex-row items-center justify-around mb-4`}>
-            <Text style={tw`font-bold text-lg uppercase mx-1`}>padilla solís</Text>
-            <Text style={tw`font-semibold text-sm uppercase pt-1`}>luis ernesto</Text>
+            <Text style={tw`font-bold text-lg uppercase mx-1`}>{data.name}</Text>
+
           </View>
         </View>
 
-        <View style={tw`flex w-[346px] min-h-[320px] bg-white rounded-lg shadow-lg items-start justify-start mt-4 px-2`}>
+        <View style={tw`flex w-[346px] min-h-[300px] bg-white rounded-lg shadow-lg items-start justify-start mt-4 px-2`}>
           <Text style={tw`text-[#B9B9B9] text-lg`}>Ingresar firma dentro del recuadro</Text>
           <Signature
             ref={ref}

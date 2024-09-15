@@ -14,28 +14,47 @@ import EnrolarService from '@/src/Services/EnrolleEmployee.service';
 import { EmployeeEnrolle } from '@/src/interfaces/EnrolleEmployeeInterface';
 import { useAppDispatch, useAppSelector } from '@/src/Store/hooks';
 import { RootState } from '@/src/Store';
+import { useToast } from 'react-native-toast-notifications';
+import FontAwesome from "react-native-vector-icons/FontAwesome";
+import { setFacial } from '@/src/Store/facial.store';
+import { useRoute } from '@react-navigation/native';
 
 const Enrolar = () => {
+
+    const route = useRoute()
+    //@ts-ignore
+
+
+
     const [rollState, setRollState] = useState<boolean>(false);
     const searchData = useAppSelector((state: RootState) => state.IncidenciasListSlice);
+    const datas = useAppSelector((state: RootState) => state.facialSlice);
+    
+
     const dispatch = useAppDispatch();
+    const toast = useToast()
     const [employeeEnrolled, setEmployeeEnrolled] = useState<EmployeeEnrolle[]>([]);
     const [dataStateCopy, setDataStateCopy] = useState<EmployeeEnrolle[]>([]);
     const [dataCopy, setDataCopy] = useState<EmployeeEnrolle[]>([]);
 
     const getEmployeeEnrolled = useCallback(async () => {
         try {
-            
-            const response = await EnrolarService.getEnrolleEmployees();            
+            const response = await EnrolarService.getEnrolleEmployees();
             const data = response.data.data;
-            setEmployeeEnrolled(!rollState ? data.filter(x => !x.has_enrolled) : data.filter(x => x.has_enrolled));
-            setDataCopy(data);
-            setDataStateCopy(!rollState ? data.filter(x => !x.has_enrolled) : data.filter(x => x.has_enrolled));
+    
+            // Filtrar según rollState
+            const filteredEmployees = !rollState 
+                ? data.filter(x => !x.has_enrolled) // Mostrar solo no inscritos cuando rollState es false
+                : data.filter(x => x.has_enrolled); // Mostrar solo inscritos cuando rollState es true
+    
+            setEmployeeEnrolled(filteredEmployees);
+            setDataStateCopy(filteredEmployees); // Copiar la lista filtrada en dataStateCopy
+            setDataCopy(data); // Mantener una copia del conjunto completo de datos
         } catch (error) {
             console.error('Error fetching employees:', error);
         }
-    }, [rollState]);
-
+    }, [rollState,route]);
+    
     const handleSearch = useCallback(() => {
         if (searchData.empleadossearch && searchData.empleadossearch.length > 0) {
             const filteredIncidencias = dataStateCopy.filter(x =>
@@ -44,9 +63,15 @@ const Enrolar = () => {
             );
             setDataStateCopy(filteredIncidencias);
         } else {
-            setDataStateCopy(!rollState ? dataCopy.filter(x => !x.has_enrolled) : dataCopy.filter(x => x.has_enrolled));
+            const filteredEmployees = !rollState
+                ? dataCopy.filter(x => !x.has_enrolled) // Mostrar no inscritos si rollState es false
+                : dataCopy.filter(x => x.has_enrolled); // Mostrar inscritos si rollState es true
+    
+            setDataStateCopy(filteredEmployees);
         }
     }, [searchData.empleadossearch, rollState]);
+
+
 
     useEffect(() => {
         getEmployeeEnrolled();
@@ -60,10 +85,45 @@ const Enrolar = () => {
         setRollState(prevState => !prevState);
     };
 
+    const showToast = (msg: string, type: string) => {
+        toast.show(msg, {
+            placement: "bottom",
+            type: type,
+            duration: 3000,
+            successColor: colorpallet.red,
+            successIcon: <FontAwesome name="check" size={18} color={"white"} />,
+        });
+    };
+
+    const rollePeople = (item: EmployeeEnrolle) => {
+        if (!rollState) {
+            dispatch(setFacial(
+                {
+                    idEmployee: item.id.toString(),
+                    name: item.fullname,
+                    enrolled:item.has_enrolled,
+                    picture: item.photo
+                }))
+            navigates('Signature', {
+                read: false
+            })
+        } else {
+            showToast(`Cliente ya enrolado`, "success")
+        }
+
+
+
+
+
+    }
+
+
+
+
     const renderItem = ({ item }: { item: EmployeeEnrolle }) => (
         <TouchableOpacity
             style={tw`flex w-[368px] h-[80px] bg-white rounded-lg items-center justify-around mt-4 shadow-lg`}
-            onPress={() => navigates('Signature')}
+            onPress={() => rollePeople(item)}
         >
             <View style={tw`flex w-full items-start flex-row justify-around`}>
                 <Avatar

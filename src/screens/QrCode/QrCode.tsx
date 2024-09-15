@@ -28,6 +28,7 @@ import { colorpallet } from "@/src/color/color";
 export function Qrcode() {
   const [hasPermission, setHasPermission] = useState<boolean | null>(null);
   const cameraref = useRef<CameraView | null>(null);
+  const cameraref2 = useRef<CameraView | null>(null);
   const refFrontCamera = useRef<CameraPhoto | null>(null)
   const [detected, setDetected] = useState<boolean>(false)
   const route = useRoute();
@@ -95,6 +96,28 @@ export function Qrcode() {
     }
   };
 
+
+  const takeSelfie = async () => {
+    if (cameraref2.current) {
+      try {
+        const datas = await cameraref2.current.takePictureAsync();
+        const newImagePath = datas?.uri;
+        dispatch(setFacial({
+          ...dataFacial,
+          picture: newImagePath
+        }))
+        navigates('Signature',{
+          read:true
+        });
+
+      } catch (error) {
+
+      }
+
+    }
+
+  }
+
   const handleBarCodeScanned = ({ type, data }: { type: string; data: string }) => {
     console.log('Data return scanned', data); // Updated from datas to data
     navigates('Asistencia');
@@ -137,7 +160,7 @@ export function Qrcode() {
 
   return (
     <View style={styles.container}>
-      {start !== "Facial" ? (
+      {read == false ? (
         <View style={tw`flex-1 items-center justify-center`}>
           <CameraView
             ref={cameraref}
@@ -147,14 +170,14 @@ export function Qrcode() {
             style={StyleSheet.absoluteFillObject}
           />
 
-          {start ? <TouchableOpacity
+          {!read ? <TouchableOpacity
             style={[tw`flex-1 w-full items-center justify-end bottom-2`, { zIndex: 18 }]}
             onPress={takePictures}
           >
             <Plus color="gray" width="60" height="60" />
           </TouchableOpacity> : null}
         </View>
-      ) :
+      ) : read == true ?
         dataElement.active ?
           <><CameraPhoto
             ref={refFrontCamera}
@@ -189,7 +212,22 @@ export function Qrcode() {
                   navigates('Inicio')
                 }} />
             </View></>
-          : null}
+          : null :
+        <View style={tw`flex-1 items-center justify-center`}>
+          <CameraView
+            ref={cameraref2}
+
+            facing={CameraType.front}
+            style={StyleSheet.absoluteFillObject}
+          />
+
+          {read == undefined ? <TouchableOpacity
+            style={[tw`flex-1 w-full items-center justify-end bottom-2`, { zIndex: 18 }]}
+            onPress={takeSelfie}
+          >
+            <Plus color="gray" width="60" height="60" />
+          </TouchableOpacity> : null}
+        </View>}
     </View>
   );
 }
