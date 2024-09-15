@@ -1,5 +1,5 @@
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import React, { useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import SecondaryLayout from '@/src/layouts/SecondaryLayout';
 import { tw } from '@/lib';
 import { Avatar } from 'react-native-elements';
@@ -22,6 +22,7 @@ import { useRoute } from '@react-navigation/native';
 import FontAwesome from "react-native-vector-icons/FontAwesome";
 import { useToast } from 'react-native-toast-notifications';
 import { resetFacial, setFacial } from '@/src/Store/facial.store';
+import { current } from '@reduxjs/toolkit';
 
 
 
@@ -32,6 +33,7 @@ const Signatures = () => {
   const ref = useRef<SignatureViewRef>(null);
 
   const data = useAppSelector((state: RootState) => state.facialSlice);
+  const [elementsign, setelementASign] = useState<any>([])
   const dispatch = useAppDispatch()
   const route = useRoute()
   //@ts-ignore
@@ -135,15 +137,30 @@ const Signatures = () => {
 
   const handleClear = () => {
     ref.current?.clearSignature();
+    setelementASign([{}, {}])
   };
+
+
 
   const handleSavePress = () => {
-    if (ref.current) {
-
-      ref.current.readSignature();
-
+    //@ts-ignore
+    console.log(data.picture)
+    if(!data.picture?.includes("no-image")){
+      if (ref.current) {
+        ref.current.readSignature();
+      }
+    }else{
+      showToast('No hay imagen de usuario',"success")
     }
+    
+
   };
+  const handleData = async (datas: any) => {
+    console.log(datas)
+
+
+  }
+
 
   return (
     <SecondaryLayout text='ASISTENCIA DE EMPLEADOS'>
@@ -172,11 +189,12 @@ const Signatures = () => {
           </View>
         </View>
 
-        <View style={tw`flex w-[346px] min-h-[300px] bg-white rounded-lg shadow-lg items-start justify-start mt-4 px-2`}>
+        <View style={tw`flex w-[346px] min-h-[260px] bg-white rounded-lg shadow-lg items-start justify-start mt-4 px-2`}>
           <Text style={tw`text-[#B9B9B9] text-lg`}>Ingresar firma dentro del recuadro</Text>
           <Signature
             ref={ref}
             onOK={(s) => handleOK(s)}
+            onGetData={handleData}
             descriptionText="Firme dentro del cuadro"
             webStyle={`.m-signature-pad--footer {display: none; }`}
             imageType="image/png"

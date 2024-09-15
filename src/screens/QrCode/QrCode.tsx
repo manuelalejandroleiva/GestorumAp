@@ -230,7 +230,7 @@ export function Qrcode() {
               type='square'
               text='Capturar'
               style={tw`w-[150px]`}
-              onPress={takeSelfie} />
+              onPress={()=>takeSelfie()} />
 
 
             <Buttons
@@ -242,7 +242,9 @@ export function Qrcode() {
               onPress={() => {
                 dispatch(setScanneds({ active: false }))
                 refFrontCamera2.current = null;
-                navigates('Enrolar empleados')
+                navigates('Signature', {
+                  read: false
+                });
               }} />
           </View></>
       

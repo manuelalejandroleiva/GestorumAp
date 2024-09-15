@@ -85,10 +85,11 @@ const Incidencias = () => {
     }, []);
 
     const handleSearch = useCallback(() => {
+        
 
-        if (searchData.search && searchData.search.length > 0) {
+        if (searchData.search && searchData.search) {
             //@ts-ignore
-            const filteredIncidencias = data.filter(x => x.name.toLowerCase().includes(searchData.search.toLowerCase()));
+            const filteredIncidencias = copyData.filter(x => x.name.toLowerCase().includes(searchData.search.toLowerCase()));
             setData(filteredIncidencias);
         } else {
             setData(
@@ -96,7 +97,7 @@ const Incidencias = () => {
             )
         }
 
-    }, [searchData.search, dispatch]);
+    }, [searchData.search]);
 
     useEffect(() => {
         handleSearch();
