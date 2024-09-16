@@ -31,9 +31,10 @@ import { current } from '@reduxjs/toolkit';
 
 const Signatures = () => {
   const ref = useRef<SignatureViewRef>(null);
-  const [emptysignature, setEmptySignature] = useState<boolean>(false)
+  const [state, setState] = useState<boolean>(false)
   const data = useAppSelector((state: RootState) => state.facialSlice);
   const [elementsign, setelementASign] = useState<any>([])
+
   const dispatch = useAppDispatch()
   const route = useRoute()
   //@ts-ignore
@@ -48,36 +49,36 @@ const Signatures = () => {
 
 
 
- async function fetchImageAsBase64(url: string): Promise<string> {
+  async function fetchImageAsBase64(url: string): Promise<string> {
     try {
-        // Descargar la imagen
-        const response = await fetch(url);
-        
-        if (!response.ok) {
-            throw new Error(`Error fetching the image: ${response.statusText}`);
-        }
+      // Descargar la imagen
+      const response = await fetch(url);
 
-        // Obtener el tipo de contenido
-        const contentType = response.headers.get('Content-Type') || 'image/jpeg';
+      if (!response.ok) {
+        throw new Error(`Error fetching the image: ${response.statusText}`);
+      }
 
-        // Leer la imagen como un blob
-        const blob = await response.blob();
-        const reader = new FileReader();
+      // Obtener el tipo de contenido
+      const contentType = response.headers.get('Content-Type') || 'image/jpeg';
 
-        return new Promise<string>((resolve, reject) => {
-            reader.onloadend = () => {
-                const base64Image = reader.result as string;
-                // Asegurarse de que el tipo MIME en la cadena base64 es el correcto
-                resolve(base64Image.replace(/^data:application\/octet-stream/, `data:${contentType}`));
-            };
-            reader.onerror = reject;
-            reader.readAsDataURL(blob);
-        });
+      // Leer la imagen como un blob
+      const blob = await response.blob();
+      const reader = new FileReader();
+
+      return new Promise<string>((resolve, reject) => {
+        reader.onloadend = () => {
+          const base64Image = reader.result as string;
+          // Asegurarse de que el tipo MIME en la cadena base64 es el correcto
+          resolve(base64Image.replace(/^data:application\/octet-stream/, `data:${contentType}`));
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
     } catch (error) {
-        console.error('Error al convertir la imagen a base64:', error);
-        throw error;
+      console.error('Error al convertir la imagen a base64:', error);
+      throw error;
     }
-}
+  }
 
   async function convertLocalImageToBase64(fileUri: string): Promise<string | null> {
     try {
@@ -104,6 +105,7 @@ const Signatures = () => {
   const handleOK = async (base64Signature?: string) => {
     // setSignature(base64Signature);
     try {
+      setState(true)
       const token = await TokenService.getFullToken()
       const base64 = !read ?
         await fetchImageAsBase64(`${process.env.API_PROTOCOL}` + data.picture) :
@@ -114,16 +116,19 @@ const Signatures = () => {
         key: encode(`http://` + base64Decode(token?.connect as string) + `/`),
         avatar: base64 as string
       }
-
-      console.log(payloadSignature)
-
       const request = (await FirmaServiceAction.postSignature(payloadSignature)).data
       if (request.success) {
 
         ref.current?.clearSignature();
+        setState(false)
+        showToast(`${request.payload}`,'normal')
         navigates('Enrolar empleados', {
           routes: true, read: true
         })
+
+      } else {
+        setState(false)
+        showToast("Hubo un error a la hora de enrolar", "error")
 
       }
 
@@ -187,62 +192,70 @@ const Signatures = () => {
 
   return (
     <SecondaryLayout text='ASISTENCIA DE EMPLEADOS'>
-      <ScrollView showsVerticalScrollIndicator contentContainerStyle={tw` w-full flex-grow `}>
-        <View style={tw`flex w-[346px] bg-white rounded-lg shadow-lg items-center justify-between mt-4`}>
-          <View style={tw`flex items-center justify-center top-4`}>
-            <Avatar
-              size={20}
-              rounded
-              containerStyle={[tw`w-[114px] h-[114px]`, { zIndex: 15 }]}
-              source={{ uri: getImageSource() }}
-            />
-          </View>
-
-          <TouchableOpacity style={[tw`flex w-full items-center justify-end bottom-4 left-8`, { zIndex: 18 }]}
-            onPress={() => {
-              dispatch(setScanneds({ scanned: true }));
-              navigates('code', { start: "Facial", read: undefined })
-            }}>
-            <Pencil />
-          </TouchableOpacity>
-
-          <View style={tw`flex flex-row items-center justify-around mb-4`}>
-            <Text style={tw`font-bold text-lg uppercase mx-1`}>{data.name}</Text>
-
-          </View>
-        </View>
-
-        <View style={tw`flex w-[346px] h-[${Math.round(dynamicHeight)}px] max-h-[${Math.round(dynamicHeight)}px] bg-white rounded-lg shadow-lg items-start justify-start mt-4 px-2`}>
-          <Text style={tw`text-[#B9B9B9] text-lg`}>Ingresar firma dentro del recuadro</Text>
-          <Signature
-            ref={ref}
-            onOK={(s) => handleOK(s)}
-            onEmpty={() => {
-              showToast('La firma es obligatoria por favor insertela', "success")
-            }}
-            descriptionText="Firme dentro del cuadro"
-            webStyle={`.m-signature-pad--footer {display: none; }`}
-            imageType="image/png"
-            style={{ zIndex: 10 }}
+    {!state? <ScrollView showsVerticalScrollIndicator contentContainerStyle={tw` w-full flex-grow `}>
+      <View style={tw`flex w-[346px] bg-white rounded-lg shadow-lg items-center justify-between mt-4`}>
+        <View style={tw`flex items-center justify-center top-4`}>
+          <Avatar
+            size={20}
+            rounded
+            containerStyle={[tw`w-[114px] h-[114px]`, { zIndex: 15 }]}
+            source={{ uri: getImageSource() }}
           />
-          <TouchableOpacity style={[tw`flex w-full items-end justify-end`, { zIndex: 18 }]} onPress={handleClear}>
-            <DestroyRed color="#FF5B57" />
-          </TouchableOpacity>
-
-          <View style={tw`flex w-full items-center justify-around`}>
-            <Text style={tw`text-black font-bold text-lg`}>Firme dentro del cuadro</Text>
-          </View>
         </View>
-
-        <Buttons
-          color={colorpallet.green}
-          type='button'
-          text='Guardar'
-          style={tw`w-[346px] pt-4`}
-          onPress={handleSavePress}
+  
+        <TouchableOpacity style={[tw`flex w-full items-center justify-end bottom-4 left-8`, { zIndex: 18 }]}
+          onPress={() => {
+            dispatch(setScanneds({ scanned: true }));
+            navigates('code', { start: "Facial", read: undefined })
+          }}>
+          <Pencil />
+        </TouchableOpacity>
+  
+        <View style={tw`flex flex-row items-center justify-around mb-4`}>
+          <Text style={tw`font-bold text-lg uppercase mx-1`}>{data.name}</Text>
+        </View>
+      </View>
+      
+      <View style={[tw`flex w-[346px] h-[${Math.round(dynamicHeight)}px] max-h-[${Math.round(dynamicHeight)}px] bg-white rounded-lg shadow-lg items-start justify-start mt-4 px-2`, { zIndex: 1 }]}>
+        <Text style={tw`text-[#B9B9B9] text-lg`}>Ingresar firma dentro del recuadro</Text>
+        <Signature
+          ref={ref}
+          onOK={(s) => handleOK(s)}
+          onEmpty={() => {
+            showToast('La firma es obligatoria por favor insertela', "success")
+          }}
+          descriptionText="Firme dentro del cuadro"
+          webStyle={`.m-signature-pad--footer {display: none; }`}
+          imageType="image/png"
+          style={{ zIndex: 10 }}
         />
-      </ScrollView>
-    </SecondaryLayout>
+        <TouchableOpacity style={[tw`flex w-full items-end justify-end`, { zIndex: 18 }]} onPress={handleClear}>
+          <DestroyRed color="#FF5B57" />
+        </TouchableOpacity>
+  
+        <View style={tw`flex w-full items-center justify-around`}>
+          <Text style={tw`text-black font-bold text-lg`}>Firme dentro del cuadro</Text>
+        </View>
+      </View>
+  
+      <Buttons
+        color={colorpallet.green}
+        type='button'
+        text='Guardar'
+        style={tw`w-[346px] pt-4`}
+        onPress={handleSavePress}
+      />
+    </ScrollView>:<View style={[tw`absolute inset-0 flex items-center justify-center`, { zIndex: 20 }]}>
+    <Avatar
+      size={15}
+      rounded
+      containerStyle={[tw`w-[150px] h-[150px]`, { zIndex: 25 }]}
+      source={require('@/assets/img/clockgestorum.gif')}
+    />
+  </View>}
+  
+    
+  </SecondaryLayout>
   );
 };
 
