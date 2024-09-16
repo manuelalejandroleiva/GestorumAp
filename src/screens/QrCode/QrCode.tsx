@@ -109,7 +109,7 @@ export function Qrcode() {
         }))
         dispatch(setScanneds({ active: false }))
         navigates('Signature', {
-          read: true
+          read: dataFacial.picture?false:true
         });
 
       } catch (error) {
@@ -241,9 +241,12 @@ export function Qrcode() {
               style={tw`w-[150px]`}
               onPress={() => {
                 dispatch(setScanneds({ active: false }))
-                refFrontCamera2.current = null;
+                dispatch(setFacial({
+                  ...dataFacial,
+                  
+                }))
                 navigates('Signature', {
-                  read: false
+                  read: true
                 });
               }} />
           </View></>

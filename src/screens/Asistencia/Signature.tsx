@@ -1,4 +1,4 @@
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import SecondaryLayout from '@/src/layouts/SecondaryLayout';
 import { tw } from '@/lib';
@@ -31,7 +31,7 @@ import { current } from '@reduxjs/toolkit';
 
 const Signatures = () => {
   const ref = useRef<SignatureViewRef>(null);
-
+  const [emptysignature, setEmptySignature] = useState<boolean>(false)
   const data = useAppSelector((state: RootState) => state.facialSlice);
   const [elementsign, setelementASign] = useState<any>([])
   const dispatch = useAppDispatch()
@@ -40,6 +40,11 @@ const Signatures = () => {
   const { read } = route.params;
 
   const toast = useToast()
+  const { height } = useWindowDimensions();
+  const [dynamicHeight,setDinamicHeight] = useState<number>(height * 0.3); 
+  
+  // Calcula la altura deseada en base a la altura del dispositivo
+  
 
 
 
@@ -118,7 +123,7 @@ const Signatures = () => {
 
 
     } catch (error) {
-      console.log('Error saving signature:', error);
+      showToast("Tanto la firma como la foto es obligatoria", "error")
     }
   };
 
@@ -143,23 +148,35 @@ const Signatures = () => {
 
 
   const handleSavePress = () => {
-    //@ts-ignore
-    console.log(data.picture)
-    if(!data.picture?.includes("no-image")){
-      if (ref.current) {
-        ref.current.readSignature();
+
+    try {
+      if (!data.picture?.includes("no-image")) {
+        if (ref.current) {
+          ref.current.readSignature();
+        }
+      } else {
+        showToast('No hay imagen de usuario', "success")
       }
-    }else{
-      showToast('No hay imagen de usuario',"success")
+
+    } catch (error) {
+      showToast('Revise la foto del usuario es obligatoria', "error")
+
     }
-    
+
+
 
   };
-  const handleData = async (datas: any) => {
-    console.log(datas)
 
+  const getImageSource = () => {
+    if (data.picture && !data.picture?.includes('gestorumael')) {
+      return data.picture
+    } else {
+      return `https://${data.picture}`
+    }
+  };
+  
+  
 
-  }
 
 
   return (
@@ -171,7 +188,7 @@ const Signatures = () => {
               size={20}
               rounded
               containerStyle={[tw`w-[114px] h-[114px]`, { zIndex: 15 }]}
-              source={{ uri: !read ? `https://${data.picture}` : data.picture }}
+              source={{ uri: getImageSource() }}
             />
           </View>
 
@@ -189,12 +206,14 @@ const Signatures = () => {
           </View>
         </View>
 
-        <View style={tw`flex w-[346px] min-h-[260px] bg-white rounded-lg shadow-lg items-start justify-start mt-4 px-2`}>
+        <View style={tw`flex w-[346px] h-[${Math.round(dynamicHeight)}px] max-h-[${Math.round(dynamicHeight)}px] bg-white rounded-lg shadow-lg items-start justify-start mt-4 px-2`}>
           <Text style={tw`text-[#B9B9B9] text-lg`}>Ingresar firma dentro del recuadro</Text>
           <Signature
             ref={ref}
             onOK={(s) => handleOK(s)}
-            onGetData={handleData}
+            onEmpty={() => {
+              showToast('La firma es obligatoria por favor insertela', "success")
+            }}
             descriptionText="Firme dentro del cuadro"
             webStyle={`.m-signature-pad--footer {display: none; }`}
             imageType="image/png"

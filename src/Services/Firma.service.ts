@@ -20,7 +20,7 @@ class FirmaApiService {
             // Esperar a que getURlBASe() se resuelva
             const baseUrl = await getURlBASe();
             // console.log('Base URL:', baseUrl); // Imprimir la URL base en la consola
-
+            
             // Configurar axios con la URL base
             this.api = axios.create({
                 baseURL: baseUrl,
@@ -30,7 +30,7 @@ class FirmaApiService {
                 },
             });
         } catch (error) {
-            console.error('Error al inicializar el API:', error);
+            console.log('Error al inicializar el API:', error);
         }
     }
 }
