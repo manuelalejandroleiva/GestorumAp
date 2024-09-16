@@ -47,7 +47,7 @@ class ApiService {
             navigates('Login');
 
             // Limpiar el token almacenado
-            TokenService.removeToken();
+            // TokenService.removeToken();
 
             return Promise.reject(err);  // Salir del interceptor
           }
@@ -59,7 +59,7 @@ class ApiService {
         // Si no existe token, redirigir a la página de login
         if (!tokens || !tokens.token) {
           navigates('Login');
-          TokenService.removeToken();
+          // TokenService.removeToken();
           return Promise.reject('No token found');
         }
 
@@ -91,7 +91,7 @@ class ApiService {
             navigates('Login');
 
             // Limpiar el token almacenado
-            TokenService.removeToken();
+            // TokenService.removeToken();
 
             return Promise.reject(err);  // Salir del interceptor
           }
@@ -103,7 +103,7 @@ class ApiService {
         // Si no existe token, redirigir a la página de login
         if (!tokens || !tokens.token) {
           navigates('Login');
-          TokenService.removeToken();
+          // TokenService.removeToken();
           return Promise.reject('No token found');
         }
 

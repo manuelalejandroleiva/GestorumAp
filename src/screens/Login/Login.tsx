@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { SafeAreaView, StyleSheet, Text, View,Keyboard } from 'react-native';
+import React, { useCallback, useEffect, useState } from 'react';
+import { SafeAreaView, StyleSheet, Text, View, Keyboard } from 'react-native';
 import { tw } from '@/lib'; // Ensure this works correctly
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import PrincipalLayout from '@/src/layouts/PrincipalLayout';
@@ -13,16 +13,21 @@ import { AuthInput } from '@/src/interfaces/AuthInterfaces';
 import FontAwesome from "react-native-vector-icons/FontAwesome";
 import AuthService from '@/src/Services/Auth.service';
 import TokenService from '@/src/Services/token.service';
-import { useAppDispatch } from '@/src/Store/hooks';
+import { useAppDispatch, useAppSelector } from '@/src/Store/hooks';
 import { setUser } from '@/src/Store/user.store';
 import SweetAlert from 'react-bootstrap-sweetalert'; // Ensure this is a valid React Native component
 import { useToast } from 'react-native-toast-notifications';
 import { colorpallet } from '@/src/color/color';
+import { RootState } from '@/src/Store';
 
 export const Login = () => {
   const [isSecureEntry, setIsSecureEntry] = useState(true);
   const dispatch = useAppDispatch();
   const toast = useToast()
+  const data = useAppSelector((state: RootState) => state.userSlice);
+
+
+
 
   const userData = {
     email: useFieldControl<string>("", []),
@@ -31,7 +36,7 @@ export const Login = () => {
   };
 
   const loginFunction = async () => {
-   
+
     const userPayload: AuthInput = {
       user: {
         email: userData.email.value,
@@ -39,22 +44,22 @@ export const Login = () => {
       }
     };
     try {
-      
+
       const executeQuery = (await AuthService.login(userPayload)).data;
-      console.log(executeQuery)
+      // console.log(executeQuery)
       await TokenService.setToken({
         token: executeQuery.data.token,
         connect: executeQuery.data.user.connect
       });
       dispatch(setUser(executeQuery.data.user));
-      
+
       Keyboard.dismiss()
       navigates('Inicio');
     } catch (error: any) {
-      showToast("Credenciales Inválidas","success")
+      showToast("Credenciales Inválidas", "success")
     }
   };
-  const showToast = (msg: string,type:string) => {
+  const showToast = (msg: string, type: string) => {
     toast.show(msg, {
       placement: "bottom",
       type: type,
@@ -63,6 +68,26 @@ export const Login = () => {
       successIcon: <FontAwesome name="check" size={18} color={"white"} />,
     });
   };
+
+
+  // const checkToken = useCallback(async () => {
+   
+  //   const token = await TokenService.getFullToken()
+  //   console.log(token?.token)
+  //   if (token?.token) {
+  //     dispatch(setUser({ ...data }));
+  //     await TokenService.setToken({ connect: token.connect, token: token.token });
+  //     navigates('Inicio')
+  //   } else {
+  //     navigates('Login')
+
+  //   }
+  // }, [])
+
+  // useEffect(() => {
+
+  //   checkToken()
+  // }, [checkToken])
 
 
   return (

@@ -1,128 +1,152 @@
 
 import * as SecureStore from "expo-secure-store";
 import { TOkenData } from "../interfaces/AuthInterfaces";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 
 
 
 class TokenService {
-  async  getLocalRefreshToken(): Promise<string | null> {
+  async getLocalRefreshToken(): Promise<string | null> {
     try {
-      const tokenObject = await SecureStore.getItemAsync('user');
-      const tokenString:any = JSON.parse(String(tokenObject));
-
-      return tokenString.refreshToken;
-  } catch (error) {
-      
+      const tokenObject = await AsyncStorage.getItem('user');
+      if (tokenObject) {
+        const tokenString: any = JSON.parse(tokenObject);
+        return tokenString.refreshToken || null;
+      }
       return null;
+    } catch (error) {
+      console.error('Error getting local refresh token', error);
+      return null;
+    }
   }
-}
 
-
-async  getfullRefreshToken(): Promise<any | null> {
-  try {
-    const tokenObject = await SecureStore.getItemAsync('user');
-    const tokenString:any = JSON.parse(String(tokenObject));
-    return tokenString;
-} catch (error) {
-    
-    return null;
-}
-}
-
- 
+  async getFullRefreshToken(): Promise<any | null> {
+    try {
+      const tokenObject = await AsyncStorage.getItem('user');
+      if (tokenObject) {
+        const tokenString: any = JSON.parse(tokenObject);
+        return tokenString || null;
+      }
+      return null;
+    } catch (error) {
+      console.error('Error getting full refresh token', error);
+      return null;
+    }
+  }
 
   async getToken(): Promise<string | null> {
     try {
-      const tokenObject = (await SecureStore.getItemAsync('user'));
-      const tokenString:any = JSON.parse(String(tokenObject));
-      return tokenString.accessToken;
-  } catch (error) {
+      const tokenObject = await AsyncStorage.getItem('user');
+      if (tokenObject) {
+        const tokenString: any = JSON.parse(tokenObject);
+        return tokenString.accessToken || null;
+      }
       return null;
+    } catch (error) {
+      console.error('Error getting token', error);
+      return null;
+    }
   }
-  }
+
   async getFullToken(): Promise<TOkenData | null> {
     try {
-      const tokenObject = (await SecureStore.getItemAsync('user'));
-      const tokenString:any = JSON.parse(String(tokenObject));
-      return tokenString;
-  } catch (error) {
+      const tokenObject = await AsyncStorage.getItem('user');
+      if (tokenObject) {
+        const tokenString: any = JSON.parse(tokenObject);
+        return tokenString || null;
+      }
       return null;
-  }
-  }
-
-  async updateLocalAccessToken(token:TOkenData): Promise<void> {
-    
-    const tokenString:any = JSON.parse(token.token);
-    //tokenString.accessToken = token;
-    await SecureStore.setItemAsync('user', JSON.stringify(tokenString))
+    } catch (error) {
+      console.error('Error getting full token', error);
+      return null;
+    }
   }
 
- async updateLocalRefreshToken(token: TOkenData): Promise<void> {
-    //@ts-ignore
-    
-    const tokenString:AuthResponse = JSON.parse(String(token));
-    //tokenString.refreshToken = token;
-    await SecureStore.setItemAsync('user', JSON.stringify(tokenString))
+  async updateLocalAccessToken(token: TOkenData): Promise<void> {
+    try {
+      const existingToken = await AsyncStorage.getItem('user');
+      if (existingToken) {
+        const tokenString: any = JSON.parse(existingToken);
+        tokenString.accessToken = token.token;
+        await AsyncStorage.setItem('user', JSON.stringify(tokenString));
+      }
+    } catch (error) {
+      console.error('Error updating access token', error);
+    }
   }
 
+  async updateLocalRefreshToken(token: TOkenData): Promise<void> {
+    try {
+      const existingToken = await AsyncStorage.getItem('user');
+      if (existingToken) {
+        const tokenString: any = JSON.parse(existingToken);
+        tokenString.refreshToken = token.token;
+        await AsyncStorage.setItem('user', JSON.stringify(tokenString));
+      }
+    } catch (error) {
+      console.error('Error updating refresh token', error);
+    }
+  }
 
   async getUser(): Promise<any | null> {
-    const token=(await SecureStore.getItemAsync('user'))
-    const tokenString:any = JSON.parse(String(token));
-    //@ts-ignore
-    return tokenString.user;
+    try {
+      const token = await AsyncStorage.getItem('user');
+      if (token) {
+        const tokenString: any = JSON.parse(token);
+        return tokenString.user || null;
+      }
+      return null;
+    } catch (error) {
+      console.error('Error getting user', error);
+      return null;
+    }
   }
 
- 
- async setToken(user: TOkenData): Promise<void> {
-    //localStorage.setItem("user", JSON.stringify(user));
-    await SecureStore.setItemAsync('user', JSON.stringify(user))
+  async setToken(user: TOkenData): Promise<void> {
+    try {
+      await AsyncStorage.setItem('user', JSON.stringify(user));
+    } catch (error) {
+      console.error('Error setting token', error);
+    }
   }
-
 
   async setFilter(user: any): Promise<void> {
-    //localStorage.setItem("user", JSON.stringify(user));
-    await SecureStore.setItemAsync('Filter', JSON.stringify(user))
+    try {
+      await AsyncStorage.setItem('Filter', JSON.stringify(user));
+    } catch (error) {
+      console.error('Error setting filter', error);
+    }
   }
-
 
   async getFilter(): Promise<any | null> {
     try {
-      const filter = (await SecureStore.getItemAsync('Filter'));
-      const filterResponse:any = JSON.parse(String(filter));
-      return filterResponse;
-  } catch (error) {
+      const filter = await AsyncStorage.getItem('Filter');
+      if (filter) {
+        const filterResponse: any = JSON.parse(filter);
+        return filterResponse || null;
+      }
       return null;
+    } catch (error) {
+      console.error('Error getting filter', error);
+      return null;
+    }
   }
-  }
-
-
-  // async TokenRefresh(
-               
-  //   ): Promise<AxiosResponse<Datum[]>> {
-        
-  //       return await ApiService.api.get(`inventory/all`,{
-          
-  //         headers:(await AxiosHeaders.headersWithCredentials())
-          
-  //       });
-  //     }
-
-
- 
-
-
-
-
 
   async removeInfoData(): Promise<void> {
-    await  SecureStore.deleteItemAsync('data')
-      
+    try {
+      await AsyncStorage.removeItem('data');
+    } catch (error) {
+      console.error('Error removing info data', error);
     }
- async removeToken(): Promise<void> {
-  await  SecureStore.deleteItemAsync('user')
-    
+  }
+
+  async removeToken(): Promise<void> {
+    try {
+      await AsyncStorage.removeItem('user');
+    } catch (error) {
+      console.error('Error removing token', error);
+    }
   }
 }
 

@@ -134,8 +134,12 @@ const Portrait = () => {
             />
             <View style={tw`flex w-full items-center justify-around mb-4`}>
               <Text style={tw`text-[${colorpallet.primary}] font-semibold text-lg`}>
-                Bienvenido {'\n'} {data.fullname}
+                Bienvenido  
               </Text>
+              <Text style={tw`text-[${colorpallet.primary}] font-semibold text-lg`}>
+              {data.fullname}
+              </Text>
+              
             </View>
           </View>
           <View
