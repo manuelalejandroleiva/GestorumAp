@@ -109,7 +109,7 @@ export function Qrcode() {
         }))
         dispatch(setScanneds({ active: false }))
         navigates('Signature', {
-          read: dataFacial.picture?false:true
+          read: true
         });
 
       } catch (error) {
@@ -220,17 +220,17 @@ export function Qrcode() {
                 }} />
             </View></>
           : null : <><CameraPhoto
-          ref={refFrontCamera2}
-          style={[tw`w-full h-[70%] bg-black`]}
-          type={CameraType.front}
-          
-         /><View style={tw`flex w-full flex-row items-center justify-around pt-8 `}>
+            ref={refFrontCamera2}
+            style={[tw`w-full h-[70%] bg-black`]}
+            type={CameraType.front}
+
+          /><View style={tw`flex w-full flex-row items-center justify-around pt-8 `}>
             <Buttons
               color={colorpallet.blue}
               type='square'
               text='Capturar'
               style={tw`w-[150px]`}
-              onPress={()=>takeSelfie()} />
+              onPress={() => takeSelfie()} />
 
 
             <Buttons
@@ -243,18 +243,18 @@ export function Qrcode() {
                 dispatch(setScanneds({ active: false }))
                 dispatch(setFacial({
                   ...dataFacial,
-                  
+
                 }))
                 navigates('Signature', {
                   read: true
                 });
               }} />
           </View></>
-      
-          
 
 
-        }
+
+
+      }
     </View>
   );
 }

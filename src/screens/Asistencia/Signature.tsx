@@ -41,39 +41,43 @@ const Signatures = () => {
 
   const toast = useToast()
   const { height } = useWindowDimensions();
-  const [dynamicHeight,setDinamicHeight] = useState<number>(height * 0.3); 
-  
+  const [dynamicHeight, setDinamicHeight] = useState<number>(height * 0.3);
+
   // Calcula la altura deseada en base a la altura del dispositivo
-  
 
 
 
-  async function fetchImageAsBase64(url: string): Promise<string> {
+
+ async function fetchImageAsBase64(url: string): Promise<string> {
     try {
-      // Descargar la imagen
-      const response = await fetch(url);
+        // Descargar la imagen
+        const response = await fetch(url);
+        
+        if (!response.ok) {
+            throw new Error(`Error fetching the image: ${response.statusText}`);
+        }
 
-      // Obtener el tipo de contenido
-      const contentType = response.headers.get('Content-Type') || 'image/jpeg' || 'image/png' || 'image/jpg'; // Valor por defecto si no se puede obtener el tipo de contenido
+        // Obtener el tipo de contenido
+        const contentType = response.headers.get('Content-Type') || 'image/jpeg';
 
-      // Leer la imagen como un blob
-      const blob = await response.blob();
-      const reader = new FileReader();
+        // Leer la imagen como un blob
+        const blob = await response.blob();
+        const reader = new FileReader();
 
-      return new Promise<string>((resolve, reject) => {
-        reader.onloadend = () => {
-          const base64Image = reader.result as string;
-          // Asegurarse de que el tipo MIME en la cadena base64 es el correcto
-          resolve(base64Image.replace(/^data:application\/octet-stream/, `data:${contentType}`));
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(blob);
-      });
+        return new Promise<string>((resolve, reject) => {
+            reader.onloadend = () => {
+                const base64Image = reader.result as string;
+                // Asegurarse de que el tipo MIME en la cadena base64 es el correcto
+                resolve(base64Image.replace(/^data:application\/octet-stream/, `data:${contentType}`));
+            };
+            reader.onerror = reject;
+            reader.readAsDataURL(blob);
+        });
     } catch (error) {
-      console.error('Error al convertir la imagen a base64:', error);
-      throw error;
+        console.error('Error al convertir la imagen a base64:', error);
+        throw error;
     }
-  }
+}
 
   async function convertLocalImageToBase64(fileUri: string): Promise<string | null> {
     try {
@@ -110,6 +114,8 @@ const Signatures = () => {
         key: encode(`http://` + base64Decode(token?.connect as string) + `/`),
         avatar: base64 as string
       }
+
+      console.log(payloadSignature)
 
       const request = (await FirmaServiceAction.postSignature(payloadSignature)).data
       if (request.success) {
@@ -174,8 +180,8 @@ const Signatures = () => {
       return `https://${data.picture}`
     }
   };
-  
-  
+
+
 
 
 

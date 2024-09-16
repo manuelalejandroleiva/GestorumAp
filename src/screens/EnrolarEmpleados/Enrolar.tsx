@@ -59,20 +59,17 @@ const Enrolar = () => {
     }, [rollState,route]);
     
     const handleSearch = useCallback(() => {
-        if (searchData.empleadossearch && searchData.empleadossearch.length > 0) {
-            const filteredIncidencias = dataStateCopy.filter(x =>
+        if (searchData.empleadossearch && searchData.empleadossearch) {
+            const filteredIncidencias = dataCopy.filter(x =>
                 //@ts-ignore
                 x.fullname.toLowerCase().includes(searchData.empleadossearch.toLowerCase())
             );
             setDataStateCopy(filteredIncidencias);
         } else {
-            const filteredEmployees = !rollState
-                ? dataCopy.filter(x => !x.has_enrolled) // Mostrar no inscritos si rollState es false
-                : dataCopy.filter(x => x.has_enrolled); // Mostrar inscritos si rollState es true
-    
-            setDataStateCopy(filteredEmployees);
+            setDataStateCopy([...dataCopy])
         }
-    }, [searchData.empleadossearch, rollState]);
+    }, [searchData.empleadossearch]);
+    
 
 
 
