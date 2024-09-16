@@ -2,6 +2,7 @@ import axios, { AxiosInstance } from "axios";
 
 import TokenService from "./token.service";
 import { navigates } from "@/RootNavigation";
+import { request } from "react-native-permissions";
 
 const baseURL = process.env.API_URL_LOGIN;
 const url = process.env.API_URL_ORIGINAL
@@ -33,8 +34,9 @@ class ApiService {
     });
     //This is the temporary
 
+
     this.api.interceptors.response.use(
-      (res) => {
+      (res) => {        
         return res;
       },
       async (err) => {
@@ -47,7 +49,7 @@ class ApiService {
             navigates('Login');
 
             // Limpiar el token almacenado
-            // TokenService.removeToken();
+            TokenService.removeToken();
 
             return Promise.reject(err);  // Salir del interceptor
           }
@@ -59,7 +61,7 @@ class ApiService {
         // Si no existe token, redirigir a la página de login
         if (!tokens || !tokens.token) {
           navigates('Login');
-          // TokenService.removeToken();
+          TokenService.removeToken();
           return Promise.reject('No token found');
         }
 
@@ -76,9 +78,11 @@ class ApiService {
         }
       }
     );
+
+  
     //THis is the original
     this.api2.interceptors.response.use(
-      (res) => {
+      (res) => {        
         return res;
       },
       async (err) => {
@@ -91,7 +95,7 @@ class ApiService {
             navigates('Login');
 
             // Limpiar el token almacenado
-            // TokenService.removeToken();
+            TokenService.removeToken();
 
             return Promise.reject(err);  // Salir del interceptor
           }
@@ -103,7 +107,7 @@ class ApiService {
         // Si no existe token, redirigir a la página de login
         if (!tokens || !tokens.token) {
           navigates('Login');
-          // TokenService.removeToken();
+          TokenService.removeToken();
           return Promise.reject('No token found');
         }
 
@@ -113,7 +117,7 @@ class ApiService {
 
         try {
           // Intentar nuevamente la solicitud con el token actualizado
-          return this.api(originalConfig);
+          return this.api2(originalConfig);
         } catch (retryError) {
           // En caso de que el reintento falle, rechazar la promesa
           return Promise.reject(retryError);

@@ -41,7 +41,8 @@ export interface Data {
 
   export interface TOkenData{
     token:string,
-    connect:string
+    connect:string,
+    user?:User
   }
 
   type Responses = Response;

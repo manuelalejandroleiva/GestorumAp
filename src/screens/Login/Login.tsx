@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { SafeAreaView, StyleSheet, Text, View, Keyboard } from 'react-native';
 import { tw } from '@/lib'; // Ensure this works correctly
 import { TouchableOpacity } from 'react-native-gesture-handler';
@@ -9,7 +9,7 @@ import { EmailIcon } from '@/src/Icons/email';
 import { Icon } from 'react-native-elements';
 import { navigates } from '@/RootNavigation';
 import { useFieldControl } from '@/lib/Forms';
-import { AuthInput } from '@/src/interfaces/AuthInterfaces';
+import { AuthInput, User } from '@/src/interfaces/AuthInterfaces';
 import FontAwesome from "react-native-vector-icons/FontAwesome";
 import AuthService from '@/src/Services/Auth.service';
 import TokenService from '@/src/Services/token.service';
@@ -19,6 +19,7 @@ import SweetAlert from 'react-bootstrap-sweetalert'; // Ensure this is a valid R
 import { useToast } from 'react-native-toast-notifications';
 import { colorpallet } from '@/src/color/color';
 import { RootState } from '@/src/Store';
+import Incidencias from '@/src/Services/Incidencias.service'
 
 export const Login = () => {
   const [isSecureEntry, setIsSecureEntry] = useState(true);
@@ -35,6 +36,24 @@ export const Login = () => {
     error: useFieldControl<boolean>(false, [])
   };
 
+
+  const getUser = useCallback(async () => {
+    const token = await TokenService.getFullToken()
+    
+    if (token?.user) {
+      dispatch(setUser(token.user as User))
+      navigates('Inicio')
+    } else {
+      navigates('Login')
+    }
+
+  }, [])
+
+  useEffect(() => {
+    getUser()
+
+  }, [getUser])
+
   const loginFunction = async () => {
 
     const userPayload: AuthInput = {
@@ -49,8 +68,10 @@ export const Login = () => {
       // console.log(executeQuery)
       await TokenService.setToken({
         token: executeQuery.data.token,
-        connect: executeQuery.data.user.connect
+        connect: executeQuery.data.user.connect,
+        user: executeQuery.data.user
       });
+      
       dispatch(setUser(executeQuery.data.user));
 
       Keyboard.dismiss()
@@ -70,24 +91,7 @@ export const Login = () => {
   };
 
 
-  // const checkToken = useCallback(async () => {
-   
-  //   const token = await TokenService.getFullToken()
-  //   console.log(token?.token)
-  //   if (token?.token) {
-  //     dispatch(setUser({ ...data }));
-  //     await TokenService.setToken({ connect: token.connect, token: token.token });
-  //     navigates('Inicio')
-  //   } else {
-  //     navigates('Login')
 
-  //   }
-  // }, [])
-
-  // useEffect(() => {
-
-  //   checkToken()
-  // }, [checkToken])
 
 
   return (
