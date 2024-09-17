@@ -18,14 +18,13 @@ import { setUser } from '@/src/Store/user.store';
 import SweetAlert from 'react-bootstrap-sweetalert'; // Ensure this is a valid React Native component
 import { useToast } from 'react-native-toast-notifications';
 import { colorpallet } from '@/src/color/color';
-import { RootState } from '@/src/Store';
-import Incidencias from '@/src/Services/Incidencias.service'
+
 
 export const Login = () => {
   const [isSecureEntry, setIsSecureEntry] = useState(true);
   const dispatch = useAppDispatch();
   const toast = useToast()
-  const data = useAppSelector((state: RootState) => state.userSlice);
+  
 
 
 
@@ -64,7 +63,7 @@ export const Login = () => {
     try {
 
       const executeQuery = (await AuthService.login(userPayload)).data;
-      // console.log(executeQuery)
+      
       await TokenService.setToken({
         token: executeQuery.data.token,
         connect: executeQuery.data.user.connect,
