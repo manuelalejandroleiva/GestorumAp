@@ -11,7 +11,7 @@ import ArrowLeft from '@/src/Icons/ArrowLeft';
 import RedCross from '@/src/Icons/RedCross';
 import Cross from '@/src/Icons/Cross';
 import { InfinityScroll } from '@/src/components/InfinityScroll';
-import { Data, DataGRaph, DataModel } from '@/src/interfaces/IncidenciasInterface';
+import { Data, DataGRaph, DataModel, PayloadIncidencias } from '@/src/interfaces/IncidenciasInterface';
 import { navigates } from '@/RootNavigation';
 import { Avatar } from 'react-native-elements';
 import GreenButton from '@/src/Icons/GreenButton';
@@ -24,6 +24,7 @@ import { useFieldControl } from '@/lib/Forms';
 import CircleYellow from '@/src/Icons/CircleYellow';
 import CircleGray from '@/src/Icons/CircleGray';
 import Circlegray from '@/src/Icons/CircleGray';
+import TokenService from '@/src/Services/token.service'
 
 
 const IncidenciasPrincipal = () => {
@@ -407,9 +408,19 @@ const IncidenciasPrincipal = () => {
     };
 
 
-    const SecondPage = () => {
+    const SecondPage = async () => {
 
-        setSecondAligment(true)
+        // const tokenService=await TokenService.getFullToken()
+        
+        const payloadRequest: PayloadIncidencias = {
+            company_process_model_id: dataModal.week.value['id'] as number,
+            payment_period_id: dataModal.period.value['id'] as number,
+            profit_center_id: dataModal.profitcenter.value['id'] as number
+        }
+        const request= (await IncidenciasService.IncidentsPost(payloadRequest)).data
+        console.log(request.data.sub_department_crews.map(s=>s.employees))
+
+        
     }
 
     const getData = useCallback(async () => {
@@ -533,7 +544,7 @@ const IncidenciasPrincipal = () => {
                             <Text style={tw`font-normal text-[#585858] ${data.incidencia_week?.name === 'Quincenal' ? `px-[-2]` : `px-1`}`}> {data.incidencia_week?.name}</Text>
 
                         </View>
-                        <View style={tw`flex items-center justify-end pt-2 px-4`}>
+                        <View style={tw`flex items-center justify-end pt-2 px-6`}>
 
 
                             <ArrowDown />
@@ -551,11 +562,11 @@ const IncidenciasPrincipal = () => {
                         <View style={tw`flex-grow-1 ${data.incidencia_ccosto?.name ? `w-[155px]` : `w-[250px]`}`}>
                             <Text style={tw`text-lg text-[#585858]`}>Centro de costos</Text>
                         </View>
-                        <View style={tw`flex items-center justify-end   `}>
+                        <View style={tw`flex w-[118px] items-center justify-end  right-2  `}>
                             <Text style={tw`text-sm text-[#585858] lowercase`}> {data.incidencia_ccosto?.name}</Text>
 
                         </View>
-                        <View style={tw`flex flex-row items-center justify-end pt-2 px-4`}>
+                        <View style={tw`flex flex-row items-center justify-end pt-2 pr-8 `}>
 
                             <ArrowDown />
                         </View>
@@ -575,7 +586,7 @@ const IncidenciasPrincipal = () => {
                             <Text style={tw`text-sm text-[#585858]`}> {data.incidencia_date?.name}</Text>
                         </View>
 
-                        <View style={tw`flex flex-row items-center justify-end pt-2 px-4`}>
+                        <View style={tw`flex flex-row items-center justify-end pt-2 px-6`}>
 
                             <ArrowDown />
                         </View>
@@ -784,25 +795,25 @@ const IncidenciasPrincipal = () => {
                                             })
 
                                         }}>
-                                             <View style={tw`flex flex-row w-full items-center justify-between`}>
+                                            <View style={tw`flex flex-row w-full items-center justify-between`}>
                                                 {dataModal.period.value.name === `${s.initial_date} - ${s.final_date}` ?
                                                     <><Text style={tw`font-bold`}>{`${s.initial_date} - ${s.final_date}`}</Text>
-                                                    <View style={tw`flex  items-center justify-end`}>
+                                                        <View style={tw`flex  items-center justify-end`}>
 
-                                                        <CircleYellow />
+                                                            <CircleYellow />
 
-                                                    </View></> :
+                                                        </View></> :
                                                     <>
-                                                    <Text style={tw`font-normal`}>{`${s.initial_date} - ${s.final_date}`}</Text>
-                                                    <View style={tw`flex items-center justify-end`}>
-                                                        <Circlegray />
+                                                        <Text style={tw`font-normal`}>{`${s.initial_date} - ${s.final_date}`}</Text>
+                                                        <View style={tw`flex items-center justify-end`}>
+                                                            <Circlegray />
 
-                                                    </View></>
+                                                        </View></>
                                                 }
 
                                             </View>
 
-                                            
+
                                         </TouchableOpacity>
                                     ))
                                 ) : (
