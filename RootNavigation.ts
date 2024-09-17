@@ -16,8 +16,5 @@ export function handleGoBack() {
   if (canGoBack && state?.index > 0) {
     // Retrocede si no estás en la primera página del stack
     navigationRef.current.goBack();
-  } else {
-    // Si estás en la primera página, opcionalmente maneja la lógica
-    console.log("No puedes retroceder más sin volver a la página de inicio.");
   }
 }

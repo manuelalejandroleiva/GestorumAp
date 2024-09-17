@@ -1,36 +1,43 @@
-import axios, { AxiosInstance } from "axios";
-import TokenService from "@/src/Services/token.service";
+import axios, { AxiosInstance } from 'axios';
+import TokenService from '@/src/Services/token.service';
 import { decode as base64Decode } from 'base-64';
+import Toast from 'react-native-toast-message';
 
 async function getURlBASe(): Promise<string> {
     const token = await TokenService.getFullToken();
-    return `${process.env.API_PROTOCOL}` + base64Decode(token?.connect as string) ;
+    return `${process.env.API_PROTOCOL}` + base64Decode(token?.connect as string);
 }
 
 class FirmaApiService {
     //@ts-ignore
-    api: AxiosInstance ; // Inicializar con null
-    
+    api: AxiosInstance; // Initialize with null
+
     constructor() {
         this.initializeApi();
     }
 
     private async initializeApi() {
         try {
-            // Esperar a que getURlBASe() se resuelva
+            // Wait for getURlBASe() to resolve
             const baseUrl = await getURlBASe();
-            // console.log('Base URL:', baseUrl); // Imprimir la URL base en la consola
             
-            // Configurar axios con la URL base
+
+            // Configure axios with the base URL
             this.api = axios.create({
                 baseURL: baseUrl,
                 headers: {
-                    Accept: "application/json",
-                    "Content-Type": "application/json",
+                    Accept: 'application/json',
+                    'Content-Type': 'application/json',
                 },
             });
         } catch (error) {
-            console.log('Error al inicializar el API:', error);
+            
+            Toast.show({
+                type: 'error',
+                position: 'bottom',
+                text1: 'Error initializing API',
+                text2: (error as Error).message,
+            });
         }
     }
 }

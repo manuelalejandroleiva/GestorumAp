@@ -22,6 +22,8 @@ import { CustomButton as Buttons } from '@/src/components/Common/Button'
 import eventBus from "@/EventBus";
 import { setFacial } from "@/src/Store/facial.store";
 import { colorpallet } from "@/src/color/color";
+import { useToast } from "react-native-toast-notifications";
+import FontAwesome from "react-native-vector-icons/FontAwesome";
 
 
 
@@ -32,6 +34,7 @@ export function Qrcode() {
   const refFrontCamera = useRef<CameraPhoto | null>(null)
   const [detected, setDetected] = useState<boolean>(false)
   const route = useRoute();
+  const toast=useToast()
   //@ts-ignore
   const { start, read } = route.params;
 
@@ -92,10 +95,22 @@ export function Qrcode() {
 
         navigates('DFotografias', { name: 'Testing' });
       } catch (error) {
-        console.log(error);
+       showToast('Hubo un error a la hora de tomarse la fotografia',"success")
       }
     }
   };
+
+
+  const showToast = (msg: string, type: string) => {
+    toast.show(msg, {
+      placement: "bottom",
+      type: type,
+      duration: 3000,
+      successColor: colorpallet.red,
+      successIcon: <FontAwesome name="check" size={18} color={"white"} />,
+    });
+  };
+
 
 
   const takeSelfie = async () => {
@@ -113,7 +128,7 @@ export function Qrcode() {
         });
 
       } catch (error) {
-        console.log(error)
+        showToast('Hubo un error a la hora de tomarse la fotografia',"success")
 
       }
 
@@ -125,7 +140,7 @@ export function Qrcode() {
 
 
   const handleBarCodeScanned = ({ type, data }: { type: string; data: string }) => {
-    console.log('Data return scanned', data); // Updated from datas to data
+    
     navigates('Asistencia');
   };
 
@@ -144,17 +159,17 @@ export function Qrcode() {
         ...faces[0]
       };
       const response = await EmployeeService.addFaces(facial)
-      console.log(response.data)
+      
       dispatch(setScanneds({ active: false }));
       navigates('Registro facial');
     } else if (faces.length && read && detected) {
-      console.log(detected)
+      
       const facial: PickFacialWrapper = {
         ...faces[0]
       };
-      console.log(facial)
+      
       // const response = (await EmployeeService.readFaces(facial)).data
-      // console.log(response.success)
+      
       // dispatch(setFacial({ error: response.success ? 0 : 1 }))
       dispatch(setScanneds({ active: false }));
       navigates('Asistencia');

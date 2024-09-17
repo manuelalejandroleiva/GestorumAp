@@ -21,8 +21,7 @@ import { setScanneds } from '@/src/Store/access.store';
 import { useRoute } from '@react-navigation/native';
 import FontAwesome from "react-native-vector-icons/FontAwesome";
 import { useToast } from 'react-native-toast-notifications';
-import { resetFacial, setFacial } from '@/src/Store/facial.store';
-import { current } from '@reduxjs/toolkit';
+
 
 
 
@@ -49,34 +48,41 @@ const Signatures = () => {
 
 
 
-  async function fetchImageAsBase64(url: string): Promise<string> {
+  async function fetchImageAsBase64(url?: string): Promise<string | null> {
     try {
       // Descargar la imagen
-      const response = await fetch(url);
-
+      const response = await fetch(url ? url : ``);
+  
       if (!response.ok) {
-        throw new Error(`Error fetching the image: ${response.statusText}`);
+        
+        showToast('Error al obtener la imagen', 'error'); // Show a toast message for the error
+        return null; // Return null if there's an error fetching the image
       }
-
+  
       // Obtener el tipo de contenido
       const contentType = response.headers.get('Content-Type') || 'image/jpeg';
-
+  
       // Leer la imagen como un blob
       const blob = await response.blob();
       const reader = new FileReader();
-
-      return new Promise<string>((resolve, reject) => {
+  
+      return new Promise<string | null>((resolve, reject) => {
         reader.onloadend = () => {
           const base64Image = reader.result as string;
           // Asegurarse de que el tipo MIME en la cadena base64 es el correcto
           resolve(base64Image.replace(/^data:application\/octet-stream/, `data:${contentType}`));
         };
-        reader.onerror = reject;
+        reader.onerror = (error) => {
+          
+          showToast('Error al procesar la imagen', 'error'); // Show a toast message for the error
+          resolve(null); // Resolve with null in case of a FileReader error
+        };
         reader.readAsDataURL(blob);
       });
     } catch (error) {
-      console.error('Error al convertir la imagen a base64:', error);
-      throw error;
+      
+      showToast('Error en la solicitud de imagen', 'error'); // Show a toast message for the error
+      return null; // Return null if there's a general error
     }
   }
 
@@ -159,9 +165,9 @@ const Signatures = () => {
 
 
   const handleSavePress = () => {
-
+    
     try {
-      if (!data.picture?.includes("no-image")) {
+      if (!data.picture?.includes("no-image") ) {
         if (ref.current) {
           ref.current.readSignature();
         }

@@ -15,7 +15,7 @@ const PieChartWithLabels = ({ data }) => {
     value,
     svg: {
       fill: colors[index],
-      onPress: () => console.log('press', index),
+      onPress: () => {},
     },
     key: `pie-${index}`,
     arc: { outerRadius: '80%', padAngle: 0.1 },
