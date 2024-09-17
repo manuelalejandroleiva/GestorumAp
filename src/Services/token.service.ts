@@ -119,27 +119,9 @@ class TokenService {
     }
   }
 
-  async getFilter(): Promise<any | null> {
-    try {
-      const filter = await AsyncStorage.getItem('Filter');
-      if (filter) {
-        const filterResponse: any = JSON.parse(filter);
-        return filterResponse || null;
-      }
-      return null;
-    } catch (error) {
-      console.error('Error getting filter', error);
-      return null;
-    }
-  }
+ 
 
-  async removeInfoData(): Promise<void> {
-    try {
-      await AsyncStorage.removeItem('data');
-    } catch (error) {
-      console.error('Error removing info data', error);
-    }
-  }
+  
 
   async removeToken(): Promise<void> {
     try {

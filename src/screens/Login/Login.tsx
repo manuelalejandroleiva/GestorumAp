@@ -38,8 +38,7 @@ export const Login = () => {
 
 
   const getUser = useCallback(async () => {
-    const token = await TokenService.getFullToken()
-    
+    const token = await TokenService.getFullToken()    
     if (token?.user) {
       dispatch(setUser(token.user as User))
       navigates('Inicio')
