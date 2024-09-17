@@ -4,6 +4,9 @@ import timeSlice from './time.store'
 import pictureSlice from './Picture.store'
 import userSlice from './user.store'
 import facialSlice from './facial.store'
+import IncidenciasSlice from './Incidencia.store'
+import IncidenciasListSlice from './IncidenciaList.store'
+
 
 
 
@@ -16,7 +19,9 @@ export const store = configureStore({
    timeSlice,
    pictureSlice,
    userSlice,
-   facialSlice
+   facialSlice,
+   IncidenciasSlice,
+   IncidenciasListSlice
    
   },
 });

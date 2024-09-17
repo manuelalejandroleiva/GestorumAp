@@ -28,6 +28,7 @@ import { colorpallet } from "@/src/color/color";
 export function Qrcode() {
   const [hasPermission, setHasPermission] = useState<boolean | null>(null);
   const cameraref = useRef<CameraView | null>(null);
+  const refFrontCamera2 = useRef<CameraPhoto | null>(null);
   const refFrontCamera = useRef<CameraPhoto | null>(null)
   const [detected, setDetected] = useState<boolean>(false)
   const route = useRoute();
@@ -50,6 +51,7 @@ export function Qrcode() {
     }
 
     const { status } = await Camera.requestCameraPermissionsAsync();
+
     const permissionGranted = status === 'granted';
     await AsyncStorage.setItem('cameraPermission', permissionGranted ? 'granted' : 'denied');
     setHasPermission(permissionGranted);
@@ -95,6 +97,33 @@ export function Qrcode() {
     }
   };
 
+
+  const takeSelfie = async () => {
+    if (refFrontCamera2.current) {
+      try {
+        const datas = await refFrontCamera2.current.takePictureAsync();
+        const newImagePath = datas?.uri;
+        dispatch(setFacial({
+          ...dataFacial,
+          picture: newImagePath
+        }))
+        dispatch(setScanneds({ active: false }))
+        navigates('Signature', {
+          read: true
+        });
+
+      } catch (error) {
+        console.log(error)
+
+      }
+
+    }
+
+  }
+
+
+
+
   const handleBarCodeScanned = ({ type, data }: { type: string; data: string }) => {
     console.log('Data return scanned', data); // Updated from datas to data
     navigates('Asistencia');
@@ -137,7 +166,7 @@ export function Qrcode() {
 
   return (
     <View style={styles.container}>
-      {start !== "Facial" ? (
+      {read == false ? (
         <View style={tw`flex-1 items-center justify-center`}>
           <CameraView
             ref={cameraref}
@@ -147,14 +176,14 @@ export function Qrcode() {
             style={StyleSheet.absoluteFillObject}
           />
 
-          {start ? <TouchableOpacity
+          {!read ? <TouchableOpacity
             style={[tw`flex-1 w-full items-center justify-end bottom-2`, { zIndex: 18 }]}
             onPress={takePictures}
           >
             <Plus color="gray" width="60" height="60" />
           </TouchableOpacity> : null}
         </View>
-      ) :
+      ) : read == true ?
         dataElement.active ?
           <><CameraPhoto
             ref={refFrontCamera}
@@ -186,10 +215,46 @@ export function Qrcode() {
                 style={tw`w-[150px]`}
                 onPress={() => {
                   dispatch(setScanneds({ active: false }))
+                  refFrontCamera2.current = null;
                   navigates('Inicio')
                 }} />
             </View></>
-          : null}
+          : null : <><CameraPhoto
+            ref={refFrontCamera2}
+            style={[tw`w-full h-[70%] bg-black`]}
+            type={CameraType.front}
+
+          /><View style={tw`flex w-full flex-row items-center justify-around pt-8 `}>
+            <Buttons
+              color={colorpallet.blue}
+              type='square'
+              text='Capturar'
+              style={tw`w-[150px]`}
+              onPress={() => takeSelfie()} />
+
+
+            <Buttons
+              color={colorpallet.graphcolor}
+              type='square'
+              text='Cancelar'
+
+              style={tw`w-[150px]`}
+              onPress={() => {
+                dispatch(setScanneds({ active: false }))
+                dispatch(setFacial({
+                  ...dataFacial,
+
+                }))
+                navigates('Signature', {
+                  read: true
+                });
+              }} />
+          </View></>
+
+
+
+
+      }
     </View>
   );
 }

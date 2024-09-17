@@ -11,6 +11,7 @@ import { ModalPortal } from "react-native-modals";
 import { navigationRef } from './RootNavigation';
 import Routes from './src/routes/Routes';
 
+
 export default function App() {
   useEffect(() => {
     const disableBackButtonHandler = BackHandler.addEventListener(
@@ -18,7 +19,7 @@ export default function App() {
       () => true // this disables the back button
     );
 
-    
+
     return () => disableBackButtonHandler.remove();
   }, [])
   return (

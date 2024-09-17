@@ -2,6 +2,7 @@ import axios, { AxiosInstance } from "axios";
 
 import TokenService from "./token.service";
 import { navigates } from "@/RootNavigation";
+import { request } from "react-native-permissions";
 
 const baseURL = process.env.API_URL_LOGIN;
 const url = process.env.API_URL_ORIGINAL
@@ -33,8 +34,9 @@ class ApiService {
     });
     //This is the temporary
 
+
     this.api.interceptors.response.use(
-      (res) => {
+      (res) => {        
         return res;
       },
       async (err) => {
@@ -76,9 +78,11 @@ class ApiService {
         }
       }
     );
+
+  
     //THis is the original
     this.api2.interceptors.response.use(
-      (res) => {
+      (res) => {        
         return res;
       },
       async (err) => {
@@ -113,7 +117,7 @@ class ApiService {
 
         try {
           // Intentar nuevamente la solicitud con el token actualizado
-          return this.api(originalConfig);
+          return this.api2(originalConfig);
         } catch (retryError) {
           // En caso de que el reintento falle, rechazar la promesa
           return Promise.reject(retryError);

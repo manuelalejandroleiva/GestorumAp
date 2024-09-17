@@ -7,20 +7,17 @@ export function navigates(name: string, params?: any) {
 }
 
 
-export function goBack() {
+// Arreglo global para almacenar las rutas visitadas
+
+export function handleGoBack() {
   const state = navigationRef.current?.getRootState();
   const canGoBack = navigationRef.current?.canGoBack();
 
-  if (canGoBack) {
+  if (canGoBack && state?.index > 0) {
+    // Retrocede si no estás en la primera página del stack
     navigationRef.current.goBack();
-  } else if (state?.routes?.length > 0) {
-    const rootRoute = state.routes[0];
-    if (rootRoute.state && rootRoute.state.index > 0) {
-      // Navigate to the top screen of the root stack if there are nested navigators
-      navigationRef.current?.navigate(rootRoute.name);
-    } else {
-      // Otherwise, navigate to the root of the app
-      navigationRef.current?.navigate('Inicio');
-    }
+  } else {
+    // Si estás en la primera página, opcionalmente maneja la lógica
+    console.log("No puedes retroceder más sin volver a la página de inicio.");
   }
 }
