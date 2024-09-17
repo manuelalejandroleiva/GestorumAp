@@ -16,7 +16,7 @@ class TokenService {
       }
       return null;
     } catch (error) {
-      console.error('Error getting local refresh token', error);
+      console.log('Error getting local refresh token', error);
       return null;
     }
   }
@@ -30,7 +30,7 @@ class TokenService {
       }
       return null;
     } catch (error) {
-      console.error('Error getting full refresh token', error);
+      console.log('Error getting full refresh token', error);
       return null;
     }
   }
@@ -44,7 +44,7 @@ class TokenService {
       }
       return null;
     } catch (error) {
-      console.error('Error getting token', error);
+      console.log('Error getting token', error);
       return null;
     }
   }
@@ -58,7 +58,7 @@ class TokenService {
       }
       return null;
     } catch (error) {
-      console.error('Error getting full token', error);
+      console.log('Error getting full token', error);
       return null;
     }
   }
@@ -72,7 +72,7 @@ class TokenService {
         await AsyncStorage.setItem('user', JSON.stringify(tokenString));
       }
     } catch (error) {
-      console.error('Error updating access token', error);
+      console.log('Error updating access token', error);
     }
   }
 
@@ -85,7 +85,7 @@ class TokenService {
         await AsyncStorage.setItem('user', JSON.stringify(tokenString));
       }
     } catch (error) {
-      console.error('Error updating refresh token', error);
+      console.log('Error updating refresh token', error);
     }
   }
 
@@ -98,7 +98,7 @@ class TokenService {
       }
       return null;
     } catch (error) {
-      console.error('Error getting user', error);
+      console.log('Error getting user', error);
       return null;
     }
   }
@@ -107,18 +107,11 @@ class TokenService {
     try {
       await AsyncStorage.setItem('user', JSON.stringify(user));
     } catch (error) {
-      console.error('Error setting token', error);
+      console.log('Error setting token', error);
     }
   }
 
-  async setFilter(user: any): Promise<void> {
-    try {
-      await AsyncStorage.setItem('Filter', JSON.stringify(user));
-    } catch (error) {
-      console.error('Error setting filter', error);
-    }
-  }
-
+ 
  
 
   
