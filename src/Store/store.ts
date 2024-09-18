@@ -6,6 +6,7 @@ import userSlice from './user.store'
 import facialSlice from './facial.store'
 import IncidenciasSlice from './Incidencia.store'
 import IncidenciasListSlice from './IncidenciaList.store'
+import RouteSlice from './Route.store'
 
 
 
@@ -21,7 +22,8 @@ export const store = configureStore({
    userSlice,
    facialSlice,
    IncidenciasSlice,
-   IncidenciasListSlice
+   IncidenciasListSlice,
+   RouteSlice
    
   },
 });

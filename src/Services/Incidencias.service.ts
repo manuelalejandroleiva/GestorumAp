@@ -35,7 +35,7 @@ class IncidenciasService {
     }
 
 
-    async IncidentsPost(data: PayloadIncidencias): Promise<AxiosResponse<IncidentsDepartament>> {
+    async IncidentsGet(data: PayloadIncidencias): Promise<AxiosResponse<IncidentsDepartament>> {
 
         try {
             //@ts-ignore

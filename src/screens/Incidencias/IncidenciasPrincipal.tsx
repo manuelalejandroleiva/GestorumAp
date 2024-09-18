@@ -25,6 +25,7 @@ import CircleYellow from '@/src/Icons/CircleYellow';
 import CircleGray from '@/src/Icons/CircleGray';
 import Circlegray from '@/src/Icons/CircleGray';
 import TokenService from '@/src/Services/token.service'
+import { DataIncidencias, DaysWeek, IncidentsDepartament, LogTypes } from '@/src/interfaces/IncidentsDepartament';
 
 
 const IncidenciasPrincipal = () => {
@@ -32,6 +33,8 @@ const IncidenciasPrincipal = () => {
 
     const [secondAligment, setSecondAligment] = useState<boolean>(false)
     const [graphData, setGraphData] = useState<DataGRaph>()
+    const [state, setState] = useState<number>(0)
+    const [dataIncidencias, setdataIncidencias] = useState<DataIncidencias[]>()
     const dispatch = useAppDispatch()
     const data = useAppSelector((state: RootState) => state.IncidenciasSlice);
 
@@ -410,24 +413,29 @@ const IncidenciasPrincipal = () => {
 
     const SecondPage = async () => {
 
-        // const tokenService=await TokenService.getFullToken()
-        
         const payloadRequest: PayloadIncidencias = {
             company_process_model_id: dataModal.week.value['id'] as number,
             payment_period_id: dataModal.period.value['id'] as number,
             profit_center_id: dataModal.profitcenter.value['id'] as number
         }
-        const request= (await IncidenciasService.IncidentsPost(payloadRequest)).data
-        console.log(request.data.sub_department_crews.map(s=>s.employees))
+        setState(1)
+        const request = (await IncidenciasService.IncidentsGet(payloadRequest)).data.data
 
-        
+        setdataIncidencias([{ ...request }])
+        setState(2)
+        // console.log(request.sub_department_crews.map(s=>s.employees))
+
+
     }
+
 
     const getData = useCallback(async () => {
         const data = (await IncidenciasService.Incidents()).data.data
         setGraphData(data)
 
     }, [])
+
+
 
     useEffect(() => {
         getData()
@@ -437,86 +445,122 @@ const IncidenciasPrincipal = () => {
     // Función para cerrar el modal
 
 
-    const renderItem = ({ item }: { item: Data }) => {
+    const renderItem = ({ item }: { item: DataIncidencias }) => {
+
 
         return (
 
-            <View style={tw`flex-grow-1 w-full `}>
-                <View style={tw`flex items-center flex-row justify-start px-4  w-[390px] h-[42px] bg-[${colorpallet.textprimary}] flex-wrap`}>
-                    {/* Assuming persondata is an array and we want to display the name of the first person */}
+            <View style={tw`flex-grow-1 w-full items-center justify-between `}>
 
-                    <Text style={tw`font-bold uppercase text-white text-lg`}>{item.dataName.name} </Text>
-                    <Text style={tw`font-bold uppercase text-white text-xl`}> | </Text>
-                    <Text style={tw`font-bold uppercase text-white text-lg`}> {item.dataName.gerencia} </Text>
-                    <Text style={tw`font-bold uppercase text-white text-xl`}> | </Text>
-                    <Text style={tw`font-bold uppercase text-white text-lg`}> {item.dataName.subgerencia} </Text>
 
-                </View>
-                {item.persondata.map((s, t: number) => {
+                {item.sub_department_crews.map((s, t: number) => {
 
                     return (
-                        <TouchableOpacity style={tw`flex  w-[368px] h-[100px] mx-4  bg-white rounded-lg items-center justify-around  mt-4 mb-2 shadow-lg`}
-                        >
-                            <View style={tw`flex w-full  items-start flex-row justify-around`} key={t}>
-                                <Avatar
-                                    size={10}
-                                    rounded
-                                    containerStyle={[tw`w-[60px] h-[60px] mx-4 `, { zIndex: 15 }]}
-                                    source={require('@/assets/img/profilePicture.png')}
 
-                                />
-                                <View style={tw`flex items-center justify-center right-2 pt-1`}>
+                        <><View key={t} style={tw`flex items-center flex-row justify-start px-4  w-[390px] h-[55px] bg-[${colorpallet.textprimary}] flex-wrap`}>
+                            <Text style={tw`font-semibold uppercase text-white text-lg`}>{s.sub_department_crew_name} </Text>
 
-                                    <Text style={tw` text-[${colorpallet.primary}] font-semibold text-lg uppercase right-6`}>{s.namePerson}</Text>
-                                    <View style={tw`flex flex-row items-center justify-between gap-4`}>
-                                        {s.insidencias.map((s, index) => {
-                                            let color = (s.insidencia === 'A') ? '#00ACAC' :
-                                                (s.insidencia === 'D') ? '#B9B9B9' :
-                                                    (s.insidencia === 'F') ? '#FF5B57' :
-                                                        'white'; // Default color if none of the conditions are met
+                        </View>
+                            {s.employees.length > 0 ? s.employees.map((employee: any, s: number) => {
+                                return (
+                                    <TouchableOpacity style={tw`flex  w-[368px] h-[100px] mx-4  bg-white rounded-lg items-center justify-around  mt-4 mb-2 shadow-lg`}
 
-                                            return (
-                                                <View style={tw`flex`}>
-                                                    <Text key={index} style={tw` text-[${colorpallet.gray}] font-semibold  uppercase`}>{s.dia}</Text>
+                                    >
+                                        <View style={tw`flex flex-row w-full  items-center justify-between`}>
+                                            <View style={tw`flex   items-center flex-row justify-around px-4`} key={t}>
+                                                <Avatar
+                                                    size={10}
+                                                    rounded
+                                                    containerStyle={[tw`w-[60px] h-[60px] mx-4 `, { zIndex: 15 }]}
+                                                    source={require('@/assets/img/profilePicture.png')}
 
-                                                    <TouchableOpacity
-                                                        style={tw`flex items-center  w-[24px] h-[24px] rounded-full bg-[${color}] pr-[2px] right-2 ${color === 'white' ? ` border border-1 border-gray-400` : `border-1`}`}
-                                                        onPress={() => openCloseModal(3)}>
-                                                        <Text style={tw`text-white`}> {s.insidencia}</Text>
+                                                />
 
 
+                                            </View>
 
-                                                    </TouchableOpacity>
+                                            <View style={tw`flex items-start justify-around `}>
+                                                <View style={tw`flex w-[240px]`}>
+                                                    <Text style={tw` text-[${colorpallet.primary}] font-semibold text-lg uppercase `}>{employee.employee_name}</Text>
+                                                </View>
+
+                                                <View style={tw`flex flex-row items-center justify-between gap-4`}>
+                                                    {item.days_short.map((day: any, count: number) => {
+                                                        const dayweek = DaysWeek[day as keyof typeof DaysWeek];
+
+                                                        return (
+                                                            <View style={tw`flex`} key={count} >
+                                                                <Text style={tw` text-[${colorpallet.gray}] font-semibold  uppercase`}>{dayweek as string}</Text>
+                                                            </View>
+                                                        )
+                                                    })}
+
+
+
+                                                </View>
+                                                <View style={tw`flex w-[250px] flex-row items-center justify-around`}>
+                                                    {employee.schedule_days.flatMap((s: any, t: number) => {
+                                                        const logValue = LogTypes[s.q as keyof typeof LogTypes];
+                                                        let color = (logValue === LogTypes.q_ab) ? '#B9B9B9' :
+                                                            (logValue === LogTypes.q_d) ? '#00ACAC' :
+                                                                (logValue === LogTypes.q_fl) ? '#FF5B57' :
+                                                                    '#00ACAC'; // Color predeterminado si no coincide
+
+                                                        return (
+                                                            <TouchableOpacity key={t}
+                                                                style={tw`flex items-center  w-[24px] h-[24px] rounded-full bg-[${color}] border-1  pr-[2px] right-2 `}
+                                                                onPress={() => openCloseModal(3)}>
+                                                                <Text style={tw`text-white`}> {logValue}</Text>
+
+
+
+                                                            </TouchableOpacity>
+
+                                                        )
+                                                    })}
+
+
+
+
+
                                                 </View>
 
 
-                                            )
 
-                                        }
+                                            </View>
 
-                                        )}
+                                        </View>
 
+                                    </TouchableOpacity>
+                                )
+                            }) :
 
+                                <TouchableOpacity style={tw`flex  w-[368px] h-[100px] mx-4  bg-white rounded-lg items-center justify-around  mt-4 mb-2 shadow-lg`}>
+
+                                    <View>
+                                        <Avatar
+                                            size={20}
+                                            rounded
+                                            containerStyle={[tw`flex w-[100px] h-[80px] left-4 `, { zIndex: 15 }]}
+                                            source={require('@/assets/img/employeeno.jpg')}
+
+                                        />
+
+                                        <Text style={tw`font-bold text-md  `}>No existen empleados</Text>
 
                                     </View>
 
 
-                                </View>
+                                </TouchableOpacity>}
 
-
-
-
-                            </View>
-
-
-
-
-
-                        </TouchableOpacity>
-
-
+                        </>
                     )
+
+
+
                 })}
+
+
 
 
             </View>
@@ -528,7 +572,7 @@ const IncidenciasPrincipal = () => {
     return (
         <SecondaryLayout text='Incidencias' inputText>
             <View style={tw`flex-1 items-center justify-start`}>
-                {!secondAligment ? <View style={tw`flex w-full items-center justify-around`}>
+                {state === 0 ? <View style={tw`flex w-full items-center justify-around`}>
                     <TouchableOpacity
                         style={tw`flex flex-row w-[346px] h-[41px] items-center justify-start bg-white rounded-lg mt-4`}
                         onPress={() => openCloseModal(0)}
@@ -849,14 +893,25 @@ const IncidenciasPrincipal = () => {
                     </Modals>
 
 
-                </View> :
+                </View> : state === 1 ? (
+                    <View style={tw`flex-1 items-center justify-center`}>
+                        <Avatar
+                            size={150}
+                            rounded
+                            containerStyle={[tw`w-[150px] h-[150px] mx-4 `, { zIndex: 15 }]}
+                            source={require('@/assets/img/clockgestorum.gif')}
 
-
-                    <View style={tw`flex w-full items-center justify-around`}>
-                        <InfinityScroll
-                            data={dataManagement}
-                            Component={renderItem} />
+                        />
                     </View>
+
+                ) : state === 2 &&
+
+
+                (<View style={tw`flex w-full items-center justify-around`}>
+                    <InfinityScroll
+                        data={dataIncidencias as DataIncidencias[]}
+                        Component={renderItem} />
+                </View>)
                 }
 
             </View>
