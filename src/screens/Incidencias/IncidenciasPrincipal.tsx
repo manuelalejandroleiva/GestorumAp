@@ -588,7 +588,7 @@ const IncidenciasPrincipal = () => {
                             <Text style={tw`font-normal text-[#585858] ${data.incidencia_week?.name === 'Quincenal' ? `px-[-2]` : `px-1`}`}> {data.incidencia_week?.name}</Text>
 
                         </View>
-                        <View style={tw`flex items-center justify-end pt-2 px-6`}>
+                        <View style={tw`flex items-center justify-end pt-2 px-4`}>
 
 
                             <ArrowDown />
@@ -603,14 +603,14 @@ const IncidenciasPrincipal = () => {
                         <View style={tw`flex items-start justify-start px-4`}>
                             <Pipe color="#B9B9B9" />
                         </View>
-                        <View style={tw`flex-grow-1 ${data.incidencia_ccosto?.name ? `w-[155px]` : `w-[250px]`}`}>
+                        <View style={tw`flex-grow-1 ${data.incidencia_ccosto?.name ? `w-[140px]` : `w-[160px]`}`}>
                             <Text style={tw`text-lg text-[#585858]`}>Centro de costos</Text>
                         </View>
-                        <View style={tw`flex w-[118px] items-center justify-end  right-2  `}>
+                        <View style={tw`flex w-[130px] items-center justify-end  px-6   `}>
                             <Text style={tw`text-sm text-[#585858] lowercase`}> {data.incidencia_ccosto?.name}</Text>
 
                         </View>
-                        <View style={tw`flex flex-row items-center justify-end pt-2 pr-8 `}>
+                        <View style={tw`flex items-center justify-end pt-2 right-3 `}>
 
                             <ArrowDown />
                         </View>
@@ -630,7 +630,7 @@ const IncidenciasPrincipal = () => {
                             <Text style={tw`text-sm text-[#585858]`}> {data.incidencia_date?.name}</Text>
                         </View>
 
-                        <View style={tw`flex flex-row items-center justify-end pt-2 px-6`}>
+                        <View style={tw`flex items-center justify-end pt-2 px-4`}>
 
                             <ArrowDown />
                         </View>
