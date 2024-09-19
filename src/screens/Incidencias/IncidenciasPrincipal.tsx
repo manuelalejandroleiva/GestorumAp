@@ -26,6 +26,7 @@ import CircleGray from '@/src/Icons/CircleGray';
 import Circlegray from '@/src/Icons/CircleGray';
 import TokenService from '@/src/Services/token.service'
 import { DataIncidencias, DaysWeek, IncidentsDepartament, LogTypes } from '@/src/interfaces/IncidentsDepartament';
+import { setIncidenciaData } from '@/src/Store/IncidenciaData.store';
 
 
 const IncidenciasPrincipal = () => {
@@ -420,9 +421,11 @@ const IncidenciasPrincipal = () => {
         }
         setState(1)
         const request = (await IncidenciasService.IncidentsGet(payloadRequest)).data.data
+        dispatch(setIncidenciaData({ dataIncidencias: [{ ...request }] }))
+        setState(0)
+        navigates('IncidenciasScroll')
 
-        setdataIncidencias([{ ...request }])
-        setState(2)
+
         // console.log(request.sub_department_crews.map(s=>s.employees))
 
 
