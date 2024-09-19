@@ -907,14 +907,10 @@ const IncidenciasPrincipal = () => {
                         />
                     </View>
 
-                ) : state === 2 &&
+                ):null
 
 
-                (<View style={tw`flex w-full items-center justify-around`}>
-                    <InfinityScroll
-                        data={dataIncidencias as DataIncidencias[]}
-                        Component={renderItem} />
-                </View>)
+                
                 }
 
             </View>
