@@ -37,7 +37,7 @@ const IncidenciasPrincipal = () => {
     const [secondAligment, setSecondAligment] = useState<boolean>(false)
     const [graphData, setGraphData] = useState<DataGRaph>()
     const [state, setState] = useState<number>(0)
-    const toast=useToast()
+    const toast = useToast()
     const [dataIncidencias, setdataIncidencias] = useState<DataIncidencias[]>()
     const dispatch = useAppDispatch()
     const data = useAppSelector((state: RootState) => state.IncidenciasSlice);
@@ -84,39 +84,30 @@ const IncidenciasPrincipal = () => {
                 payment_period_id: dataModal.period.value['id'] as number,
                 profit_center_id: dataModal.profitcenter.value['id'] as number
             }
-            console.log(payloadRequest)
+            // console.log(payloadRequest)
             setState(1)
             const request = (await IncidenciasService.IncidentsGet(payloadRequest)).data.data
-            console.log(request.sub_department_crews)
             dispatch(setIncidenciaData({ dataIncidencias: [{ ...request }] }))
             setState(0)
             navigates('IncidenciasScroll')
 
         } catch (error) {
 
-            showToast('Hubo un error a la hora de encontrar la data','error')
+            showToast('Hubo un error a la hora de encontrar la data', 'error')
 
         }
-
-      
-
-
-
-
-        // console.log(request.sub_department_crews.map(s=>s.employees))
-
 
     }
 
     const showToast = (msg: string, type: string) => {
         toast.show(msg, {
-          placement: "bottom",
-          type: type,
-          duration: 3000,
-          successColor: colorpallet.red,
-          successIcon: <FontAwesome name="check" size={18} color={"white"} />,
+            placement: "bottom",
+            type: type,
+            duration: 3000,
+            successColor: colorpallet.red,
+            successIcon: <FontAwesome name="check" size={18} color={"white"} />,
         });
-      };
+    };
 
 
     const getData = useCallback(async () => {

@@ -137,8 +137,6 @@ const Signatures = () => {
         showToast("Hubo un error a la hora de enrolar", "error")
 
       }
-
-
     } catch (error) {
       showToast("Tanto la firma como la foto es obligatoria", "error")
     }

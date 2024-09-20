@@ -3,13 +3,13 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { tw } from '@/lib'
 import { InfinityScroll } from '@/src/components/InfinityScroll'
 import { Avatar } from 'react-native-elements'
-import { DataIncidencias, DaysWeek, LogTypeColors, LogTypes } from '@/src/interfaces/IncidentsDepartament'
+import { DataIncidencias, DaysWeek, LogTypeColors, LogTypes, SubDepartmentCrew } from '@/src/interfaces/IncidentsDepartament'
 import { colorpallet } from '@/src/color/color'
 import { Modals } from '@/src/components/Modal'
 import ArrowLeft from '@/src/Icons/ArrowLeft'
 import Cross from '@/src/Icons/Cross'
 import { CustomButton as Buttons } from '@/src/components/Common/Button'
-import { useAppSelector } from '@/src/Store/hooks'
+import { useAppDispatch, useAppSelector } from '@/src/Store/hooks'
 import { RootState } from '@/src/Store'
 import SecondaryLayout from '@/src/layouts/SecondaryLayout'
 import { useFieldControl } from '@/lib/Forms'
@@ -18,6 +18,8 @@ import TokenService from '@/src/Services/token.service'
 import { decode, encode } from 'base-64'
 import moment from 'moment'
 import AttendanceScreen from '@/src/components/TimeDisplay/TimeDisplay'
+import { IncidenciaDataInterface, setIncidenciaData } from '@/src/Store/IncidenciaData.store'
+import { setIncidenciaList } from '@/src/Store/IncidenciaList.store'
 
 interface DataEntrance {
   entrance?: string,
@@ -32,7 +34,14 @@ interface DataEntrance {
 
 const IncidenciasScroll = () => {
   const data = useAppSelector((state: RootState) => state.IncidenciasDataSlice);
+  const [copyData, setCopyData] = useState<DataIncidencias[] >(data.dataIncidencias)
+  
+
   const [domain, setDomain] = useState<string>()
+  const dispatch = useAppDispatch()
+  const searchData = useAppSelector((state: RootState) => state.IncidenciasListSlice);
+
+
 
   const registryAttendance = {
     registryData: useFieldControl<DataEntrance>({
@@ -68,6 +77,46 @@ const IncidenciasScroll = () => {
 
 
   }, [])
+
+
+
+
+
+  // const handleSearch = useCallback(() => {
+  //   if (searchData.empleadossearch && searchData.empleadossearch) {
+
+  //     Here it search by sub_department_crew_name or employee_name
+
+  //     const filteredIncidencias = data.dataIncidencias.flatMap((incidencia) => {
+  //       const filteredCrews = incidencia.sub_department_crews.filter(crew =>
+  //         crew.sub_department_crew_name.toLowerCase().includes(searchData.empleadossearch as string) ||
+  //         crew.employees.some(employee => employee.employee_name.toLowerCase().includes(searchData.empleadossearch as string))
+  //       );
+      
+  //       Solo devolver incidencias que tengan crews filtrados
+  //       if (filteredCrews.length > 0) {
+  //         return {
+  //           ...incidencia,
+  //           sub_department_crews: filteredCrews
+  //         };
+  //       }
+        
+  //       return []; // Devolver un array vacío si no hay crews filtrados
+  //     });
+  //     setCopyData(filteredIncidencias)
+
+
+
+
+  //   } else {
+      
+  //     setCopyData([...copyData])
+  //   }
+  // }, [searchData.empleadossearch]);
+
+  // useEffect(() => {
+  //   handleSearch();
+  // }, [handleSearch]);
 
 
   useEffect(() => {
@@ -146,13 +195,13 @@ const IncidenciasScroll = () => {
                                 style={tw`flex items-center  w-[24px] h-[24px] rounded-full bg-[${color}] border-1  pr-[2px] right-2 `}
                                 onPress={() => {
                                   registryAttendance.registryData.handleInputValue({
-                                    entrance: s.et || 'Ninguna',
-                                    dinnertime: s.mst || 'Ninguna',
-                                    etentrance: s.eh_et || 'Ninguna',
-                                    etexit: s.eh_dept || 'Ninguna',
-                                    exit: s.dept || 'Ninguna',
-                                    dinnerback: s.met || 'Ninguna',
-                                    rest: s.is_rest_day || 'Ninguna',
+                                    entrance: s.et ,
+                                    dinnertime: s.mst ,
+                                    etentrance: s.eh_et ,
+                                    etexit: s.eh_dept ,
+                                    exit: s.dept ,
+                                    dinnerback: s.met ,
+                                    rest: s.is_rest_day ,
                                     date: s.date.toString()
 
                                   })
@@ -210,7 +259,7 @@ const IncidenciasScroll = () => {
         })}
 
 
-        <Modals width='390' heigt='300' margin='600' stateappear={stateManagement[0].appear}  >
+        <Modals width='390' heigt='250' margin='620' stateappear={stateManagement[0].appear}  >
           <View style={tw`flex w-full justify-between`}>
             <View style={tw`flex w-full  items-center flex-row justify-between`}>
 
@@ -255,7 +304,7 @@ const IncidenciasScroll = () => {
                   {registryAttendance.registryData.value['date']}
                 </Text>
               </View>
-             
+
 
             </View>
             <AttendanceScreen registryAttendance={registryAttendance} />
@@ -279,7 +328,7 @@ const IncidenciasScroll = () => {
     <SecondaryLayout text='Incidencias' inputText>
       <View style={tw`flex w-full items-center justify-around`}>
         <InfinityScroll
-          data={data.dataIncidencias as DataIncidencias[]}
+          data={copyData as DataIncidencias[]  }
           Component={renderItem} />
 
       </View>

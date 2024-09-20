@@ -29,9 +29,6 @@ const Enrolar = () => {
     const [rollState, setRollState] = useState<boolean>(false);
     const [state,setState]=useState<boolean>(false)
     const searchData = useAppSelector((state: RootState) => state.IncidenciasListSlice);
-    const datas = useAppSelector((state: RootState) => state.facialSlice);
-    
-
     const dispatch = useAppDispatch();
     const toast = useToast()
     const [employeeEnrolled, setEmployeeEnrolled] = useState<EmployeeEnrolle[]>([]);

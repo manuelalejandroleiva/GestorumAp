@@ -16,7 +16,7 @@ const TimeDisplay = ({ label, time }: any) => {
 
                 <View style={tw`flex items-start  justify-start right-8 `}>
 
-                    <Text style={tw`text-black`}>{time==='Ninguna'?'Ninguna':timeformated}</Text>
+                    <Text style={tw`text-black`}>{time===''?'Sin registro':timeformated}</Text>
                 </View>
 
 
