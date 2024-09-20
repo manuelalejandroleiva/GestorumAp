@@ -87,6 +87,7 @@ const IncidenciasPrincipal = () => {
             console.log(payloadRequest)
             setState(1)
             const request = (await IncidenciasService.IncidentsGet(payloadRequest)).data.data
+            console.log(request.sub_department_crews)
             dispatch(setIncidenciaData({ dataIncidencias: [{ ...request }] }))
             setState(0)
             navigates('IncidenciasScroll')

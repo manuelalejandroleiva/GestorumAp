@@ -255,9 +255,10 @@ const IncidenciasScroll = () => {
                   {registryAttendance.registryData.value['date']}
                 </Text>
               </View>
-             <AttendanceScreen />
+             
 
             </View>
+            <AttendanceScreen registryAttendance={registryAttendance} />
 
 
 
