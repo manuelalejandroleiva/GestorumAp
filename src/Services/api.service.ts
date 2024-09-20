@@ -12,9 +12,13 @@ class ApiService {
   api2: AxiosInstance;
   called: boolean = false;
 
+
+  
+
   constructor() {
 
     //This is temporary for the login functionality
+    
     
 
     this.api = axios.create({

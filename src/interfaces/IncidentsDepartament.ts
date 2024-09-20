@@ -73,6 +73,27 @@ export enum LogTypes {
 }
 
 
+
+
+export const LogTypeColors: Record<LogTypes, string> = {
+    [LogTypes.q_ab]: "#C0C0C0",  // Red
+    [LogTypes.q_re]: "#808080",  // Green
+    [LogTypes.q_d]: "#3357FF",   // Blue
+    [LogTypes.q_as]: "#FF0000",  // Yellow
+    [LogTypes.q_n]: "#50C878",   // Lavender
+    [LogTypes.q_ni]: "#FFDAB9",   // Cyan
+    [LogTypes.q_id]: "#FFA500",   // Orange
+    [LogTypes.q_di]: "#800080",   // Purple
+    [LogTypes.q_vc]: "#40E0D0",   // Pink
+    [LogTypes.q_in]: "#8B4513",   // Brown
+    [LogTypes.q_m]: "#D3D3D3",    // Light Gray
+    [LogTypes.q_rt]: "#FF5733",   // Silver
+    [LogTypes.q_fl]: "#DAA520",   // Teal
+    [LogTypes.q_pj]: "#FFD700",   // Gold
+    
+    // Ensure there are no duplicates
+};
+
 export enum DaysWeek {
     mo = "LU",
     tu = "MA",
