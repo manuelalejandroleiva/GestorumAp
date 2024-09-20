@@ -73,7 +73,7 @@ const IncidenciasScroll = () => {
 
   const getToken = useCallback(async () => {
     const token = await TokenService.getFullToken()
-    setDomain(decode(encode(`http://` + decode(token?.connect as string) + `/`)))
+    setDomain(decode(encode(`${process.env.API_PROTOCOL}` + decode(token?.connect as string) + `/`)))
 
 
   }, [])
@@ -235,18 +235,11 @@ const IncidenciasScroll = () => {
 
                 <TouchableOpacity style={tw`flex  w-[368px] h-[100px] mx-4  bg-white rounded-lg items-center justify-around  mt-4 mb-2 shadow-lg`}>
 
-                  <View>
-                    <Avatar
-                      size={20}
-                      rounded
-                      containerStyle={[tw`flex w-[100px] h-[80px] left-4 `, { zIndex: 15 }]}
-                      source={require('@/assets/img/employeeno.jpg')}
-
-                    />
+                  
 
                     <Text style={tw`font-bold text-md  `}>No existen empleados</Text>
 
-                  </View>
+                  
 
 
                 </TouchableOpacity>}
@@ -279,16 +272,6 @@ const IncidenciasScroll = () => {
                 </TouchableOpacity>
 
               </View>
-
-
-
-
-
-
-
-
-
-
 
             </View>
             <View style={tw`flex w-full  items-center justify-center px-4`}>
