@@ -58,11 +58,11 @@ export enum LogTypes {
     q_ab = "A",
     q_re = "D",
     q_d = "R",
-    q_as = "NRS",
-    q_n = "NI",
-    q_ni = "JI",
-    q_id = "DI",
+    q_as = "A",
+    q_n = "N",
+    q_ni = "NI",
     q_di = "V",
+    q_id = "DI",
     q_vc = "IN",
     q_in = "M",
     q_m = "DT",
@@ -79,7 +79,9 @@ export const LogTypeColors: Record<LogTypes, string> = {
     [LogTypes.q_ab]: "#C0C0C0",  // Red
     [LogTypes.q_re]: "#808080",  // Green
     [LogTypes.q_d]: "#3357FF",   // Blue
-    [LogTypes.q_as]: "#FF0000",  // Yellow
+    
+
+
     [LogTypes.q_n]: "#50C878",   // Lavender
     [LogTypes.q_ni]: "#FFDAB9",   // Cyan
     [LogTypes.q_id]: "#FFA500",   // Orange
@@ -90,7 +92,7 @@ export const LogTypeColors: Record<LogTypes, string> = {
     [LogTypes.q_rt]: "#FF5733",   // Silver
     [LogTypes.q_fl]: "#DAA520",   // Teal
     [LogTypes.q_pj]: "#FFD700",   // Gold
-    
+
     // Ensure there are no duplicates
 };
 
@@ -102,7 +104,7 @@ export enum DaysWeek {
     fr = "VI",
     sa = "SA",
     su = "DO",
-   
+
 }
 
 

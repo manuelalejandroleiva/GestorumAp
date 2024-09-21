@@ -203,9 +203,9 @@ const Portrait = () => {
       </ScrollView>
 
       {/* Modal para seleccionar si es facial o QR */}
-      <Modals width="390" heigt="262" stateappear={stateManagement[0].appear}>
+      <Modals  heigt="60" stateappear={stateManagement[0].appear}>
         <View style={tw`flex-1 justify-between`}>
-          <View style={tw`flex w-full items-center flex-row justify-between`}>
+          <View style={tw`flex w-full h-[50px] items-center flex-row justify-between`}>
             <TouchableOpacity style={tw`flex items-center justify-end`} onPress={() => openCloseModal(0)}>
               <ArrowLeft color="black" />
             </TouchableOpacity>
@@ -247,7 +247,7 @@ const Portrait = () => {
       </Modals>
 
       {/* Modal de Error */}
-      <Modals width="354" heigt="285" stateappear={stateManagement[1].appear}>
+      <Modals heigt="60" stateappear={stateManagement[1].appear}>
         <View style={tw`flex-1 justify-between`}>
           <View style={tw`flex w-full items-center flex-row justify-between`}>
             <TouchableOpacity style={tw`flex items-center justify-end`} onPress={() => openCloseModal(1)}>

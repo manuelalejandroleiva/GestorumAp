@@ -34,8 +34,8 @@ interface DataEntrance {
 
 const IncidenciasScroll = () => {
   const data = useAppSelector((state: RootState) => state.IncidenciasDataSlice);
-  const [copyData, setCopyData] = useState<DataIncidencias[] >(data.dataIncidencias)
-  
+  const [copyData, setCopyData] = useState<DataIncidencias[]>(data.dataIncidencias)
+
 
   const [domain, setDomain] = useState<string>()
   const dispatch = useAppDispatch()
@@ -92,7 +92,7 @@ const IncidenciasScroll = () => {
   //         crew.sub_department_crew_name.toLowerCase().includes(searchData.empleadossearch as string) ||
   //         crew.employees.some(employee => employee.employee_name.toLowerCase().includes(searchData.empleadossearch as string))
   //       );
-      
+
   //       Solo devolver incidencias que tengan crews filtrados
   //       if (filteredCrews.length > 0) {
   //         return {
@@ -100,7 +100,7 @@ const IncidenciasScroll = () => {
   //           sub_department_crews: filteredCrews
   //         };
   //       }
-        
+
   //       return []; // Devolver un array vacío si no hay crews filtrados
   //     });
   //     setCopyData(filteredIncidencias)
@@ -109,7 +109,7 @@ const IncidenciasScroll = () => {
 
 
   //   } else {
-      
+
   //     setCopyData([...copyData])
   //   }
   // }, [searchData.empleadossearch]);
@@ -142,6 +142,7 @@ const IncidenciasScroll = () => {
 
             </View>
               {s.employees.length > 0 ? s.employees.flatMap((employee, s: number) => {
+                
 
 
                 return (
@@ -184,28 +185,37 @@ const IncidenciasScroll = () => {
                         </View>
                         <View style={tw`flex w-[250px] flex-row items-center justify-around`}>
                           {employee.schedule_days.flatMap((s, t: number) => {
+                            
 
-
-
+                            const todayDate = new Date()
+                            const datestore = new Date(s.date)
                             const logValue = LogTypes[s.q as keyof typeof LogTypes];
                             const color = LogTypeColors[logValue as LogTypes] || '#00ACAC'; // Color predeterminado si no coincide
-
+                            const compareDate = (datestore <= todayDate) && (logValue !== 'D' && logValue!==undefined)
                             return (
                               <TouchableOpacity key={t}
                                 style={tw`flex items-center  w-[24px] h-[24px] rounded-full bg-[${color}] border-1  pr-[2px] right-2 `}
                                 onPress={() => {
-                                  registryAttendance.registryData.handleInputValue({
-                                    entrance: s.et ,
-                                    dinnertime: s.mst ,
-                                    etentrance: s.eh_et ,
-                                    etexit: s.eh_dept ,
-                                    exit: s.dept ,
-                                    dinnerback: s.met ,
-                                    rest: s.is_rest_day ,
-                                    date: s.date.toString()
+                                  if (compareDate) {
+                                    registryAttendance.registryData.handleInputValue({
+                                      entrance: s.et,
+                                      dinnertime: s.mst,
+                                      etentrance: s.eh_et,
+                                      etexit: s.eh_dept,
+                                      exit: s.dept,
+                                      dinnerback: s.met,
+                                      rest: s.is_rest_day,
+                                      date: s.date.toString()
 
-                                  })
-                                  openCloseModal(0)
+                                    })
+                                    openCloseModal(0)
+
+
+                                  }
+
+
+
+
 
                                 }}>
                                 <Text style={tw`text-white`}> {logValue}</Text>
@@ -235,11 +245,11 @@ const IncidenciasScroll = () => {
 
                 <TouchableOpacity style={tw`flex  w-[368px] h-[100px] mx-4  bg-white rounded-lg items-center justify-around  mt-4 mb-2 shadow-lg`}>
 
-                  
 
-                    <Text style={tw`font-bold text-md  `}>No existen empleados</Text>
 
-                  
+                  <Text style={tw`font-bold text-md  `}>No existen empleados</Text>
+
+
 
 
                 </TouchableOpacity>}
@@ -252,9 +262,9 @@ const IncidenciasScroll = () => {
         })}
 
 
-        <Modals width='390' heigt='250' margin='620' stateappear={stateManagement[0].appear}  >
-          <View style={tw`flex w-full justify-between`}>
-            <View style={tw`flex w-full  items-center flex-row justify-between`}>
+        <Modals heigt='50' stateappear={stateManagement[0].appear}  >
+          <View style={tw`flex-1 w-full justify-between pt-4`}>
+            <View style={tw`flex flex-row w-full justify-around  `}>
 
 
               <View style={tw`flex w-full  items-center flex-row justify-between`}>
@@ -311,7 +321,7 @@ const IncidenciasScroll = () => {
     <SecondaryLayout text='Incidencias' inputText>
       <View style={tw`flex w-full items-center justify-around`}>
         <InfinityScroll
-          data={copyData as DataIncidencias[]  }
+          data={copyData as DataIncidencias[]}
           Component={renderItem} />
 
       </View>

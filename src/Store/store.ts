@@ -28,6 +28,7 @@ export const store = configureStore({
    IncidenciasDataSlice
    
   },
+  
 });
 
 //Export Types

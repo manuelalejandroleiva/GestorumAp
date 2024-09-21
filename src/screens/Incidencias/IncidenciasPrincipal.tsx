@@ -78,24 +78,31 @@ const IncidenciasPrincipal = () => {
 
 
     const SecondPage = async () => {
-        try {
-            const payloadRequest: PayloadIncidencias = {
-                company_process_model_id: dataModal.week.value['id'] as number,
-                payment_period_id: dataModal.period.value['id'] as number,
-                profit_center_id: dataModal.profitcenter.value['id'] as number
+
+        if (dataModal.week.value['name'] && dataModal.period.value['name'] && dataModal.profitcenter.value['name']) {
+            try {
+                const payloadRequest: PayloadIncidencias = {
+                    company_process_model_id: dataModal.week.value['id'] as number,
+                    payment_period_id: dataModal.period.value['id'] as number,
+                    profit_center_id: dataModal.profitcenter.value['id'] as number
+                }
+                // console.log(payloadRequest)
+                setState(1)
+                const request = (await IncidenciasService.IncidentsGet(payloadRequest)).data.data
+                dispatch(setIncidenciaData({ dataIncidencias: [{ ...request }] }))
+                setState(0)
+                navigates('IncidenciasScroll')
+
+            } catch (error) {
+
+                showToast('Hubo un error a la hora de encontrar la data', 'error')
             }
-            // console.log(payloadRequest)
-            setState(1)
-            const request = (await IncidenciasService.IncidentsGet(payloadRequest)).data.data
-            dispatch(setIncidenciaData({ dataIncidencias: [{ ...request }] }))
-            setState(0)
-            navigates('IncidenciasScroll')
 
-        } catch (error) {
-
-            showToast('Hubo un error a la hora de encontrar la data', 'error')
+        } else {
+            showToast('Debe de seleccionar un elemento en cada filtro para proceder', 'error')
 
         }
+
 
     }
 
@@ -204,9 +211,9 @@ const IncidenciasPrincipal = () => {
                     />
 
                     {/* Modal Component */}
-                    <Modals width='390' heigt='262' stateappear={stateManagement[0].appear}  >
+                    <Modals heigt='60' stateappear={stateManagement[0].appear}  >
                         <View style={tw`flex-1 justify-between`}>
-                            <View style={tw`flex w-full  items-center flex-row justify-between`}>
+                            <View style={tw`flex w-full h-[60px]  items-center flex-row justify-between`}>
                                 <TouchableOpacity style={tw`flex items-center justify-end `} onPress={() => openCloseModal(0)}>
 
                                     <ArrowLeft color='black' />
@@ -287,9 +294,9 @@ const IncidenciasPrincipal = () => {
 
                     </Modals>
 
-                    <Modals width='390' heigt='488' margin='350' stateappear={stateManagement[1].appear}  >
-                        <View style={tw`flex-1 justify-between`}>
-                            <View style={tw`flex w-full  items-center flex-row justify-between`}>
+                    <Modals heigt='120' stateappear={stateManagement[1].appear}  >
+                        <View style={tw`flex-1 w-full items-center justify-between`}>
+                            <View style={tw`flex w-full h-[60px]  items-center flex-row justify-between`}>
                                 <TouchableOpacity style={tw`flex items-center justify-end `} onPress={() => openCloseModal(1)}>
 
                                     <ArrowLeft color='black' />
@@ -341,7 +348,7 @@ const IncidenciasPrincipal = () => {
                                 })}
                             </ScrollView>
 
-                            <View style={tw`flex w-full items-center justify-around px-2 `}>
+                            <View style={tw`flex w-full items-center justify-around pb-2  `}>
                                 <Buttons
                                     color={colorpallet.green}
                                     type='button'
@@ -366,9 +373,9 @@ const IncidenciasPrincipal = () => {
                     </Modals>
 
 
-                    <Modals width='390' heigt='262' stateappear={stateManagement[2].appear}  >
+                    <Modals heigt="60" stateappear={stateManagement[2].appear}  >
                         <View style={tw`flex-1 justify-between`}>
-                            <View style={tw`flex w-full  items-center flex-row justify-between`}>
+                            <View style={tw`flex w-full h-[60px]  items-center flex-row justify-between`}>
                                 <TouchableOpacity style={tw`flex items-center justify-end `} onPress={() => openCloseModal(2)}>
 
                                     <ArrowLeft color='black' />
