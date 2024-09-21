@@ -11,7 +11,7 @@ import ArrowLeft from '@/src/Icons/ArrowLeft';
 import RedCross from '@/src/Icons/RedCross';
 import Cross from '@/src/Icons/Cross';
 import { InfinityScroll } from '@/src/components/InfinityScroll';
-import { Data, DataGRaph, DataModel } from '@/src/interfaces/IncidenciasInterface';
+import { Data, DataGRaph, DataModel, PayloadIncidencias } from '@/src/interfaces/IncidenciasInterface';
 import { navigates } from '@/RootNavigation';
 import { Avatar } from 'react-native-elements';
 import GreenButton from '@/src/Icons/GreenButton';
@@ -24,6 +24,11 @@ import { useFieldControl } from '@/lib/Forms';
 import CircleYellow from '@/src/Icons/CircleYellow';
 import CircleGray from '@/src/Icons/CircleGray';
 import Circlegray from '@/src/Icons/CircleGray';
+import TokenService from '@/src/Services/token.service'
+import { DataIncidencias, DaysWeek, IncidentsDepartament, LogTypes } from '@/src/interfaces/IncidentsDepartament';
+import { setIncidenciaData } from '@/src/Store/IncidenciaData.store';
+import FontAwesome from "react-native-vector-icons/FontAwesome";
+import { useToast } from 'react-native-toast-notifications';
 
 
 const IncidenciasPrincipal = () => {
@@ -31,6 +36,9 @@ const IncidenciasPrincipal = () => {
 
     const [secondAligment, setSecondAligment] = useState<boolean>(false)
     const [graphData, setGraphData] = useState<DataGRaph>()
+    const [state, setState] = useState<number>(0)
+    const toast = useToast()
+    const [dataIncidencias, setdataIncidencias] = useState<DataIncidencias[]>()
     const dispatch = useAppDispatch()
     const data = useAppSelector((state: RootState) => state.IncidenciasSlice);
 
@@ -56,344 +64,6 @@ const IncidenciasPrincipal = () => {
         }
     ])
 
-    const [dataManagement, setDataManagemente] = useState<Data[]>([{
-        dataName: {
-            name: 'Dennis Leon',
-            gerencia: 'Gerencia',
-            subgerencia: 'General',
-        },
-        persondata: [{
-            namePerson: 'José Antonio Pérez Ruíz',
-            picture: '',
-            insidencias: [
-                {
-                    dia: 'L',
-                    insidencia: 'A'
-                },
-                {
-                    dia: 'M',
-                    insidencia: 'A'
-                },
-                {
-                    dia: 'X',
-                    insidencia: 'D'
-                },
-                {
-                    dia: 'J',
-                    insidencia: 'A'
-                },
-                {
-                    dia: 'V',
-                    insidencia: 'F'
-                },
-                {
-                    dia: 'S',
-                    insidencia: <Ray color='gray' />
-                },
-                {
-                    dia: 'D',
-                    insidencia: <Ray color='gray' />
-                }
-            ]
-        }
-        ]
-    }, {
-        dataName: {
-            name: 'Dennis Leon',
-            gerencia: 'Gerencia',
-            subgerencia: 'General',
-        },
-        persondata: [{
-            namePerson: 'José Antonio Pérez Ruíz',
-            picture: '',
-            insidencias: [
-                {
-                    dia: 'L',
-                    insidencia: 'A'
-                },
-                {
-                    dia: 'M',
-                    insidencia: 'A'
-                },
-                {
-                    dia: 'X',
-                    insidencia: 'D'
-                },
-                {
-                    dia: 'J',
-                    insidencia: 'A'
-                },
-                {
-                    dia: 'V',
-                    insidencia: 'F'
-                },
-                {
-                    dia: 'S',
-                    insidencia: <Ray color='gray' />
-                },
-                {
-                    dia: 'D',
-                    insidencia: <Ray color='gray' />
-                }
-            ]
-        },
-        {
-            namePerson: 'José Antonio Pérez Ruíz',
-            picture: '',
-            insidencias: [
-                {
-                    dia: 'L',
-                    insidencia: 'A'
-                },
-                {
-                    dia: 'M',
-                    insidencia: 'A'
-                },
-                {
-                    dia: 'X',
-                    insidencia: 'D'
-                },
-                {
-                    dia: 'J',
-                    insidencia: 'A'
-                },
-                {
-                    dia: 'V',
-                    insidencia: 'F'
-                },
-                {
-                    dia: 'S',
-                    insidencia: <Ray color='gray' />
-                },
-                {
-                    dia: 'D',
-                    insidencia: <Ray color='gray' />
-                }
-            ]
-        }]
-    }, {
-        dataName: {
-            name: 'Dennis Leon',
-            gerencia: 'Gerencia',
-            subgerencia: 'General',
-        },
-        persondata: [{
-            namePerson: 'José Antonio Pérez Ruíz',
-            picture: '',
-            insidencias: [
-                {
-                    dia: 'L',
-                    insidencia: 'A'
-                },
-                {
-                    dia: 'M',
-                    insidencia: 'A'
-                },
-                {
-                    dia: 'X',
-                    insidencia: 'D'
-                },
-                {
-                    dia: 'J',
-                    insidencia: 'A'
-                },
-                {
-                    dia: 'V',
-                    insidencia: 'F'
-                },
-                {
-                    dia: 'S',
-                    insidencia: <Ray color='gray' />
-                },
-                {
-                    dia: 'D',
-                    insidencia: <Ray color='gray' />
-                }
-            ]
-        },
-        {
-            namePerson: 'José Antonio Pérez Ruíz',
-            picture: '',
-            insidencias: [
-                {
-                    dia: 'L',
-                    insidencia: 'A'
-                },
-                {
-                    dia: 'M',
-                    insidencia: 'A'
-                },
-                {
-                    dia: 'X',
-                    insidencia: 'D'
-                },
-                {
-                    dia: 'J',
-                    insidencia: 'A'
-                },
-                {
-                    dia: 'V',
-                    insidencia: 'F'
-                },
-                {
-                    dia: 'S',
-                    insidencia: <Ray color='gray' />
-                },
-                {
-                    dia: 'D',
-                    insidencia: <Ray color='gray' />
-                }
-            ]
-        }]
-    }, {
-        dataName: {
-            name: 'Dennis Leon',
-            gerencia: 'Gerencia',
-            subgerencia: 'General',
-        },
-        persondata: [{
-            namePerson: 'José Antonio Pérez Ruíz',
-            picture: '',
-            insidencias: [
-                {
-                    dia: 'L',
-                    insidencia: 'A'
-                },
-                {
-                    dia: 'M',
-                    insidencia: 'A'
-                },
-                {
-                    dia: 'X',
-                    insidencia: 'D'
-                },
-                {
-                    dia: 'J',
-                    insidencia: 'A'
-                },
-                {
-                    dia: 'V',
-                    insidencia: 'F'
-                },
-                {
-                    dia: 'S',
-                    insidencia: <Ray color='gray' />
-                },
-                {
-                    dia: 'D',
-                    insidencia: <Ray color='gray' />
-                }
-            ]
-        },
-        {
-            namePerson: 'José Antonio Pérez Ruíz',
-            picture: '',
-            insidencias: [
-                {
-                    dia: 'L',
-                    insidencia: 'A'
-                },
-                {
-                    dia: 'M',
-                    insidencia: 'A'
-                },
-                {
-                    dia: 'X',
-                    insidencia: 'D'
-                },
-                {
-                    dia: 'J',
-                    insidencia: 'A'
-                },
-                {
-                    dia: 'V',
-                    insidencia: 'F'
-                },
-                {
-                    dia: 'S',
-                    insidencia: <Ray color='gray' />
-                },
-                {
-                    dia: 'D',
-                    insidencia: <Ray color='gray' />
-                }
-            ]
-        }]
-    }, {
-        dataName: {
-            name: 'Dennis Leon',
-            gerencia: 'Gerencia',
-            subgerencia: 'General',
-        },
-        persondata: [{
-            namePerson: 'José Antonio Pérez Ruíz',
-            picture: '',
-            insidencias: [
-                {
-                    dia: 'L',
-                    insidencia: 'A'
-                },
-                {
-                    dia: 'M',
-                    insidencia: 'A'
-                },
-                {
-                    dia: 'X',
-                    insidencia: 'D'
-                },
-                {
-                    dia: 'J',
-                    insidencia: 'A'
-                },
-                {
-                    dia: 'V',
-                    insidencia: 'F'
-                },
-                {
-                    dia: 'S',
-                    insidencia: <Ray color='gray' />
-                },
-                {
-                    dia: 'D',
-                    insidencia: <Ray color='gray' />
-                }
-            ]
-        },
-        {
-            namePerson: 'José Antonio Pérez Ruíz',
-            picture: '',
-            insidencias: [
-                {
-                    dia: 'L',
-                    insidencia: 'A'
-                },
-                {
-                    dia: 'M',
-                    insidencia: 'A'
-                },
-                {
-                    dia: 'X',
-                    insidencia: 'D'
-                },
-                {
-                    dia: 'J',
-                    insidencia: 'A'
-                },
-                {
-                    dia: 'V',
-                    insidencia: 'F'
-                },
-                {
-                    dia: 'S',
-                    insidencia: '-'
-                },
-                {
-                    dia: 'D',
-                    insidencia: '-'
-                }
-            ]
-        }]
-    }])
 
     // Función para abrir el modal
 
@@ -407,16 +77,53 @@ const IncidenciasPrincipal = () => {
     };
 
 
-    const SecondPage = () => {
+    const SecondPage = async () => {
 
-        setSecondAligment(true)
+        if (dataModal.week.value['name'] && dataModal.period.value['name'] && dataModal.profitcenter.value['name']) {
+            try {
+                const payloadRequest: PayloadIncidencias = {
+                    company_process_model_id: dataModal.week.value['id'] as number,
+                    payment_period_id: dataModal.period.value['id'] as number,
+                    profit_center_id: dataModal.profitcenter.value['id'] as number
+                }
+                // console.log(payloadRequest)
+                setState(1)
+                const request = (await IncidenciasService.IncidentsGet(payloadRequest)).data.data
+                dispatch(setIncidenciaData({ dataIncidencias: [{ ...request }] }))
+                setState(0)
+                navigates('IncidenciasScroll')
+
+            } catch (error) {
+
+                showToast('Hubo un error a la hora de encontrar la data', 'error')
+            }
+
+        } else {
+            showToast('Debe de seleccionar un elemento en cada filtro para proceder', 'error')
+
+        }
+
+
     }
+
+    const showToast = (msg: string, type: string) => {
+        toast.show(msg, {
+            placement: "bottom",
+            type: type,
+            duration: 3000,
+            successColor: colorpallet.red,
+            successIcon: <FontAwesome name="check" size={18} color={"white"} />,
+        });
+    };
+
 
     const getData = useCallback(async () => {
         const data = (await IncidenciasService.Incidents()).data.data
         setGraphData(data)
 
     }, [])
+
+
 
     useEffect(() => {
         getData()
@@ -426,98 +133,12 @@ const IncidenciasPrincipal = () => {
     // Función para cerrar el modal
 
 
-    const renderItem = ({ item }: { item: Data }) => {
-
-        return (
-
-            <View style={tw`flex-grow-1 w-full `}>
-                <View style={tw`flex items-center flex-row justify-start px-4  w-[390px] h-[42px] bg-[${colorpallet.textprimary}] flex-wrap`}>
-                    {/* Assuming persondata is an array and we want to display the name of the first person */}
-
-                    <Text style={tw`font-bold uppercase text-white text-lg`}>{item.dataName.name} </Text>
-                    <Text style={tw`font-bold uppercase text-white text-xl`}> | </Text>
-                    <Text style={tw`font-bold uppercase text-white text-lg`}> {item.dataName.gerencia} </Text>
-                    <Text style={tw`font-bold uppercase text-white text-xl`}> | </Text>
-                    <Text style={tw`font-bold uppercase text-white text-lg`}> {item.dataName.subgerencia} </Text>
-
-                </View>
-                {item.persondata.map((s, t: number) => {
-
-                    return (
-                        <TouchableOpacity style={tw`flex  w-[368px] h-[100px] mx-4  bg-white rounded-lg items-center justify-around  mt-4 mb-2 shadow-lg`}
-                        >
-                            <View style={tw`flex w-full  items-start flex-row justify-around`} key={t}>
-                                <Avatar
-                                    size={10}
-                                    rounded
-                                    containerStyle={[tw`w-[60px] h-[60px] mx-4 `, { zIndex: 15 }]}
-                                    source={require('@/assets/img/profilePicture.png')}
-
-                                />
-                                <View style={tw`flex items-center justify-center right-2 pt-1`}>
-
-                                    <Text style={tw` text-[${colorpallet.primary}] font-semibold text-lg uppercase right-6`}>{s.namePerson}</Text>
-                                    <View style={tw`flex flex-row items-center justify-between gap-4`}>
-                                        {s.insidencias.map((s, index) => {
-                                            let color = (s.insidencia === 'A') ? '#00ACAC' :
-                                                (s.insidencia === 'D') ? '#B9B9B9' :
-                                                    (s.insidencia === 'F') ? '#FF5B57' :
-                                                        'white'; // Default color if none of the conditions are met
-
-                                            return (
-                                                <View style={tw`flex`}>
-                                                    <Text key={index} style={tw` text-[${colorpallet.gray}] font-semibold  uppercase`}>{s.dia}</Text>
-
-                                                    <TouchableOpacity
-                                                        style={tw`flex items-center  w-[24px] h-[24px] rounded-full bg-[${color}] pr-[2px] right-2 ${color === 'white' ? ` border border-1 border-gray-400` : `border-1`}`}
-                                                        onPress={() => openCloseModal(3)}>
-                                                        <Text style={tw`text-white`}> {s.insidencia}</Text>
-
-
-
-                                                    </TouchableOpacity>
-                                                </View>
-
-
-                                            )
-
-                                        }
-
-                                        )}
-
-
-
-                                    </View>
-
-
-                                </View>
-
-
-
-
-                            </View>
-
-
-
-
-
-                        </TouchableOpacity>
-
-
-                    )
-                })}
-
-
-            </View>
-
-        );
-    };
 
 
     return (
         <SecondaryLayout text='Incidencias' inputText>
             <View style={tw`flex-1 items-center justify-start`}>
-                {!secondAligment ? <View style={tw`flex w-full items-center justify-around`}>
+                {state === 0 ? <View style={tw`flex w-full items-center justify-around`}>
                     <TouchableOpacity
                         style={tw`flex flex-row w-[346px] h-[41px] items-center justify-start bg-white rounded-lg mt-4`}
                         onPress={() => openCloseModal(0)}
@@ -548,14 +169,14 @@ const IncidenciasPrincipal = () => {
                         <View style={tw`flex items-start justify-start px-4`}>
                             <Pipe color="#B9B9B9" />
                         </View>
-                        <View style={tw`flex-grow-1 ${data.incidencia_ccosto?.name ? `w-[155px]` : `w-[250px]`}`}>
+                        <View style={tw`flex-grow-1 ${data.incidencia_ccosto?.name ? `w-[140px]` : `w-[160px]`}`}>
                             <Text style={tw`text-lg text-[#585858]`}>Centro de costos</Text>
                         </View>
-                        <View style={tw`flex items-center justify-end   `}>
+                        <View style={tw`flex w-[130px] items-center justify-end  px-6   `}>
                             <Text style={tw`text-sm text-[#585858] lowercase`}> {data.incidencia_ccosto?.name}</Text>
 
                         </View>
-                        <View style={tw`flex flex-row items-center justify-end pt-2 px-4`}>
+                        <View style={tw`flex items-center justify-end pt-2 right-3 `}>
 
                             <ArrowDown />
                         </View>
@@ -575,7 +196,7 @@ const IncidenciasPrincipal = () => {
                             <Text style={tw`text-sm text-[#585858]`}> {data.incidencia_date?.name}</Text>
                         </View>
 
-                        <View style={tw`flex flex-row items-center justify-end pt-2 px-4`}>
+                        <View style={tw`flex items-center justify-end pt-2 px-4`}>
 
                             <ArrowDown />
                         </View>
@@ -590,9 +211,9 @@ const IncidenciasPrincipal = () => {
                     />
 
                     {/* Modal Component */}
-                    <Modals width='390' heigt='262' stateappear={stateManagement[0].appear}  >
+                    <Modals heigt='60' stateappear={stateManagement[0].appear}  >
                         <View style={tw`flex-1 justify-between`}>
-                            <View style={tw`flex w-full  items-center flex-row justify-between`}>
+                            <View style={tw`flex w-full h-[60px]  items-center flex-row justify-between`}>
                                 <TouchableOpacity style={tw`flex items-center justify-end `} onPress={() => openCloseModal(0)}>
 
                                     <ArrowLeft color='black' />
@@ -673,9 +294,9 @@ const IncidenciasPrincipal = () => {
 
                     </Modals>
 
-                    <Modals width='390' heigt='488' margin='350' stateappear={stateManagement[1].appear}  >
-                        <View style={tw`flex-1 justify-between`}>
-                            <View style={tw`flex w-full  items-center flex-row justify-between`}>
+                    <Modals heigt='120' stateappear={stateManagement[1].appear}  >
+                        <View style={tw`flex-1 w-full items-center justify-between`}>
+                            <View style={tw`flex w-full h-[60px]  items-center flex-row justify-between`}>
                                 <TouchableOpacity style={tw`flex items-center justify-end `} onPress={() => openCloseModal(1)}>
 
                                     <ArrowLeft color='black' />
@@ -695,7 +316,7 @@ const IncidenciasPrincipal = () => {
                             </View>
 
 
-                            <ScrollView showsVerticalScrollIndicator contentContainerStyle={tw` w-full flex-grow bg-white`}>
+                            <ScrollView showsVerticalScrollIndicator contentContainerStyle={tw`  w-full flex-grow bg-white`}>
                                 {graphData?.profit_centers.map((s, t) => {
                                     return (
                                         <TouchableOpacity key={t} style={tw`flex w-full flex-row py-2 px-4`} onPress={() => {
@@ -727,7 +348,7 @@ const IncidenciasPrincipal = () => {
                                 })}
                             </ScrollView>
 
-                            <View style={tw`flex w-full items-center justify-around px-2 bottom-8`}>
+                            <View style={tw`flex w-full items-center justify-around pb-2  `}>
                                 <Buttons
                                     color={colorpallet.green}
                                     type='button'
@@ -752,9 +373,9 @@ const IncidenciasPrincipal = () => {
                     </Modals>
 
 
-                    <Modals width='390' heigt='262' stateappear={stateManagement[2].appear}  >
+                    <Modals heigt="60" stateappear={stateManagement[2].appear}  >
                         <View style={tw`flex-1 justify-between`}>
-                            <View style={tw`flex w-full  items-center flex-row justify-between`}>
+                            <View style={tw`flex w-full h-[60px]  items-center flex-row justify-between`}>
                                 <TouchableOpacity style={tw`flex items-center justify-end `} onPress={() => openCloseModal(2)}>
 
                                     <ArrowLeft color='black' />
@@ -784,25 +405,25 @@ const IncidenciasPrincipal = () => {
                                             })
 
                                         }}>
-                                             <View style={tw`flex flex-row w-full items-center justify-between`}>
+                                            <View style={tw`flex flex-row w-full items-center justify-between`}>
                                                 {dataModal.period.value.name === `${s.initial_date} - ${s.final_date}` ?
                                                     <><Text style={tw`font-bold`}>{`${s.initial_date} - ${s.final_date}`}</Text>
-                                                    <View style={tw`flex  items-center justify-end`}>
+                                                        <View style={tw`flex  items-center justify-end`}>
 
-                                                        <CircleYellow />
+                                                            <CircleYellow />
 
-                                                    </View></> :
+                                                        </View></> :
                                                     <>
-                                                    <Text style={tw`font-normal`}>{`${s.initial_date} - ${s.final_date}`}</Text>
-                                                    <View style={tw`flex items-center justify-end`}>
-                                                        <Circlegray />
+                                                        <Text style={tw`font-normal`}>{`${s.initial_date} - ${s.final_date}`}</Text>
+                                                        <View style={tw`flex items-center justify-end`}>
+                                                            <Circlegray />
 
-                                                    </View></>
+                                                        </View></>
                                                 }
 
                                             </View>
 
-                                            
+
                                         </TouchableOpacity>
                                     ))
                                 ) : (
@@ -838,64 +459,25 @@ const IncidenciasPrincipal = () => {
                     </Modals>
 
 
-                </View> :
+                </View> : state === 1 ? (
+                    <View style={tw`flex-1 items-center justify-center`}>
+                        <Avatar
+                            size={150}
+                            rounded
+                            containerStyle={[tw`w-[150px] h-[150px] mx-4 `, { zIndex: 15 }]}
+                            source={require('@/assets/img/clockgestorum.gif')}
 
-
-                    <View style={tw`flex w-full items-center justify-around`}>
-                        <InfinityScroll
-                            data={dataManagement}
-                            Component={renderItem} />
+                        />
                     </View>
+
+                ) : null
+
+
+
                 }
 
             </View>
-            <Modals width='390' heigt='450' margin='400' stateappear={stateManagement[3].appear}  >
-                <View style={tw`flex-1 justify-between`}>
-                    <View style={tw`flex w-full  items-center flex-row justify-between`}>
-                        <TouchableOpacity style={tw`flex items-center justify-end `} onPress={() => openCloseModal(3)}>
 
-                            <ArrowLeft color='black' />
-                        </TouchableOpacity>
-
-                        <View style={tw`flex items-start justify-start`}>
-                            <Text style={tw`font-bold uppercase `}>Seleccionar incidencia</Text>
-                        </View>
-
-
-
-                        <TouchableOpacity style={tw`flex items-center justify-end `} onPress={() => openCloseModal(3)}>
-                            <Cross color="black" />
-
-                        </TouchableOpacity>
-
-                    </View>
-
-                    <View style={tw`flex my-2`}>
-                        <View style={tw`flex w-full items-center justify-around px-2 bottom-4`}>
-                            <Buttons
-                                color={colorpallet.green}
-                                type='button'
-                                text='Aplicar'
-                                style={[tw`w-[350px]`, { marginBottom: 10 }]} // Añade margen inferior aquí
-                            />
-                        </View>
-                        <View style={tw`flex w-full items-center justify-around px-2 bottom-4`}>
-                            <Buttons
-                                color={colorpallet.red}
-                                type='button'
-                                text='Limpiar'
-                                style={tw`w-[350px]`}
-                            />
-                        </View>
-                    </View>
-
-
-
-
-
-                </View>
-
-            </Modals>
 
 
 

@@ -12,9 +12,13 @@ class ApiService {
   api2: AxiosInstance;
   called: boolean = false;
 
+
+  
+
   constructor() {
 
     //This is temporary for the login functionality
+    
     
 
     this.api = axios.create({
@@ -95,33 +99,14 @@ class ApiService {
             navigates('Login');
 
             // Limpiar el token almacenado
-            TokenService.removeToken();
+           await TokenService.removeToken();
 
             return Promise.reject(err);  // Salir del interceptor
           }
         }
 
         // Intentar obtener el token completo si no es un error 401
-        const tokens = await TokenService.getFullToken();
-
-        // Si no existe token, redirigir a la página de login
-        if (!tokens || !tokens.token) {
-          navigates('Login');
-          TokenService.removeToken();
-          return Promise.reject('No token found');
-        }
-
-        // Si existe token, intentar hacer la solicitud nuevamente con el token actualizado
-        originalConfig.headers["Authorization"] = `Bearer ${tokens.token}`;
-        originalConfig.headers["X-API-TOKEN"] = `${tokens.token}`;
-
-        try {
-          // Intentar nuevamente la solicitud con el token actualizado
-          return this.api2(originalConfig);
-        } catch (retryError) {
-          // En caso de que el reintento falle, rechazar la promesa
-          return Promise.reject(retryError);
-        }
+        
       }
     );
 

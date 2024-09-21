@@ -21,7 +21,6 @@ class FirmaApiService {
             // Wait for getURlBASe() to resolve
             const baseUrl = await getURlBASe();
             
-
             // Configure axios with the base URL
             this.api = axios.create({
                 baseURL: baseUrl,

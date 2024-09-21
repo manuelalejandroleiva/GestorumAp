@@ -37,7 +37,7 @@ export const Login = () => {
 
 
   const getUser = useCallback(async () => {
-    const token = await TokenService.getFullToken()    
+    const token = await TokenService.getFullToken() 
     if (token?.user) {
       dispatch(setUser(token.user as User))
       navigates('Inicio')
@@ -63,15 +63,25 @@ export const Login = () => {
     try {
 
       const executeQuery = (await AuthService.login(userPayload)).data;
+      const token=await TokenService.getFullToken()
+      if(token?.token){
+        await TokenService.updateLocalAccessToken({
+          token: executeQuery.data.token,
+          connect: executeQuery.data.user.connect,
+          user: executeQuery.data.user
+        });
+      }else{
+        await TokenService.setToken({
+          token: executeQuery.data.token,
+          connect: executeQuery.data.user.connect,
+          user: executeQuery.data.user
+        });
+
+      }
       
-      await TokenService.setToken({
-        token: executeQuery.data.token,
-        connect: executeQuery.data.user.connect,
-        user: executeQuery.data.user
-      });
+      
       
       dispatch(setUser(executeQuery.data.user));
-
       Keyboard.dismiss()
       navigates('Inicio');
     } catch (error: any) {

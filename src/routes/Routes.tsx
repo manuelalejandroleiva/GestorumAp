@@ -30,18 +30,19 @@ import Password from '../screens/Login/Password';
 import Asistencia from '../screens/Asistencia/Asistencia';
 
 import TokenService from "@/src/Services/token.service";
-import { useAppSelector } from '../Store/hooks';
+import { useAppDispatch, useAppSelector } from '../Store/hooks';
 import { RootState } from '../Store';
+import { setRoute } from '../Store/Route.store';
 
 
 
 
 
 
-const CustomDrawerContent = (props: any) => { 
+const CustomDrawerContent = (props: any) => {
 
     const data = useAppSelector((state: RootState) => state.userSlice);
-    
+
     return (
         <DrawerContentScrollView {...props}>
             <View style={tw`flex w-full flex-row items-center justify-between `}>
@@ -57,7 +58,7 @@ const CustomDrawerContent = (props: any) => {
                     size={20}
                     rounded
                     containerStyle={[tw`w-[114px] h-[114px] pb-4 `, { zIndex: 15 }]}
-                    source={ { uri: `https://${data.photo}`}}
+                    source={{ uri: `https://${data.photo}` }}
 
                 />
                 <TouchableOpacity style={[tw` flex w-full items-center justify-end bottom-10 left-6 `, { zIndex: 18 }]}>
@@ -66,9 +67,9 @@ const CustomDrawerContent = (props: any) => {
                 </TouchableOpacity>
                 <View style={tw`flex flex-row items-center justify-around `}>
                     <Text style={tw`font-bold text-lg uppercase mx-1 `}>Bienvenido: {data.fullname}</Text>
-                    
+
                 </View>
-                
+
 
 
                 <Lines color='#B9B9B9' />
@@ -101,6 +102,20 @@ const Routes = () => {
     // const Stack = createStackNavigator();
 
     const Drawer = createDrawerNavigator();
+    const dispatch = useAppDispatch()
+    const data = useAppSelector((state: RootState) => state.RouteSlice);
+
+    const handleSetRoute = (name: string) => {
+        
+        if (!data.routes.length) {
+            dispatch(
+                setRoute({ routes: [name] }));
+        } else {
+            dispatch(
+                setRoute({ routes: [...data.routes, name] }));
+        }
+    };
+
     return (
         <GestureHandlerRootView style={{ flex: 1 }} >
             <Drawer.Navigator initialRouteName="Login" screenOptions={{
@@ -109,41 +124,66 @@ const Routes = () => {
 
 
 
-                <Drawer.Screen name="Inicio" component={Portrait} options={{
-                    headerShown: false,
-                    swipeEnabled: false,
-                    
+                <Drawer.Screen name="Inicio" component={Portrait} listeners={{
+                    focus: () => handleSetRoute('Inicio')
+                }}
+                    options={{
+                        headerShown: false,
+                        swipeEnabled: false,
 
-                }} />
-                <Drawer.Screen name="Enrolar empleados" component={Enrolar} options={{
+                    }} />
+                <Drawer.Screen name="Enrolar empleados" component={Enrolar} listeners={{
+                    focus: () => handleSetRoute('Enrolar empleados')
+                }} options={{
                     headerShown: false
                 }} />
 
-                <Drawer.Screen name="Incidencias" component={IncidenciasPrincipal} options={{
-                    headerShown: false
-                }} />
-                <Drawer.Screen name="Documentación" component={Documentacion} options={{
-                    headerShown: false
-                }} />
+                <Drawer.Screen name="Incidencias" component={IncidenciasPrincipal}
+                    listeners={{
+                        focus: () => handleSetRoute('Incidencias')
+                    }}
+                    options={{
+                        headerShown: false
+                    }} />
+                <Drawer.Screen name="Documentación" component={Documentacion}
+                    listeners={{
+                        focus: () => handleSetRoute('Documentación')
+                    }}
+                    options={{
+                        headerShown: false
+                    }} />
 
-                <Drawer.Screen name="DEmpleados" component={Documentaciontable} options={{
-                    headerShown: false,
-                    drawerLabel: () => null, // Oculta el ítem en el drawer
-                    drawerItemStyle: { display: 'none' }
+                <Drawer.Screen name="DEmpleados" component={Documentaciontable}
+                    listeners={{
+                        focus: () => handleSetRoute('DEmpleados')
+                    }}
+                    options={{
+                        headerShown: false,
+                        drawerLabel: () => null, // Oculta el ítem en el drawer
+                        drawerItemStyle: { display: 'none' }
 
-                }} />
+                    }} />
 
 
-                <Drawer.Screen name="DFotografias" component={DocumentacionFotografia} options={{
-                    headerShown: false,
-                    drawerLabel: () => null, // Oculta el ítem en el drawer
-                    drawerItemStyle: { display: 'none' }
+                <Drawer.Screen name="DFotografias" component={DocumentacionFotografia}
 
-                }} />
+                    listeners={{
+                        focus: () => handleSetRoute('DFotografias')
+                    }}
+                    options={{
+                        headerShown: false,
+                        drawerLabel: () => null, // Oculta el ítem en el drawer
+                        drawerItemStyle: { display: 'none' }
 
-                <Drawer.Screen name="Registro facial" component={Facial} options={{
-                    headerShown: false
-                }} />
+                    }} />
+
+                <Drawer.Screen name="Registro facial" component={Facial}
+                    listeners={{
+                        focus: () => handleSetRoute('Registro facial')
+                    }}
+                    options={{
+                        headerShown: false
+                    }} />
                 <Drawer.Screen name="Login" component={Login} options={{
                     headerShown: false,
                     drawerLabel: () => null, // Oculta el ítem en el drawer
@@ -151,50 +191,79 @@ const Routes = () => {
                     swipeEnabled: false
 
                 }} />
-                <Drawer.Screen name="code" component={Qrcode} options={{
-                    headerShown: false,
-                    drawerLabel: () => null, // Oculta el ítem en el drawer
-                    drawerItemStyle: { display: 'none' }
+                <Drawer.Screen name="code" component={Qrcode}
+                    listeners={{
+                        focus: () => handleSetRoute('code')
+                    }}
 
-                }} />
-                <Drawer.Screen name="Asistencia" component={Asistencia} options={{
-                    headerShown: false,
-                    drawerLabel: () => null, // Oculta el ítem en el drawer
-                    drawerItemStyle: { display: 'none' }
+                    options={{
+                        headerShown: false,
+                        drawerLabel: () => null, // Oculta el ítem en el drawer
+                        drawerItemStyle: { display: 'none' }
 
-                }} />
-                <Drawer.Screen name="Signature" component={Signatures} options={{
-                    headerShown: false,
-                    drawerLabel: () => null, // Oculta el ítem en el drawer
-                    drawerItemStyle: { display: 'none' }
+                    }} />
+                <Drawer.Screen name="Asistencia" component={Asistencia}
+                    listeners={{
+                        focus: () => handleSetRoute('Asistencia')
+                    }}
+                    options={{
+                        headerShown: false,
+                        drawerLabel: () => null, // Oculta el ítem en el drawer
+                        drawerItemStyle: { display: 'none' }
 
-                }} />
-                <Drawer.Screen name="IncidenciasScroll" component={IncidenciasScroll} options={{
-                    headerShown: false,
-                    drawerLabel: () => null, // Oculta el ítem en el drawer
-                    drawerItemStyle: { display: 'none' }
+                    }} />
+                <Drawer.Screen name="Signature" component={Signatures}
+                    listeners={{
+                        focus: () => handleSetRoute('Signature')
+                    }}
+                    options={{
+                        headerShown: false,
+                        drawerLabel: () => null, // Oculta el ítem en el drawer
+                        drawerItemStyle: { display: 'none' }
 
-                }} />
-                <Drawer.Screen name="Incidenciass" component={Incidencias} options={{
-                    headerShown: false,
-                    drawerLabel: () => null, // Oculta el ítem en el drawer
-                    drawerItemStyle: { display: 'none' }
+                    }} />
+                <Drawer.Screen name="IncidenciasScroll" component={IncidenciasScroll}
+                    listeners={{
+                        focus: () => handleSetRoute('IncidenciasScroll')
+                    }}
+                    options={{
+                        headerShown: false,
+                        drawerLabel: () => null, // Oculta el ítem en el drawer
+                        drawerItemStyle: { display: 'none' }
 
-                }} />
+                    }} />
+                <Drawer.Screen name="Incidenciass" component={Incidencias}
+                    listeners={{
+                        focus: () => handleSetRoute('Incidenciass')
+                    }}
+                    options={{
+                        headerShown: false,
+                        drawerLabel: () => null, // Oculta el ítem en el drawer
+                        drawerItemStyle: { display: 'none' }
 
-                <Drawer.Screen name="FacialCamera" component={FacialCamera} options={{
-                    headerShown: false,
-                    drawerLabel: () => null, // Oculta el ítem en el drawer
-                    drawerItemStyle: { display: 'none' }
+                    }} />
 
-                }} />
+                <Drawer.Screen name="FacialCamera" component={FacialCamera}
+                    listeners={{
+                        focus: () => handleSetRoute('FacialCamera')
+                    }}
+                    options={{
+                        headerShown: false,
+                        drawerLabel: () => null, // Oculta el ítem en el drawer
+                        drawerItemStyle: { display: 'none' }
 
-                <Drawer.Screen name="ForgotPassword" component={Password} options={{
-                    headerShown: false,
-                    drawerLabel: () => null, // Oculta el ítem en el drawer
-                    drawerItemStyle: { display: 'none' }
+                    }} />
 
-                }} />
+                <Drawer.Screen name="ForgotPassword" component={Password}
+                    listeners={{
+                        focus: () => handleSetRoute('ForgotPassword')
+                    }}
+                    options={{
+                        headerShown: false,
+                        drawerLabel: () => null, // Oculta el ítem en el drawer
+                        drawerItemStyle: { display: 'none' }
+
+                    }} />
 
 
             </Drawer.Navigator>

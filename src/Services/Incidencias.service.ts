@@ -1,7 +1,8 @@
 import { AxiosResponse } from "axios";
 import ApiService from "./api.service";
 import AxiosHeaders from "./axiosheaders.service";
-import { ProfitCenter, IncidentsInterface } from "../interfaces/IncidenciasInterface";
+import { ProfitCenter, IncidentsInterface, PayloadIncidencias } from "../interfaces/IncidenciasInterface";
+import { IncidentsDepartament } from "../interfaces/IncidentsDepartament";
 
 class IncidenciasService {
 
@@ -11,11 +12,11 @@ class IncidenciasService {
                 headers: (await AxiosHeaders.headersWithCredentials())
             });
             return response;
-            
+
         } catch (error) {
             //@ts-ignore
             throw new Error(error.message)
-            
+
         }
     }
 
@@ -25,13 +26,35 @@ class IncidenciasService {
                 headers: (await AxiosHeaders.headersWithCredentials())
             });
             return response;
-            
+
         } catch (error) {
             //@ts-ignore
             throw new Error(error.message)
-            
+
         }
     }
+
+
+    async IncidentsGet(data: PayloadIncidencias): Promise<AxiosResponse<IncidentsDepartament>> {
+
+        try {
+            //@ts-ignore
+            const response = await ApiService.api2.get('/incidents', {
+                headers: (await AxiosHeaders.headersWithCredentials()),
+                params:data
+            });
+            return response;
+
+        } catch (error) {
+            // console.log(error)
+            //@ts-ignore
+            throw new Error(error.message)
+
+        }
+    }
+
+
+
 
 
 }

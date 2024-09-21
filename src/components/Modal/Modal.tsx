@@ -6,31 +6,57 @@ import { tw } from '@/lib'
 interface Props {
     
     stateappear:boolean
-    width: string
+    
     heigt: string,
     margin?:string
     children: ReactNode
 }
-export const Modals = ({  width, heigt, children,stateappear,margin }: Props) => {
+export const Modals = ({  heigt, children,stateappear,margin }: Props) => {
 
-   
+//    tw`flex w-[${width}px] h-[${heigt}px] items-start w-full  mt-[${margin ? margin :550}px]  justify-around bg-white rounded-lg
     return (
         <Modal
             transparent={true}
             visible={stateappear}
+            animationType='slide'
         >
-            <SafeAreaView style={tw`flex-1 justify-center items-center bg-black bg-opacity-50`}>
-                <View style={tw`flex w-[${width}px] h-[${heigt}px] items-start w-screen p-4 mt-[${margin ? margin :550}px]  justify-between bg-white rounded-lg`}>
+            <View style={tw`flex-1 justify-end`}>
+                <View style={tw`flex bg-white flex items-center justify-center w-full  h-[${heigt}] px-4 rounded-lg shadow-lg`}>
                     {children}
                 </View>
 
 
 
-            </SafeAreaView>
+            </View>
         </Modal>
     )
 }
 
 export default Modal
 
-const styles = StyleSheet.create({})
+const styles = StyleSheet.create({
+    modalContainerstyles:{
+        flex:1,
+        justifyContent:'flex-end'
+    },
+     modalStyle:{
+        backgroundColor:'white',
+        alignItems:'center',
+        justifyContent:'center',
+        width:'auto',
+        height:250,
+        paddingHorizontal:15,
+        
+        borderRadius:16,
+        
+        
+        shadowColor:'#000',
+        shadowOffset:{
+            width:0,
+            height:2
+        },
+        shadowOpacity:0.25,
+        elevation:5
+
+    }
+})

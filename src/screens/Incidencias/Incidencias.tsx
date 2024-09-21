@@ -11,6 +11,8 @@ import { Avatar } from 'react-native-elements';
 import { useAppDispatch, useAppSelector } from '@/src/Store/hooks';
 import { resetIncidenciaList, setIncidenciaList } from '@/src/Store/IncidenciaList.store';
 import { RootState } from '@/src/Store';
+import { useToast } from 'react-native-toast-notifications';
+import FontAwesome from "react-native-vector-icons/FontAwesome";
 
 const colorMap = {
     'Vacaciones': '#B132A9',
@@ -32,6 +34,7 @@ const Incidencias = () => {
     const [copyData, setCopyData] = useState([...data])
     const [state, setState] = useState<boolean>(false);
     const dispatch = useAppDispatch()
+    const toast=useToast()
     const searchData = useAppSelector((state: RootState) => state.IncidenciasListSlice);
 
     const transformData = (centers: any) => {
@@ -70,6 +73,16 @@ const Incidencias = () => {
         }, []);
     };
 
+    const showToast = (msg: string, type: string) => {
+        toast.show(msg, {
+          placement: "bottom",
+          type: type,
+          duration: 3000,
+          successColor: colorpallet.red,
+          successIcon: <FontAwesome name="check" size={18} color={"white"} />,
+        });
+      };
+
     const getData = useCallback(async () => {
         try {
             setState(true);
@@ -78,7 +91,7 @@ const Incidencias = () => {
             setData(transformedData);
             setCopyData(transformedData)
         } catch (error) {
-            console.error('Error fetching data:', error);
+                showToast('Ocurrio un error a la hora de cargar los datos','error')
         } finally {
             setState(false);
         }

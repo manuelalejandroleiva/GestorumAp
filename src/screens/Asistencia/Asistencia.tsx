@@ -33,7 +33,7 @@ const Asistencia = () => {
          enableHighAccuracy: true,
          timeout: 60000,
        })) 
-       alert(`Latitude: ${latitude}, Longitude: ${longitude}`);
+    //    alert(`Latitude: ${latitude}, Longitude: ${longitude}`);
      },[dispatch])
  
      useEffect(()=>{

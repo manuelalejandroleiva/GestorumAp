@@ -135,3 +135,11 @@ export interface DataModel {
     name?: string
 }
 
+
+
+export interface  PayloadIncidencias{
+    company_process_model_id:number,
+    payment_period_id:number,
+    profit_center_id:number
+}
+
