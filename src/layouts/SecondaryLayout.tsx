@@ -81,7 +81,7 @@ const SecondaryLayout = ({ children, text, drop = false, inputText = false }: Pr
                                     type='user'
                                     leftIcon={<Lupa color='#474A56' />}
                                     style={tw`w-full h-[41px]`}
-                                    placeholder="Filtrar Sucursales"
+                                    placeholder="Filtrar Sucursal"
                                     onChangeText={(e: string) => searchUnits(e)}
                                 />
                             </View>
