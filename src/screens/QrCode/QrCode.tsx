@@ -202,7 +202,7 @@ export function Qrcode() {
         dataElement.active ?
           <><CameraPhoto
             ref={refFrontCamera}
-            style={[tw`w-full h-[70%] bg-black`, { aspectRatio: 1 }]}
+            style={[tw`w-full h-[70%] bg-black `,{aspectRatio:8/9 }]}
             type={CameraType.front}
             onFacesDetected={handlefaceDetected}
             faceDetectorSettings={{
@@ -236,7 +236,7 @@ export function Qrcode() {
             </View></>
           : null : <><CameraPhoto
             ref={refFrontCamera2}
-            style={[tw`w-full h-[70%] bg-black`]}
+            style={[tw`w-full h-[70%] bg-black `,{aspectRatio:8/9 }]}
             type={CameraType.front}
 
           /><View style={tw`flex w-full flex-row items-center justify-around pt-8 `}>
