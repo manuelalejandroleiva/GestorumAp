@@ -18,6 +18,7 @@ import { setUser } from '@/src/Store/user.store';
 import SweetAlert from 'react-bootstrap-sweetalert'; // Ensure this is a valid React Native component
 import { useToast } from 'react-native-toast-notifications';
 import { colorpallet } from '@/src/color/color';
+import axios from 'axios';
 
 
 export const Login = () => {
@@ -66,6 +67,13 @@ export const Login = () => {
       const executeQuery = (await AuthService.login(userPayload)).data;
       const token = await TokenService.getFullToken()
       if (token?.token) {
+        await TokenService.updateLocalAccessToken({
+          token: executeQuery.data.token as string,
+          connect: executeQuery.data.user.connect as string,
+          user: executeQuery.data.user
+        });
+
+      } else {
         await TokenService.setToken({
           token: executeQuery.data.token as string,
           connect: executeQuery.data.user.connect as string,
@@ -77,8 +85,16 @@ export const Login = () => {
       Keyboard.dismiss()
       navigates('Inicio');
     } catch (error: any) {
-      console.log(error.message)
-      showToast("Credenciales Inválidas", "success")
+      if (axios.isAxiosError(error)) {
+        if (error.response?.status === 502) {
+          showToast("No existe conexion a internet", "success")
+        } else if (error.response?.status === 401) {
+          showToast("Credenciales invalidas", "success")
+
+        }
+      }
+      // console.log(error.data)
+
     }
   };
   const showToast = (msg: string, type: string) => {
