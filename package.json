@@ -18,7 +18,7 @@
     "axios": "^1.7.2",
     "base-64": "^1.0.0",
     "eventemitter3": "^5.0.1",
-    "expo": "^51.0.0",
+    "expo": "~51.0.34",
     "expo-camera": "~15.0.16",
     "expo-face-detector": "^12.7.1",
     "expo-file-system": "~17.0.1",

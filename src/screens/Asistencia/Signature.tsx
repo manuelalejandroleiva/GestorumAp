@@ -210,7 +210,7 @@ const Signatures = () => {
         <TouchableOpacity style={[tw`flex w-full items-center justify-end bottom-4 left-8`, { zIndex: 18 }]}
           onPress={() => {
             dispatch(setScanneds({ scanned: true }));
-            navigates('code', { start: "Facial", read: undefined })
+            navigates('code', { start: "Enrolar", read: undefined })
           }}>
           <Pencil />
         </TouchableOpacity>

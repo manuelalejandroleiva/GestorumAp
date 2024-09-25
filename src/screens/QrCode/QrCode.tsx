@@ -24,6 +24,7 @@ import { setFacial } from "@/src/Store/facial.store";
 import { colorpallet } from "@/src/color/color";
 import { useToast } from "react-native-toast-notifications";
 import FontAwesome from "react-native-vector-icons/FontAwesome";
+import { Rotate } from "@/src/Icons/rotate";
 
 
 
@@ -33,8 +34,9 @@ export function Qrcode() {
   const refFrontCamera2 = useRef<CameraPhoto | null>(null);
   const refFrontCamera = useRef<CameraPhoto | null>(null)
   const [detected, setDetected] = useState<boolean>(false)
+  const [facecamera, setFaceCamera] = useState<boolean>(false)
   const route = useRoute();
-  const toast=useToast()
+  const toast = useToast()
   //@ts-ignore
   const { start, read } = route.params;
 
@@ -75,12 +77,16 @@ export function Qrcode() {
     checkPermissions();
   }, [checkPermissions]);
 
+  const changeCamera = () => {
+    setFaceCamera(!facecamera)
+  }
+
 
   const takePictures = async () => {
-    if (cameraref.current) {
+    if (refFrontCamera2.current) {
       try {
         // @ts-ignore
-        const datas = await cameraref.current.takePictureAsync();
+        const datas = await refFrontCamera2.current.takePictureAsync();
         //@ts-ignore
         const newImagePath = datas.uri;
 
@@ -95,7 +101,7 @@ export function Qrcode() {
 
         navigates('DFotografias', { name: 'Testing' });
       } catch (error) {
-       showToast('Hubo un error a la hora de tomarse la fotografia',"success")
+        showToast('Hubo un error a la hora de tomarse la fotografia', "success")
       }
     }
   };
@@ -128,7 +134,7 @@ export function Qrcode() {
         });
 
       } catch (error) {
-        showToast('Hubo un error a la hora de tomarse la fotografia',"success")
+        showToast('Hubo un error a la hora de tomarse la fotografia', "success")
 
       }
 
@@ -140,7 +146,7 @@ export function Qrcode() {
 
 
   const handleBarCodeScanned = ({ type, data }: { type: string; data: string }) => {
-    
+
     navigates('Asistencia');
   };
 
@@ -159,17 +165,17 @@ export function Qrcode() {
         ...faces[0]
       };
       const response = await EmployeeService.addFaces(facial)
-      
+
       dispatch(setScanneds({ active: false }));
       navigates('Registro facial');
     } else if (faces.length && read && detected) {
-      
+
       const facial: PickFacialWrapper = {
         ...faces[0]
       };
-      
+
       // const response = (await EmployeeService.readFaces(facial)).data
-      
+
       // dispatch(setFacial({ error: response.success ? 0 : 1 }))
       dispatch(setScanneds({ active: false }));
       navigates('Asistencia');
@@ -177,11 +183,11 @@ export function Qrcode() {
     setDetected(false)
   };
 
-
+  
 
   return (
     <View style={styles.container}>
-      {read == false ? (
+      {start == 'QR' ? (
         <View style={tw`flex-1 items-center justify-center`}>
           <CameraView
             ref={cameraref}
@@ -198,11 +204,11 @@ export function Qrcode() {
             <Plus color="gray" width="60" height="60" />
           </TouchableOpacity> : null}
         </View>
-      ) : read == true ?
+      ) : start == 'Facial' ?
         dataElement.active ?
           <><CameraPhoto
             ref={refFrontCamera}
-            style={[tw`w-full h-[70%] bg-black `,{aspectRatio:8/9 }]}
+            style={[tw`w-full h-[70%] bg-black `, { aspectRatio: 2 / 3 }]}
             type={CameraType.front}
             onFacesDetected={handlefaceDetected}
             faceDetectorSettings={{
@@ -216,12 +222,8 @@ export function Qrcode() {
                 color={colorpallet.blue}
                 type='square'
                 text='Capturar'
-
-
                 style={tw`w-[150px]`}
                 onPress={() => setDetected(true)} />
-
-
               <Buttons
                 color={colorpallet.graphcolor}
                 type='square'
@@ -234,42 +236,55 @@ export function Qrcode() {
                   navigates('Inicio')
                 }} />
             </View></>
-          : null : <><CameraPhoto
+          : null : start == 'Enrolar' || start ? <><CameraPhoto
             ref={refFrontCamera2}
-            style={[tw`w-full h-[70%] bg-black `,{aspectRatio:8/9 }]}
-            type={CameraType.front}
+            style={[tw`w-full h-[70%] bg-black `, { aspectRatio: 2 / 3 }]}
+            type={!facecamera ? CameraType.back : CameraType.front}
 
-          /><View style={tw`flex w-full flex-row items-center justify-around pt-8 `}>
-            <Buttons
-              color={colorpallet.blue}
-              type='square'
-              text='Capturar'
-              style={tw`w-[150px]`}
-              onPress={() => takeSelfie()} />
-
-
-            <Buttons
-              color={colorpallet.graphcolor}
-              type='square'
-              text='Cancelar'
-
-              style={tw`w-[150px]`}
-              onPress={() => {
-                dispatch(setScanneds({ active: false }))
-                dispatch(setFacial({
-                  ...dataFacial,
-
-                }))
-                navigates('Signature', {
-                  read: true
-                });
-              }} />
-          </View></>
+          />
+            <View style={tw`flex  w-full items-end justify-between pt-4`}>
+              <TouchableOpacity
+                style={[tw`flex  flex-row w-full  items-center justify-end bottom-2 `, { zIndex: 18 }]}
+                onPress={() => changeCamera()}
+              >
+                <Rotate color={colorpallet.redRoll} />
+                <Text style={tw`text-center text-lg`}>Cambiar Camara  </Text>
+              </TouchableOpacity>
 
 
+            </View>
+            <View style={tw`flex w-full flex-row items-center justify-around pt-8 `}>
+              <Buttons
+                color={colorpallet.blue}
+                type='square'
+                text='Capturar'
+                style={tw`w-[150px]`}
+                onPress={() => start === 'Enrolar' ? takeSelfie() : start ? takePictures() : null} />
 
 
-      }
+              <Buttons
+                color={colorpallet.graphcolor}
+                type='square'
+                text='Cancelar'
+                style={tw`w-[150px]`}
+                onPress={() => {
+                  dispatch(setScanneds({ active: false }))
+                  dispatch(setFacial({
+                    ...dataFacial,
+
+                  }))
+                  navigates(start === 'Enrolar' ? 'Signature' : start ? 'DFotografias' : '', {
+                    read: true
+                  });
+                }} />
+            </View>
+
+          </>
+
+
+
+
+          : null}
     </View>
   );
 }

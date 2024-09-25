@@ -4,6 +4,7 @@ import { useRoute } from '@react-navigation/native';
 import { tw } from '@/lib';
 import Plus from '@/src/Icons/plus';
 import Minus from '@/src/Icons/Minus';
+import * as FileSystem from 'expo-file-system';
 import BtnPrev from '@/src/Icons/btnPrev';
 import BtnGetStarted from '@/src/Icons/btnGetStarted';
 import { useAppDispatch, useAppSelector } from '@/src/Store/hooks';
@@ -14,14 +15,24 @@ import SecondaryLayout from '@/src/layouts/SecondaryLayout';
 import { navigates } from '@/RootNavigation';
 import { resetPicture, setPicture } from '@/src/Store/Picture.store';
 import { setScanneds } from '@/src/Store/access.store';
+import { DocumentacionPayload } from '@/src/interfaces/DocumentacionInterface';
+import { decode, encode } from 'base-64';
+import TokenService from '@/src/Services/token.service'
+import FontAwesome from "react-native-vector-icons/FontAwesome";
+import { useToast } from 'react-native-toast-notifications';
+
+import DocumentacionService from '@/src/Services/Documentacion.service'
+import { setDocumentacion } from '@/src/Store/documentacion.store';
 
 const DocumentacionFotografia = () => {
     const routes = useRoute();
     //@ts-ignore
-    const { name } = routes.params;
+
 
     const dispatch = useAppDispatch()
     const data = useAppSelector((state: RootState) => state.pictureSlice);
+    const dataDocumentacion = useAppSelector((state: RootState) => state.DocumentacionSlice);
+    const toast=useToast()
 
     const [index, setIndex] = useState<number>(0);
 
@@ -54,6 +65,74 @@ const DocumentacionFotografia = () => {
     };
 
 
+    async function convertLocalImageToBase64(): Promise<string[] | null> {
+        let list = []
+        try {
+            // Leer el archivo como un string base64
+
+            for (let image of data.path) {
+                const base64String = await FileSystem.readAsStringAsync(image, {
+                    encoding: FileSystem.EncodingType.Base64,
+                });
+
+                // Puedes ajustar el tipo MIME según el tipo de imagen
+                const mimeType = 'image/jpeg'; // O 'image/png', etc.
+                const base64Image = `data:${mimeType};base64,${base64String}`;
+
+                list.push(base64Image)
+
+            }
+            return list
+
+        } catch (error) {
+            console.error('Error al convertir la imagen a base64:', error);
+            return null; // Devolver null en caso de error
+        }
+    }
+
+
+
+    const postPictures = async () => {
+
+        try {
+            const token = await TokenService.getFullToken()
+            const payload: DocumentacionPayload = {
+                id: dataDocumentacion.id as number,
+                images: await convertLocalImageToBase64() as string[],
+                key: encode(`http://`+decode(token?.connect as string)+`/` ),
+            }
+           const request=(await DocumentacionService.postDocuments(payload)).data
+           if(request.success){
+            showToast(request.payload.message,"success")
+            
+            
+            navigates('DEmpleados')
+           }else{
+            showToast(`Operacion no permitida`,"error")
+
+           }
+           
+
+        } catch (error) {
+            //@ts-ignore
+            showToast(`Hubo un error de servidor`,"error")
+        }
+
+
+    }
+
+
+    const showToast = (msg: string, type: string) => {
+        toast.show(msg, {
+          placement: "bottom",
+          type: type,
+          duration: 3000,
+          successColor: colorpallet.red,
+          successIcon: <FontAwesome name="check" size={18} color={"white"} />,
+        });
+      };
+
+
 
 
 
@@ -71,13 +150,13 @@ const DocumentacionFotografia = () => {
                         </View>
                     </View>
                     <View style={tw`flex w-full flex-row items-center justify-between`}>
-                        <View style={tw`flex items-center justify-start px-4`}>
-                            <Text style={tw`text-sm`}>{name && name}</Text>
+                        <View style={tw`flex w-[200px] items-start justify-start px-6 `}>
+                            <Text style={tw`text-sm`}>{dataDocumentacion.namedocument}</Text>
                         </View>
                         <View style={tw`flex flex-row items-end justify-end px-4`}>
                             <TouchableOpacity onPress={() => {
                                 dispatch(setScanneds({ scanned: false }))
-                                navigates('code', { start: true })
+                                navigates('code', { start: 'Picture' })
                             }}>
                                 <Plus color="#00ACAC" width='18' height='18' />
                             </TouchableOpacity>
@@ -99,7 +178,7 @@ const DocumentacionFotografia = () => {
                     onPress={() => {
                         dispatch(setScanneds({ scanned: false }))
                         navigates('code', { start: true })
-                        
+
                     }}
                 >
                     {imageUri ? (
@@ -133,6 +212,7 @@ const DocumentacionFotografia = () => {
                         type='button'
                         text='Guardar'
                         color={colorpallet.green}
+                        onPress={() => postPictures()}
                         style={tw`w-[346px] h-[42px] pt-2`}
                     />
                 </View>
