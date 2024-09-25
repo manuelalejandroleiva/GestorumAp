@@ -26,6 +26,10 @@ const Documentaciontable = () => {
     const dataDocumentacion = useAppSelector((state: RootState) => state.DocumentacionSlice);
     const [documentacion, setDocumentacions] = useState<DatumDocumentacion[]>()
     const [state, setState] = useState<boolean>(false)
+    //@ts-ignore
+    const [idEmployee,setEmployeeID]=useState<number>(dataDocumentacion.idEmployee)
+
+    
 
 
 
@@ -33,29 +37,19 @@ const Documentaciontable = () => {
 
     const getDataDocuments = useCallback(async () => {
         const documentacionpayload: DocumentacionId = {
-          employee_id: typeof dataDocumentacion?.idEmployee === 'string'
-            ? +dataDocumentacion.idEmployee
-            : 0
-        };
-    
-        
+            //@ts-ignore
+          employee_id: Number(dataDocumentacion.idEmployee)
+        };        
         setState(true);
-        const documentacion = (await DocumentacionService.getDocumentation(documentacionpayload)).data;
-    
+        const documentacion = (await DocumentacionService.getDocumentation(documentacionpayload)).data;    
         setDocumentacions(documentacion.data);
         setState(false);
-      }, []);
+      }, [dataDocumentacion]);
     
       // Use `useFocusEffect` to re-fetch data whenever the screen is focused
-      useFocusEffect(
-        useCallback(() => {
-          // Fetch data when the screen is focused
-          getDataDocuments();
-    
-          // Optionally: Return a cleanup function if needed when the screen goes out of focus
-         
-        }, [getDataDocuments])
-      );
+    useEffect(()=>{
+        getDataDocuments()
+    },[getDataDocuments])
     
 
 

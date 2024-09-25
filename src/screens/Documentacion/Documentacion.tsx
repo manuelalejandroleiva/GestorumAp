@@ -36,12 +36,13 @@ const Documentacion = () => {
 
 
   const PostDocumentacion = (item: EmployeeEnrolle) => {
-    dispatch(setDocumentacion({      
+    
+    dispatch(setDocumentacion({    
       idEmployee:item.id.toString(),
       name: item.fullname,
       picture: item.photo && item.photo
     }))
-    navigates('DEmpleados', { id: item.id })
+    navigates('DEmpleados')
   }
 
 
