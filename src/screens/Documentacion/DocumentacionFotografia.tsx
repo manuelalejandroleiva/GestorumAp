@@ -68,7 +68,7 @@ const DocumentacionFotografia = () => {
                 const base64String = await FileSystem.readAsStringAsync(image, {
                     encoding: FileSystem.EncodingType.Base64,
                 });
-                const mimeType = 'image/jpeg'; 
+                const mimeType = 'image/jpeg';
                 const base64Image = `data:${mimeType};base64,${base64String}`;
                 list.push(base64Image);
             }
@@ -81,22 +81,29 @@ const DocumentacionFotografia = () => {
 
     const postPictures = async () => {
         try {
-            const token = await TokenService.getFullToken();
-            setState(true);
-            const payload: DocumentacionPayload = {
-                id: dataDocumentacion.id as number,
-                images: await convertLocalImageToBase64() as string[],
-                key: encode(`http://` + decode(token?.connect as string) + `/`),
-            };
-            const request = (await DocumentacionService.postDocuments(payload)).data;
-            if (request.success) {
-                showToast(request.payload.message, "success");
-                dispatch(setDocumentacion({ ...dataDocumentacion, idEmployee: dataDocumentacion.idEmployee }));
-                setState(false);
-                navigates('DEmpleados');
-            } else {
-                showToast(`Operación no permitida`, "error");
+            if (imageUri) {
+                const token = await TokenService.getFullToken();
+                setState(true);
+                const payload: DocumentacionPayload = {
+                    id: dataDocumentacion.id as number,
+                    images: await convertLocalImageToBase64() as string[],
+                    key: encode(`http://` + decode(token?.connect as string) + `/`),
+                };
+                const request = (await DocumentacionService.postDocuments(payload)).data;
+                if (request.success) {
+                    showToast(request.payload.message, "success");
+                    dispatch(setDocumentacion({ ...dataDocumentacion, idEmployee: dataDocumentacion.idEmployee }));
+                    setState(false);
+                    navigates('DEmpleados');
+                } else {
+                    showToast(`Operación no permitida`, "error");
+                }
+
+            }else{
+                showToast(`Debe de existir al menos una imagen`, "error");
+
             }
+
         } catch (error) {
             showToast(`Hubo un error de servidor`, "error");
         }
@@ -142,7 +149,7 @@ const DocumentacionFotografia = () => {
                 </View>
 
                 <TouchableOpacity
-                    style={tw`flex bg-gray-200 rounded-lg  justify-center items-center mb-4`}
+                    style={tw`flex bg-gray-200 rounded-lg h-1/2 justify-center items-center mb-4`}
                     onPress={() => {
                         dispatch(setScanneds({ scanned: false }));
                         navigates('code', { start: true });
@@ -159,7 +166,7 @@ const DocumentacionFotografia = () => {
                     )}
                 </TouchableOpacity>
 
-                <View style={tw`flex-row items-center justify-around `}>
+                <View style={tw`flex-row items-center justify-around mb-4`}>
                     <TouchableOpacity onPress={changePictureminus}>
                         <BtnPrev />
                     </TouchableOpacity>
@@ -169,7 +176,7 @@ const DocumentacionFotografia = () => {
                     </TouchableOpacity>
                 </View>
 
-                <View style={tw`items-center pt-2`}>
+                <View style={tw`items-center`}>
                     <Buttons
                         type='button'
                         text='Guardar'
