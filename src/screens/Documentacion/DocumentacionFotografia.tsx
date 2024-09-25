@@ -142,7 +142,7 @@ const DocumentacionFotografia = () => {
                 </View>
 
                 <TouchableOpacity
-                    style={tw`flex bg-gray-200 rounded-lg h-1/2 justify-center items-center mb-4`}
+                    style={tw`flex bg-gray-200 rounded-lg  justify-center items-center mb-4`}
                     onPress={() => {
                         dispatch(setScanneds({ scanned: false }));
                         navigates('code', { start: true });
@@ -159,7 +159,7 @@ const DocumentacionFotografia = () => {
                     )}
                 </TouchableOpacity>
 
-                <View style={tw`flex-row items-center justify-around mb-4`}>
+                <View style={tw`flex-row items-center justify-around `}>
                     <TouchableOpacity onPress={changePictureminus}>
                         <BtnPrev />
                     </TouchableOpacity>
@@ -169,7 +169,7 @@ const DocumentacionFotografia = () => {
                     </TouchableOpacity>
                 </View>
 
-                <View style={tw`items-center`}>
+                <View style={tw`items-center pt-2`}>
                     <Buttons
                         type='button'
                         text='Guardar'
