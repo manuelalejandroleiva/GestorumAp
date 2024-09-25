@@ -36,21 +36,21 @@ export const Login = () => {
   };
 
 
-  // const getUser = useCallback(async () => {
-  //   const token = await TokenService.getFullToken() 
-  //   if (token?.user) {
-  //     dispatch(setUser(token.user as User))
-  //     navigates('Inicio')
-  //   } else {
-  //     navigates('Login')
-  //   }
+  const getUser = useCallback(async () => {
+    const token = await TokenService.getFullToken()
+    if (token?.user) {
+      dispatch(setUser(token.user as User))
+      navigates('Inicio')
+    } else {
+      navigates('Login')
+    }
 
-  // }, [])
+  }, [])
 
-  // useEffect(() => {
-  //   getUser()
+  useEffect(() => {
+    getUser()
 
-  // }, [getUser])
+  }, [getUser])
 
   const loginFunction = async () => {
 
@@ -60,18 +60,18 @@ export const Login = () => {
         password: userData.password.value
       }
     };
-    
+
     try {
 
       const executeQuery = (await AuthService.login(userPayload)).data;
-      const token = await TokenService.getFullToken()      
+      const token = await TokenService.getFullToken()
       if (token?.token) {
         await TokenService.setToken({
           token: executeQuery.data.token as string,
           connect: executeQuery.data.user.connect as string,
           user: executeQuery.data.user
         });
-       
+
       }
       dispatch(setUser(executeQuery.data.user));
       Keyboard.dismiss()
