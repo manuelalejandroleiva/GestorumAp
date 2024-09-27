@@ -170,6 +170,7 @@ export function Qrcode() {
 
         navigates('DFotografias', { name: 'Testing' });
       } catch (error) {
+        
         showToast('Hubo un error a la hora de tomarse la fotografia', "success")
       }
     }
@@ -203,6 +204,7 @@ export function Qrcode() {
         });
 
       } catch (error) {
+        
         showToast('Hubo un error a la hora de tomarse la fotografia', "success")
 
       }
@@ -314,7 +316,7 @@ export function Qrcode() {
           />
             <View style={tw`flex  w-full items-center  justify-center `}>
               <TouchableOpacity
-                style={[tw`flex  flex-row w-full borders-rounded  items-center justify-end pt-2  `]}
+                style={[tw`flex  flex-row w-full  items-center justify-end pt-2  `]}
                 onPress={() => changeCamera()}
               >
                 <View style={[tw`flex flex-row items-center justify-center w-[190px] right-[2] h-[50px] bg-[${colorpallet.blue}] rounded-lg  `, {

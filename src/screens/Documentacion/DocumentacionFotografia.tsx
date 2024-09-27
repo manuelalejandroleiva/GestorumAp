@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View, Image, Dimensions } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View, Image, Dimensions, Platform } from 'react-native';
 import { useRoute } from '@react-navigation/native';
 import Plus from '@/src/Icons/plus';
 import Minus from '@/src/Icons/Minus';
@@ -23,6 +23,8 @@ import DocumentacionService from '@/src/Services/Documentacion.service';
 import { setDocumentacion } from '@/src/Store/documentacion.store';
 import { Avatar } from 'react-native-elements';
 import { tw } from '@/lib';
+import * as Sharing from 'expo-sharing';
+import * as ImageManipulator from 'expo-image-manipulator';
 
 
 const { width, height } = Dimensions.get('window');
@@ -34,6 +36,7 @@ const DocumentacionFotografia = () => {
     const dataDocumentacion = useAppSelector((state: RootState) => state.DocumentacionSlice);
     const [state, setState] = useState<boolean>(false);
     const toast = useToast();
+    const [payload,setPayload]=useState<any>()
     const [index, setIndex] = useState<number>(0);
 
     const imageUri = data.path.length > 0 ? data.path[index] : null;
@@ -62,10 +65,18 @@ const DocumentacionFotografia = () => {
     };
 
     async function convertLocalImageToBase64(): Promise<string[] | null> {
-        let list = [];
+        let list: string[] = [];
         try {
             for (let image of data.path) {
-                const base64String = await FileSystem.readAsStringAsync(image, {
+                // Redimensionar la imagen
+                const manipulatedImage = await ImageManipulator.manipulateAsync(
+                    image,
+                    [{ resize: { width: 800 } }], // Cambia el tamaño según sea necesario
+                    {  format: ImageManipulator.SaveFormat.JPEG }
+                );
+    
+                // Leer la imagen redimensionada como base64
+                const base64String = await FileSystem.readAsStringAsync(manipulatedImage.uri, {
                     encoding: FileSystem.EncodingType.Base64,
                 });
                 const mimeType = 'image/jpeg';
@@ -79,6 +90,9 @@ const DocumentacionFotografia = () => {
         }
     }
 
+  
+
+
     const postPictures = async () => {
         try {
             if (imageUri) {
@@ -89,6 +103,8 @@ const DocumentacionFotografia = () => {
                     images: await convertLocalImageToBase64() as string[],
                     key: encode(`http://` + decode(token?.connect as string) + `/`),
                 };
+
+                
                 const request = (await DocumentacionService.postDocuments(payload)).data;
                 if (request.success) {
                     showToast(request.payload.message, "success");
@@ -100,7 +116,7 @@ const DocumentacionFotografia = () => {
                     showToast(`Operación no permitida`, "error");
                 }
 
-            }else{
+            } else {
                 showToast(`Debe de existir al menos una imagen`, "error");
 
             }
@@ -109,6 +125,7 @@ const DocumentacionFotografia = () => {
             showToast(`Hubo un error de servidor`, "error");
         }
     }
+    
 
     const showToast = (msg: string, type: string) => {
         toast.show(msg, {
