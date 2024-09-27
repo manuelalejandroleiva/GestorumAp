@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
-import { Text, View, StyleSheet, TouchableOpacity } from "react-native";
+import { Text, View, StyleSheet, TouchableOpacity, Platform, Dimensions } from "react-native";
 
 import { Camera, Camera as CameraPhoto, CameraType } from "expo-camera/legacy";
 import * as FaceDetector from "expo-face-detector";
@@ -28,6 +28,7 @@ import { Rotate } from "@/src/Icons/rotate";
 
 
 
+
 export function Qrcode() {
   const [hasPermission, setHasPermission] = useState<boolean | null>(null);
   const cameraref = useRef<CameraView | null>(null);
@@ -39,12 +40,17 @@ export function Qrcode() {
   const toast = useToast()
   //@ts-ignore
   const { start, read } = route.params;
+  const { height, width } = Dimensions.get('window');
+  const screenRatio = height / width;
+  const [imagePadding, setImagePadding] = useState(0);
 
   const [imageArray, setImageArray] = useState<string[]>([]);
   const dispatch = useAppDispatch();
   const dataElement = useAppSelector((state: RootState) => state.accessSlice);
   const dataFacial = useAppSelector((state: RootState) => state.facialSlice);
+  const [ratio, setRatio] = useState('4:3');  // default is 4:3
   const dataPicture = useAppSelector((state: RootState) => state.pictureSlice);
+  const [isRatioSet, setIsRatioSet] = useState(false);
 
   const [scanned, setScanned] = useState(dataElement.scanned);
 
@@ -59,11 +65,13 @@ export function Qrcode() {
 
     const permissionGranted = status === 'granted';
     await AsyncStorage.setItem('cameraPermission', permissionGranted ? 'granted' : 'denied');
+
     setHasPermission(permissionGranted);
   }, []);
   useFocusEffect(
     useCallback(() => {
       // When the screen is focused, you can start or resume the camera
+
 
       return () => {
         // Cleanup logic when the screen is unfocused
@@ -71,6 +79,57 @@ export function Qrcode() {
       };
     }, [])
   );
+
+
+  const prepareRatio = async () => {
+    let desiredRatio = '4:3';  // Start with the system default
+    // This issue only affects Android
+    if (Platform.OS === 'android') {
+      //@ts-ignore
+      const ratios = await refFrontCamera2.current.getSupportedRatiosAsync();
+
+      // Calculate the width/height of each of the supported camera ratios
+      // These width/height are measured in landscape mode
+      // find the ratio that is closest to the screen ratio without going over
+      let distances = {};
+      let realRatios = {};
+      let minDistance = null;
+      for (const ratio of ratios) {
+        const parts = ratio.split(':');
+        const realRatio = parseInt(parts[0]) / parseInt(parts[1]);
+        //@ts-ignore
+        realRatios[ratio] = realRatio;
+        // ratio can't be taller than screen, so we don't want an abs()
+        const distance = screenRatio - realRatio;
+        //@ts-ignore
+        distances[ratio] = distance;
+        if (minDistance == null) {
+          minDistance = ratio;
+        } else {
+          //@ts-ignore
+          if (distance >= 0 && distance < distances[minDistance]) {
+            minDistance = ratio;
+          }
+        }
+      }
+      // set the best match
+      //@ts-ignore
+      desiredRatio = minDistance;
+      //  calculate the difference between the camera width and the screen height
+      //@ts-ignore
+      const remainder = Math.floor(
+        //@ts-ignore
+        (height - realRatios[desiredRatio] * width) / 2
+      );
+      // set the preview padding and preview ratio
+      setImagePadding(remainder);
+      setRatio(desiredRatio);
+      // Set a flag so we don't do this 
+      // calculation each time the screen refreshes
+      setIsRatioSet(true);
+    }
+  };
+
 
 
   useEffect(() => {
@@ -82,10 +141,20 @@ export function Qrcode() {
   }
 
 
+  const setCameraReady = async () => {
+    if (isRatioSet) {
+      await prepareRatio();
+    }
+  };
+
+
   const takePictures = async () => {
     if (refFrontCamera2.current) {
       try {
         // @ts-ignore
+
+        const ratios = await refFrontCamera2.current?.getSupportedRatiosAsync();
+        
         const datas = await refFrontCamera2.current.takePictureAsync();
         //@ts-ignore
         const newImagePath = datas.uri;
@@ -183,7 +252,7 @@ export function Qrcode() {
     setDetected(false)
   };
 
-  
+
 
   return (
     <View style={styles.container}>
@@ -208,7 +277,7 @@ export function Qrcode() {
         dataElement.active ?
           <><CameraPhoto
             ref={refFrontCamera}
-            style={[tw`w-full h-[70%] bg-black `, { aspectRatio: 2 / 3 }]}
+            style={[tw`flex w-full h-[60%] bg-black `]}
             type={CameraType.front}
             onFacesDetected={handlefaceDetected}
             faceDetectorSettings={{
@@ -238,45 +307,57 @@ export function Qrcode() {
             </View></>
           : null : start == 'Enrolar' || start ? <><CameraPhoto
             ref={refFrontCamera2}
-            style={[tw`w-full h-[70%] bg-black `, { aspectRatio: 2 / 3 }]}
+            onCameraReady={setCameraReady}
+            style={[tw`flex w-full h-[60%] bg-black `]}
             type={!facecamera ? CameraType.back : CameraType.front}
 
           />
-            <View style={tw`flex  w-full items-end justify-between pt-4`}>
+            <View style={tw`flex  w-full items-center  justify-center `}>
               <TouchableOpacity
-                style={[tw`flex  flex-row w-full  items-center justify-end bottom-2 `, { zIndex: 18 }]}
+                style={[tw`flex  flex-row w-full borders-rounded  items-center justify-end pt-2  `]}
                 onPress={() => changeCamera()}
               >
-                <Rotate color={colorpallet.redRoll} />
-                <Text style={tw`text-center text-lg`}>Cambiar Camara  </Text>
+                <View style={[tw`flex flex-row items-center justify-center w-[190px] right-[2] h-[50px] bg-[${colorpallet.blue}] rounded-lg  `, {
+                  zIndex: 18,
+                  shadowColor: '#000000', // Color de la sombra
+                  
+                  shadowOpacity: 0.3, // Opacidad de la sombra
+                  shadowRadius: 4, // Radio de la sombra
+                  elevation: 5, // Solo para Android
+                }]}>
+                  <Rotate color={colorpallet.gray} />
+                  <Text style={tw`text-center text-lg px-2`}>Cambiar Camara  </Text>
+                </View>
+
               </TouchableOpacity>
+              <View style={tw`flex w-full flex-row items-center justify-around pt-8  `}>
+                <Buttons
+                  color={colorpallet.blue}
+                  type='square'
+                  text='Capturar'
+                  style={tw`w-[150px]`}
+                  onPress={() => start === 'Enrolar' ? takeSelfie() : start ? takePictures() : null} />
 
 
-            </View>
-            <View style={tw`flex w-full flex-row items-center justify-around pt-8 `}>
-              <Buttons
-                color={colorpallet.blue}
-                type='square'
-                text='Capturar'
-                style={tw`w-[150px]`}
-                onPress={() => start === 'Enrolar' ? takeSelfie() : start ? takePictures() : null} />
+                <Buttons
+                  color={colorpallet.graphcolor}
+                  type='square'
+                  text='Cancelar'
+                  style={tw`w-[150px]`}
+                  onPress={() => {
+                    dispatch(setScanneds({ active: false }))
+                    dispatch(setFacial({
+                      ...dataFacial,
+
+                    }))
+                    navigates(start === 'Enrolar' ? 'Signature' : start ? 'DFotografias' : '', {
+                      read: true
+                    });
+                  }} />
+              </View>
 
 
-              <Buttons
-                color={colorpallet.graphcolor}
-                type='square'
-                text='Cancelar'
-                style={tw`w-[150px]`}
-                onPress={() => {
-                  dispatch(setScanneds({ active: false }))
-                  dispatch(setFacial({
-                    ...dataFacial,
 
-                  }))
-                  navigates(start === 'Enrolar' ? 'Signature' : start ? 'DFotografias' : '', {
-                    read: true
-                  });
-                }} />
             </View>
 
           </>

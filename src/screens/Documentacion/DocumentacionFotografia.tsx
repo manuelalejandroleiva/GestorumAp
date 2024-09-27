@@ -92,6 +92,7 @@ const DocumentacionFotografia = () => {
                 const request = (await DocumentacionService.postDocuments(payload)).data;
                 if (request.success) {
                     showToast(request.payload.message, "success");
+                    dispatch(resetPicture())
                     dispatch(setDocumentacion({ ...dataDocumentacion, idEmployee: dataDocumentacion.idEmployee }));
                     setState(false);
                     navigates('DEmpleados');

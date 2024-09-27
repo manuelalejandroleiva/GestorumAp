@@ -14,6 +14,8 @@ import NetInfo from '@react-native-community/netinfo';
 export default function App() {
   const [isConnected, setConnected] = useState(true);
 
+  const [appLoaded, setAppLoaded] = useState(false);
+
   useEffect(() => {
     const disableBackButtonHandler = BackHandler.addEventListener(
       'hardwareBackPress',
@@ -27,20 +29,20 @@ export default function App() {
 
   useEffect(() => {
     const unsubscribe = NetInfo.addEventListener(state => {
-      setConnected(state.isConnected as boolean);    
-      
-      if (!state.isConnected) {
-        Alert.alert("Error", "No hay conexión a Internets.");
-      }else{
-        Alert.alert("Informacion", "Conexion reestablecida");
+      setConnected(state.isConnected as boolean);
 
+      if (!state.isConnected) {
+        Alert.alert("Error", "No hay conexión a Internet.");
       } 
     });
+
+    // Marcar la aplicación como cargada
+    setAppLoaded(true);
 
     return () => {
       unsubscribe();
     };
-  }, []);
+  }, [appLoaded]);
 
   return (
     <Provider store={store}>

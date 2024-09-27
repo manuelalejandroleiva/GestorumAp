@@ -101,7 +101,7 @@ class ApiService {
               return Promise.reject(err);  // Salir del interceptor
             }
           } else if(!state){
-            console.log('No existe conexión a internet');
+           Alert.alert('No existe conexion a internet ')
           }
         }
     
