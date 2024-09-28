@@ -34,11 +34,14 @@ export interface DocumentacionPayload{
 export interface DocumentResponse {
     payload: Payload;
     success: boolean;
+    error:string | string[]
+
 }
 
 export interface Payload {
     document: Document;
     message:  string;
+    
 }
 
 export interface Document {

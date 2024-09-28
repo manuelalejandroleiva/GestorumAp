@@ -4,12 +4,12 @@
     "slug": "Gestorum",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/img/icono.png",
+    "icon": "./assets/img/logoinput.png",
     "userInterfaceStyle": "light",
     "splash": {
-      "image": "./assets/img/logo.png",
+      "image": "./assets/img/clockgestorum.gif",
       "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
+      "backgroundColor": "#2D353C"
     },
     "ios": {
       "supportsTablet": true
@@ -27,7 +27,7 @@
     ],
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/img/logo.png",
+        "foregroundImage": "./assets/img/logoinput.png",
         "backgroundColor": "#ffffff"
       },
       "package": "com.movilizandoideas.gestorum"

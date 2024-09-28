@@ -217,6 +217,7 @@ export function Qrcode() {
 
 
   const handleBarCodeScanned = ({ type, data }: { type: string; data: string }) => {
+    
 
     navigates('Asistencia');
   };

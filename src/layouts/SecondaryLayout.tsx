@@ -48,6 +48,7 @@ const SecondaryLayout = ({ children, text, drop = false, inputText = false }: Pr
     }
 
     const handlegoBack = () => {
+        
         if (data.routes.length > 0) {
             const currentRouteName = route.name; // Assuming you have route.name available
             const index = data.routes.indexOf(currentRouteName);
@@ -57,6 +58,10 @@ const SecondaryLayout = ({ children, text, drop = false, inputText = false }: Pr
                     read: false,
                 });
 
+            }else{
+                navigates('Inicio', {
+                    read: false,
+                });
             }
             
         }

@@ -1,4 +1,4 @@
-import { AxiosResponse } from "axios";
+import { Axios, AxiosResponse } from "axios";
 import ApiService from "./api.service";
 import AxiosHeaders from "./axiosheaders.service";
 import FirmaServices from './Firma.service'
@@ -28,12 +28,11 @@ class DocumentacionService {
     }
 
 
-    async postDocuments(data:DocumentacionPayload): Promise<AxiosResponse<DocumentResponse>> {
-        
+    async postDocuments(data:FormData): Promise<AxiosResponse<DocumentResponse>> {      
         
         try {
             const response = await FirmaServices.api.post(`/service/upload_document`,data,{
-                headers:await AxiosHeaders.headersWithCredentials()
+                headers:await AxiosHeaders.headersWithCredentialsFile()
             })
             return response;
             

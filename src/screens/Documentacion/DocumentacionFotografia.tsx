@@ -36,7 +36,7 @@ const DocumentacionFotografia = () => {
     const dataDocumentacion = useAppSelector((state: RootState) => state.DocumentacionSlice);
     const [state, setState] = useState<boolean>(false);
     const toast = useToast();
-    const [payload,setPayload]=useState<any>()
+    const [payload, setPayload] = useState<any>()
     const [index, setIndex] = useState<number>(0);
 
     const imageUri = data.path.length > 0 ? data.path[index] : null;
@@ -66,15 +66,29 @@ const DocumentacionFotografia = () => {
 
     async function convertLocalImageToBase64(): Promise<string[] | null> {
         let list: string[] = [];
+        const pdfPageHeight = 842; // Altura de una hoja A4 en píxeles (a 72 DPI)
+
         try {
             for (let image of data.path) {
+                // Obtener las dimensiones de la imagen original
+                const originalImage = await ImageManipulator.manipulateAsync(
+                    image,
+                    [],
+                    { compress: 1, format: ImageManipulator.SaveFormat.JPEG }
+                );
+
+                // Calcular la nueva altura manteniendo la relación de aspecto
+                const aspectRatio = originalImage.width / originalImage.height;
+                const newHeight = pdfPageHeight;
+                const newWidth = newHeight * aspectRatio;
+
                 // Redimensionar la imagen
                 const manipulatedImage = await ImageManipulator.manipulateAsync(
-                    image,
-                    [{ resize: { width: 800 } }], // Cambia el tamaño según sea necesario
-                    {  format: ImageManipulator.SaveFormat.JPEG }
+                    originalImage.uri,
+                    [{ resize: { width: Math.round(newWidth), height: newHeight } }],
+                    { compress: 0.9, format: ImageManipulator.SaveFormat.JPEG }
                 );
-    
+
                 // Leer la imagen redimensionada como base64
                 const base64String = await FileSystem.readAsStringAsync(manipulatedImage.uri, {
                     encoding: FileSystem.EncodingType.Base64,
@@ -90,42 +104,51 @@ const DocumentacionFotografia = () => {
         }
     }
 
-  
+
 
 
     const postPictures = async () => {
         try {
             if (imageUri) {
-                const token = await TokenService.getFullToken();
-                setState(true);
-                const payload: DocumentacionPayload = {
-                    id: dataDocumentacion.id as number,
-                    images: await convertLocalImageToBase64() as string[],
-                    key: encode(`http://` + decode(token?.connect as string) + `/`),
-                };
+                setState(true)
+                const token = await TokenService.getFullToken();                
+                const formData = new FormData();
+                data.path.forEach((imageUri) => {
+                    //@ts-ignore
+                    formData.append('images[]', {
+                        uri: imageUri,
+                        name: imageUri.split('/').pop(),  // Extrae el nombre del archivo de la URI
+                        type: 'image/jpeg'                // Asumiendo que son imágenes en formato JPEG
+                    });
+                });
 
-                
-                const request = (await DocumentacionService.postDocuments(payload)).data;
+                //@ts-ignore
+                formData.append('id', (dataDocumentacion?.id ?? 0));
+                formData.append('key', encode(`http://${decode(token?.connect as string)}/`));
+
+                // Aquí ya estarán las imágenes en el FormData
+                const request = (await DocumentacionService.postDocuments(formData)).data;
                 if (request.success) {
                     showToast(request.payload.message, "success");
-                    dispatch(resetPicture())
+                    dispatch(resetPicture());
                     dispatch(setDocumentacion({ ...dataDocumentacion, idEmployee: dataDocumentacion.idEmployee }));
                     setState(false);
                     navigates('DEmpleados');
                 } else {
-                    showToast(`Operación no permitida`, "error");
+                    setState(false)
+                    showToast(request.error as string, "error");
                 }
-
             } else {
-                showToast(`Debe de existir al menos una imagen`, "error");
-
+                showToast("Debe de existir al menos una imagen", "error");
             }
 
         } catch (error) {
-            showToast(`Hubo un error de servidor`, "error");
+            //@ts-ignore
+            console.log('Data', error);
+            showToast("Hubo un error de servidor", "error");
         }
-    }
-    
+    };
+
 
     const showToast = (msg: string, type: string) => {
         toast.show(msg, {
