@@ -64,45 +64,7 @@ const DocumentacionFotografia = () => {
         }
     };
 
-    async function convertLocalImageToBase64(): Promise<string[] | null> {
-        let list: string[] = [];
-        const pdfPageHeight = 842; // Altura de una hoja A4 en píxeles (a 72 DPI)
-
-        try {
-            for (let image of data.path) {
-                // Obtener las dimensiones de la imagen original
-                const originalImage = await ImageManipulator.manipulateAsync(
-                    image,
-                    [],
-                    { compress: 1, format: ImageManipulator.SaveFormat.JPEG }
-                );
-
-                // Calcular la nueva altura manteniendo la relación de aspecto
-                const aspectRatio = originalImage.width / originalImage.height;
-                const newHeight = pdfPageHeight;
-                const newWidth = newHeight * aspectRatio;
-
-                // Redimensionar la imagen
-                const manipulatedImage = await ImageManipulator.manipulateAsync(
-                    originalImage.uri,
-                    [{ resize: { width: Math.round(newWidth), height: newHeight } }],
-                    { compress: 0.9, format: ImageManipulator.SaveFormat.JPEG }
-                );
-
-                // Leer la imagen redimensionada como base64
-                const base64String = await FileSystem.readAsStringAsync(manipulatedImage.uri, {
-                    encoding: FileSystem.EncodingType.Base64,
-                });
-                const mimeType = 'image/jpeg';
-                const base64Image = `data:${mimeType};base64,${base64String}`;
-                list.push(base64Image);
-            }
-            return list;
-        } catch (error) {
-            console.error('Error al convertir la imagen a base64:', error);
-            return null;
-        }
-    }
+   
 
 
 
