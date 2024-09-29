@@ -30,10 +30,19 @@
         "foregroundImage": "./assets/img/logoinput.png",
         "backgroundColor": "#ffffff"
       },
-      "package": "com.movilizandoideas.gestorum"
+      "package": "com.movilizandoideas.gestorum",
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "61395fc8-e281-42fd-8dfa-b4d4f7d6ef2d"
+      }
     }
   }
 }

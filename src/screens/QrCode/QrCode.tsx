@@ -310,7 +310,7 @@ export function Qrcode() {
             </View></>
           : null : start == 'Enrolar' || start ? <><CameraPhoto
             ref={refFrontCamera2}
-            onCameraReady={setCameraReady}
+            // // onCameraReady={setCameraReady}
             style={[tw`flex w-full h-[60%] bg-black `]}
             type={!facecamera ? CameraType.back : CameraType.front}
 

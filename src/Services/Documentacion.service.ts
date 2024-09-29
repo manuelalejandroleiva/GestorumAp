@@ -1,7 +1,7 @@
 import { Axios, AxiosResponse } from "axios";
 import ApiService from "./api.service";
 import AxiosHeaders from "./axiosheaders.service";
-import FirmaServices from './Firma.service'
+import FirmaServices from "./Firma.service"
 
 import { Documentacion, DocumentacionId, DocumentacionPayload, DocumentResponse } from "../interfaces/DocumentacionInterface";
 
@@ -28,22 +28,17 @@ class DocumentacionService {
     }
 
 
-    async postDocuments(data:FormData): Promise<AxiosResponse<DocumentResponse>> {      
-        
+    async postDocuments(data: FormData): Promise<AxiosResponse<DocumentResponse>> {
         try {
-            const response = await FirmaServices.api.post(`/service/upload_document`,data,{
-                headers:await AxiosHeaders.headersWithCredentialsFile()
-            })
+            const api = await FirmaServices.getApi(); // Ensure you get the initialized API instance
+            const response = await api.post(`/service/upload_document`, data, {
+                headers: await AxiosHeaders.headersWithCredentialsFile()
+            });
             return response;
-            
         } catch (error) {
             //@ts-ignore
-            throw new Error(error.message)
-            
+            throw new Error(error.message);
         }
-
-        
-
     }
 
 }

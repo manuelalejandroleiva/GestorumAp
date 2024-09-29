@@ -8,7 +8,8 @@ class FirmaServiceActions {
 
     async postSignature(data:PayloadSignature): Promise<AxiosResponse<ResponseSignature>> {
         try {
-            const response = await FirmaServices.api.post(`/service/upload_employee`,data,{
+            const api = await FirmaServices.getApi(); // Ensure you get the initialized API instance
+            const response = await api.post(`/service/upload_employee`,data,{
                 headers:await AxiosHeaders.headersWithCredentials()
             })
             return response;

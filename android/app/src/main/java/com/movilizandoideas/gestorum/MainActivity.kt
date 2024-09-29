@@ -1,4 +1,4 @@
-package com.movilizandoideas.Gestorum
+package com.movilizandoideas.gestorum
 
 import android.os.Build
 import android.os.Bundle

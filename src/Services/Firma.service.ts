@@ -9,8 +9,7 @@ async function getURlBASe(): Promise<string> {
 }
 
 class FirmaApiService {
-    //@ts-ignore
-    api: AxiosInstance; // Initialize with null
+    api: AxiosInstance | null = null; // Initialize as null
 
     constructor() {
         this.initializeApi();
@@ -18,20 +17,15 @@ class FirmaApiService {
 
     private async initializeApi() {
         try {
-            // Wait for getURlBASe() to resolve
             const baseUrl = await getURlBASe();
-            
-            
-            // Configure axios with the base URL
             this.api = axios.create({
-                baseURL: baseUrl,
+                baseURL: baseUrl || process.env.API_SIGNATURE,
                 headers: {
                     Accept: 'application/json',
                     'Content-Type': 'application/json',
                 },
             });
         } catch (error) {
-            
             Toast.show({
                 type: 'error',
                 position: 'bottom',
@@ -39,6 +33,14 @@ class FirmaApiService {
                 text2: (error as Error).message,
             });
         }
+    }
+
+    public async getApi(): Promise<AxiosInstance> {
+        // Wait until the API is initialized
+        if (!this.api) {
+            await this.initializeApi(); // Ensure initialization
+        }
+        return this.api as AxiosInstance;
     }
 }
 
