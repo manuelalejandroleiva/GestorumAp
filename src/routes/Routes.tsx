@@ -33,6 +33,9 @@ import TokenService from "@/src/Services/token.service";
 import { useAppDispatch, useAppSelector } from '../Store/hooks';
 import { RootState } from '../Store';
 import { setRoute } from '../Store/Route.store';
+import { resetUser } from '../Store/user.store';
+import { navigates } from '@/RootNavigation';
+
 
 
 
@@ -42,6 +45,15 @@ import { setRoute } from '../Store/Route.store';
 const CustomDrawerContent = (props: any) => {
 
     const data = useAppSelector((state: RootState) => state.userSlice);
+    const dispatch = useAppDispatch()
+
+    const closeSession = async () => {
+        const token = await TokenService.getFullToken();
+        if (!token?.token) return;  // Early return if no token
+        await TokenService.removeToken();
+        dispatch(resetUser());
+        navigates('Login')
+    };
 
     return (
         <DrawerContentScrollView {...props}>
@@ -90,7 +102,13 @@ const CustomDrawerContent = (props: any) => {
             <View style={tw`flex items-start justify-start mx-4 mt-4 `}>
                 <Text style={[tw`font-bold text-[#00ACAC] text-md`]}>Versión de app: V 2.5.2</Text>
 
-                <Text style={tw` text-sm text-[#005189]  pt-4`}>Cerrar sesión</Text>
+
+                <TouchableOpacity onPress={() => closeSession()}>
+                    <Text style={tw` text-sm text-[#005189]  pt-4`}>Cerrar sesión</Text>
+
+
+                </TouchableOpacity>
+
             </View>
 
         </DrawerContentScrollView>
@@ -106,7 +124,7 @@ const Routes = () => {
     const data = useAppSelector((state: RootState) => state.RouteSlice);
 
     const handleSetRoute = (name: string) => {
-        
+
         if (!data.routes.length) {
             dispatch(
                 setRoute({ routes: [name] }));

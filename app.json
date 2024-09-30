@@ -4,7 +4,7 @@
     "slug": "Gestorum",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/img/logoinput.png",
+    "icon": "./assets/img/ic_launcher_round.png",
     "userInterfaceStyle": "light",
     "splash": {
       "image": "./assets/img/clockgestorum.gif",
@@ -27,8 +27,8 @@
     ],
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/img/logoinput.png",
-        "backgroundColor": "#ffffff"
+        "foregroundImage": "./assets/img/ic_launcher_round.png"
+        
       },
       "package": "com.movilizandoideas.gestorum",
       "permissions": [
