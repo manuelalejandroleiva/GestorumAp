@@ -46,7 +46,7 @@ class IncidenciasService {
             return response;
 
         } catch (error) {
-            // console.log(error)
+            
             //@ts-ignore
             throw new Error(error.message)
 

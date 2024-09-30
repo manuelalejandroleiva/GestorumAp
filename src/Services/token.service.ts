@@ -23,13 +23,10 @@ class TokenService {
   }
 
 
-  async updateLocalAccessToken(token:TOkenData): Promise<void> {
-    
-    const tokenString:TOkenData = JSON.parse(String(token));
-    //tokenString.accessToken = token;
-    await SecureStore.setItemAsync('user', JSON.stringify(tokenString))
+  async updateLocalAccessToken(token: TOkenData): Promise<void> {
+    // Directly stringify the token object if it's already in the correct format
+    await SecureStore.setItemAsync('user', JSON.stringify(token));
   }
-
 
 
 

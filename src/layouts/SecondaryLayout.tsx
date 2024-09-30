@@ -13,6 +13,7 @@ import Lupa from '../Icons/Lupa'
 import { useAppDispatch, useAppSelector } from '../Store/hooks'
 import { RootState } from '../Store'
 import { setIncidenciaList } from '../Store/IncidenciaList.store'
+import { resetDocumentacion } from '../Store/documentacion.store'
 
 
 interface Props {
@@ -47,6 +48,7 @@ const SecondaryLayout = ({ children, text, drop = false, inputText = false }: Pr
     }
 
     const handlegoBack = () => {
+        
         if (data.routes.length > 0) {
             const currentRouteName = route.name; // Assuming you have route.name available
             const index = data.routes.indexOf(currentRouteName);
@@ -56,7 +58,12 @@ const SecondaryLayout = ({ children, text, drop = false, inputText = false }: Pr
                     read: false,
                 });
 
+            }else{
+                navigates('Inicio', {
+                    read: false,
+                });
             }
+            
         }
     };
 

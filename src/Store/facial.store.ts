@@ -14,8 +14,7 @@ export interface FacialInterface {
 
 const initialState: FacialInterface = {
   idEmployee: "",
-  picture: "",
-  
+  picture: "",  
   name: "",
   error: 3
 };

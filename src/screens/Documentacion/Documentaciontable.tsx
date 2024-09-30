@@ -1,7 +1,7 @@
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import SecondaryLayout from '@/src/layouts/SecondaryLayout';
-import { useRoute } from '@react-navigation/native';
+import { useFocusEffect, useRoute } from '@react-navigation/native';
 import { tw } from '@/lib';
 import { Avatar } from 'react-native-elements';
 import { colorpallet } from '@/src/color/color';
@@ -10,33 +10,48 @@ import True from '@/src/Icons/true';
 import { Pencil } from '@/src/Icons/Pencil';
 import False from '@/src/Icons/False';
 import { navigates } from '@/RootNavigation';
+import { useAppDispatch, useAppSelector } from '@/src/Store/hooks';
+import { RootState } from '@/src/Store';
+import DocumentacionService from '@/src/Services/Documentacion.service'
+import { DatumDocumentacion, DocumentacionId } from '@/src/interfaces/DocumentacionInterface';
+import { setDocumentacion } from '@/src/Store/documentacion.store';
+
+
 
 const Documentaciontable = () => {
-    const route = useRoute();
+
     //@ts-ignore
-    const { id } = route.params;
+    const route = useRoute()
+    const dispatch = useAppDispatch()
+    const dataDocumentacion = useAppSelector((state: RootState) => state.DocumentacionSlice);
+    const [documentacion, setDocumentacions] = useState<DatumDocumentacion[]>()
+    const [state, setState] = useState<boolean>(false)
+    //@ts-ignore
+    const [idEmployee,setEmployeeID]=useState<number>(dataDocumentacion.idEmployee)
 
-    const [stateData] = useState([
-        { id: 1, name: 'ACTA DE NACIMIENTO', subido: true },
-        { id: 2, name: 'ANEXO', subido: true },
-        { id: 3, name: 'COMPROBANTE DE DOMICILIO', subido: true },
-        { id: 4, name: 'COMPROBANTE DE DOMICILIO', subido: true },
+    
 
-        { id: 5, name: 'COMPROBANTE DE DOMICILIO', subido: false },
-        { id: 6, name: 'COMPROBANTE DE DOMICILIO', subido: true },
-        { id: 7, name: 'COMPROBANTE DE DOMICILIO', subido: false },
-        { id: 8, name: 'COMPROBANTE DE DOMICILIO', subido: true },
-        { id: 9, name: 'COMPROBANTE DE DOMICILIO', subido: true },
-        { id: 10, name: 'COMPROBANTE DE DOMICILIO', subido: true },
-        { id: 11, name: 'COMPROBANTE DE DOMICILIO', subido: true },
-        { id: 12, name: 'COMPROBANTE DE DOMICILIO', subido: true },
-        { id: 13, name: 'COMPROBANTE DE DOMICILIO', subido: false },
-        { id: 14, name: 'COMPROBANTE DE DOMICILIO', subido: false },
-    ]);
 
-    const renderItem = ({ item }: any) => (
-        <Text>{item.name}</Text>
-    );
+
+
+
+    const getDataDocuments = useCallback(async () => {
+        const documentacionpayload: DocumentacionId = {
+            //@ts-ignore
+          employee_id: Number(dataDocumentacion.idEmployee)
+        };        
+        setState(true);
+        const documentacion = (await DocumentacionService.getDocumentation(documentacionpayload)).data;    
+        setDocumentacions(documentacion.data);
+        setState(false);
+      }, [dataDocumentacion]);
+    
+      // Use `useFocusEffect` to re-fetch data whenever the screen is focused
+    useEffect(()=>{
+        getDataDocuments()
+    },[getDataDocuments])
+    
+
 
     return (
         <SecondaryLayout text='DOCUMENTACIÓN DE EMPLEADOS'>
@@ -47,12 +62,12 @@ const Documentaciontable = () => {
                             size={20}
                             rounded
                             containerStyle={[tw`w-[114px] h-[114px]`, { zIndex: 15 }]}
-                            source={require('@/assets/img/profilePicture.png')}
+                            source={{ uri: `https://${dataDocumentacion.picture}` }}
                         />
                     </View>
                     <View style={tw`flex flex-row items-center justify-around pt-6`}>
-                        <Text style={tw`font-bold text-lg uppercase mx-1`}>padilla solís</Text>
-                        <Text style={tw`font-semibold text-sm uppercase pt-1`}>luis ernesto</Text>
+
+                        <Text style={tw`font-semibold text-sm uppercase pt-1`}>{dataDocumentacion.name}</Text>
                     </View>
                 </View>
                 <View style={tw`flex-grow w-[346px] max-h-[450px] items-center bg-white rounded-lg mt-4`}>
@@ -67,19 +82,27 @@ const Documentaciontable = () => {
                         {/* Contenido adicional */}
                     </View>
                     <ScrollView showsVerticalScrollIndicator contentContainerStyle={tw` w-full flex-grow bg-white`}>
-                        {stateData.map((s, t) => {
+                        {!state ? documentacion?.map((s, t) => {
+                            
                             return (
                                 <View key={t} style={tw`flex flex-row w-[346px] items-start py-1 justify-between `}>
-                                    <View style={tw`flex items-start justify-start px-2 `}>
+                                    <View style={tw`flex w-[200px] items-start justify-start px-2 `}>
                                         <Text style={tw` text-black `}>{s.name}</Text>
 
                                     </View>
                                     <View style={tw`flex flex-row items-end justify-end `}>
                                         <TouchableOpacity style={tw`px-8 bottom-1`}>
-                                            {s.subido ? <True color="#008FA7" /> : <False color="#DF2929" />}
+                                            
+                                            {s.document_file_name ? <True color="#008FA7" /> : <False color="#DF2929" />}
                                         </TouchableOpacity>
 
-                                        <TouchableOpacity style={tw`px-2`} onPress={() => navigates('DFotografias', { name: s.name })}>
+                                        <TouchableOpacity style={tw`px-2`} onPress={() => {
+                                            dispatch(setDocumentacion({
+                                                namedocument: s.name,
+                                                id: s.id
+                                            }))
+                                            navigates('DFotografias')
+                                        }}>
 
                                             <Pencil />
                                         </TouchableOpacity>
@@ -92,7 +115,15 @@ const Documentaciontable = () => {
 
 
                             )
-                        })}
+                        }) : <View style={tw`flex-1 w-full items-center justify-center py-10`}>
+                            <Avatar
+                                size={150}
+                                rounded
+                                containerStyle={[tw`w-[150px] h-[150px] mx-4 `, { zIndex: 15 }]}
+                                source={require('@/assets/img/clockgestorum.gif')}
+
+                            />
+                        </View>}
 
 
 

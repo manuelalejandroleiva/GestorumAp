@@ -18,26 +18,27 @@ import { setUser } from '@/src/Store/user.store';
 import SweetAlert from 'react-bootstrap-sweetalert'; // Ensure this is a valid React Native component
 import { useToast } from 'react-native-toast-notifications';
 import { colorpallet } from '@/src/color/color';
+import axios from 'axios';
 
 
 export const Login = () => {
   const [isSecureEntry, setIsSecureEntry] = useState(true);
   const dispatch = useAppDispatch();
   const toast = useToast()
-  
+
 
 
 
 
   const userData = {
-    email: useFieldControl<string>("", []),
-    password: useFieldControl<string>("", []),
+    email: useFieldControl<string>("eacosta@gestorumrh.com", []),
+    password: useFieldControl<string>("1,<mJVE1=n2", []),
     error: useFieldControl<boolean>(false, [])
   };
 
 
   const getUser = useCallback(async () => {
-    const token = await TokenService.getFullToken() 
+    const token = await TokenService.getFullToken()
     if (token?.user) {
       dispatch(setUser(token.user as User))
       navigates('Inicio')
@@ -60,32 +61,40 @@ export const Login = () => {
         password: userData.password.value
       }
     };
+
     try {
 
       const executeQuery = (await AuthService.login(userPayload)).data;
-      const token=await TokenService.getFullToken()
-      if(token?.token){
+      const token = await TokenService.getFullToken()
+      if (token?.token) {
         await TokenService.updateLocalAccessToken({
-          token: executeQuery.data.token,
-          connect: executeQuery.data.user.connect,
+          token: executeQuery.data.token as string,
+          connect: executeQuery.data.user.connect as string,
           user: executeQuery.data.user
         });
-      }else{
+
+      } else {
         await TokenService.setToken({
-          token: executeQuery.data.token,
-          connect: executeQuery.data.user.connect,
+          token: executeQuery.data.token as string,
+          connect: executeQuery.data.user.connect as string,
           user: executeQuery.data.user
         });
 
       }
-      
-      
-      
       dispatch(setUser(executeQuery.data.user));
       Keyboard.dismiss()
       navigates('Inicio');
     } catch (error: any) {
-      showToast("Credenciales Inválidas", "success")
+      if (axios.isAxiosError(error)) {
+        if (error.response?.status === 502) {
+          showToast("No existe conexion a internet", "success")
+        } else if (error.response?.status === 401) {
+          showToast("Credenciales invalidas", "success")
+
+        }
+      }
+      // console.log(error.data)
+
     }
   };
   const showToast = (msg: string, type: string) => {

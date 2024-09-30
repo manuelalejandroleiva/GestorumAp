@@ -86,7 +86,7 @@ const IncidenciasPrincipal = () => {
                     payment_period_id: dataModal.period.value['id'] as number,
                     profit_center_id: dataModal.profitcenter.value['id'] as number
                 }
-                // console.log(payloadRequest)
+                
                 setState(1)
                 const request = (await IncidenciasService.IncidentsGet(payloadRequest)).data.data
                 dispatch(setIncidenciaData({ dataIncidencias: [{ ...request }] }))

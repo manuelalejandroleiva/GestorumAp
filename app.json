@@ -4,12 +4,12 @@
     "slug": "Gestorum",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
+    "icon": "./assets/img/ic_launcher_round.png",
     "userInterfaceStyle": "light",
     "splash": {
-      "image": "./assets/splash.png",
+      "image": "./assets/img/clockgestorum.gif",
       "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
+      "backgroundColor": "#2D353C"
     },
     "ios": {
       "supportsTablet": true
@@ -27,13 +27,22 @@
     ],
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#ffffff"
+        "foregroundImage": "./assets/img/ic_launcher_round.png"
+        
       },
-      "package": "com.movilizandoideas.gestorum"
+      "package": "com.movilizandoideas.gestorum",
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "61395fc8-e281-42fd-8dfa-b4d4f7d6ef2d"
+      }
     }
   }
 }
