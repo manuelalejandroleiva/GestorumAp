@@ -154,7 +154,7 @@ export function Qrcode() {
         // @ts-ignore
 
         const ratios = await refFrontCamera2.current?.getSupportedRatiosAsync();
-        
+
         const datas = await refFrontCamera2.current.takePictureAsync();
         //@ts-ignore
         const newImagePath = datas.uri;
@@ -170,7 +170,7 @@ export function Qrcode() {
 
         navigates('DFotografias', { name: 'Testing' });
       } catch (error) {
-        
+
         showToast('Hubo un error a la hora de tomarse la fotografia', "success")
       }
     }
@@ -204,7 +204,7 @@ export function Qrcode() {
         });
 
       } catch (error) {
-        
+
         showToast('Hubo un error a la hora de tomarse la fotografia', "success")
 
       }
@@ -217,9 +217,12 @@ export function Qrcode() {
 
 
   const handleBarCodeScanned = ({ type, data }: { type: string; data: string }) => {
-    
 
-    navigates('Asistencia');
+    dispatch(setScanneds({ active: false }));
+    console.log(data)
+    navigates('Asistencia', {
+      id_employee: data
+    });
   };
 
   if (hasPermission === null) {
@@ -256,10 +259,10 @@ export function Qrcode() {
   };
 
 
-
+  
   return (
     <View style={styles.container}>
-      {start == 'QR' ? (
+      {start == 'QR' || dataElement.active ? (
         <View style={tw`flex-1 items-center justify-center`}>
           <CameraView
             ref={cameraref}
@@ -269,12 +272,7 @@ export function Qrcode() {
             style={StyleSheet.absoluteFillObject}
           />
 
-          {!read ? <TouchableOpacity
-            style={[tw`flex-1 w-full items-center justify-end bottom-2`, { zIndex: 18 }]}
-            onPress={takePictures}
-          >
-            <Plus color="gray" width="60" height="60" />
-          </TouchableOpacity> : null}
+
         </View>
       ) : start == 'Facial' ?
         dataElement.active ?
@@ -323,7 +321,7 @@ export function Qrcode() {
                 <View style={[tw`flex flex-row items-center justify-center w-[190px] right-[2] h-[50px] bg-[${colorpallet.blue}] rounded-lg  `, {
                   zIndex: 18,
                   shadowColor: '#000000', // Color de la sombra
-                  
+
                   shadowOpacity: 0.3, // Opacidad de la sombra
                   shadowRadius: 4, // Radio de la sombra
                   elevation: 5, // Solo para Android

@@ -16,10 +16,6 @@ import Cross from '@/src/Icons/Cross';
 import { CustomButton as Buttons } from '@/src/components/Common/Button';
 import IncidenciasService from '@/src/Services/Incidencias.service';
 import Exclamation from '@/src/Icons/Exclamation';
-import { Lines } from '@/src/Icons/Line';
-import { resetFacial, setFacial } from '@/src/Store/facial.store';
-import { groupItems } from '@/src/data/group';
-import { black } from 'react-native-paper/lib/typescript/styles/themes/v2/colors';
 import { ScrollView } from 'react-native-gesture-handler';
 
 interface PieDataItem {
@@ -92,7 +88,7 @@ const Portrait = () => {
         '#8A2BE2', // Blue violet
         '#FF6347', // Tomato
         '#4682B4', // Steel blue
-    ];
+      ];
 
       const pieData = Object.entries(result).map(([name, total], index) => ({
         value: total as number,
@@ -121,27 +117,31 @@ const Portrait = () => {
 
   return (
     <SecondaryLayout text="INICIO">
-       <ScrollView showsVerticalScrollIndicator contentContainerStyle={tw` w-full flex-grow `}>
+      <ScrollView showsVerticalScrollIndicator contentContainerStyle={tw` w-full flex-grow `}>
         <View style={tw`flex w-full items-center justify-around py-4`}>
           <View
-            style={tw`flex-grow-1 w-[346px] h-[160px] bg-white rounded-lg items-center justify-around pt-2 shadow-lg`}
+            style={tw`relative w-[346px] h-[160px] bg-white rounded-lg items-start justify-around pt-2 shadow-lg`}
           >
-            <Avatar
-              size={20}
-              rounded
-              containerStyle={[tw`w-[114px] h-[130px] bottom-8`, { zIndex: 15 }]}
-              source={{ uri: `https://${data.photo}` }}
-            />
-            <View style={tw`flex w-full items-center justify-around mb-4`}>
-              <Text style={tw`text-[${colorpallet.primary}] font-semibold text-lg`}>
-                Bienvenido  
-              </Text>
-              <Text style={tw`text-[${colorpallet.primary}] font-semibold text-lg`}>
-              {data.fullname}
-              </Text>
-              
+            {/* Avatar positioned absolutely to overlap */}
+            <View style={tw`flex w-full  items-center justify-center     z-100`}>
+              <Avatar
+                size={120}
+                rounded
+                containerStyle={[
+
+                  { zIndex: 20 }  // Ensure the avatar has a high zIndex
+                ]}
+                source={data.photo ? { uri: `https://${data.photo}` } : require('@/assets/img/ic_launcher_round.png')}
+              />
+            </View>
+
+            {/* Rest of the content */}
+            <View style={tw`flex w-full items-center justify-around mb-4 mt-10`}>
+              <Text style={tw`text-[${colorpallet.primary}] font-semibold text-lg`}>Bienvenido</Text>
+              <Text style={tw`text-[${colorpallet.primary}] font-semibold text-lg`}>{data.fullname}</Text>
             </View>
           </View>
+
           <View
             style={tw`flex w-[346px] flex-row items-center justify-around h-[60px] bg-[${colorpallet.textprimary}] rounded-lg mt-4 shadow-md`}
           >
@@ -168,14 +168,10 @@ const Portrait = () => {
               />
               <View style={tw`flex w-full flex-row ml-2 items-center justify-between`}>
                 <View style={tw`flex items-start justify-around w-[290px] mx-2`}>
-                  {groupItems(leyend, 6).map((group, groupIndex) => (
-                    <View key={groupIndex} style={tw`flex flex-row justify-between w-full flex-wrap`}>
-                      {group.map((s: any, index: number) => (
-                        <View key={index} style={tw`flex flex-row mx-2`}>
-                          <View style={[tw`w-[12px] h-[9px] bg-[${s.color}]`, { marginTop: 4 }]} />
-                          <Text style={tw`text-white font-semibold`}>{s.name}</Text>
-                        </View>
-                      ))}
+                  {leyend.map((s, index) => (
+                    <View key={index} style={tw`flex flex-row mx-2`}>
+                      <View style={[tw`w-[12px] h-[9px]`, { backgroundColor: s.color, marginTop: 4 }]} />
+                      <Text style={tw`text-white font-semibold`}>{s.name}</Text>
                     </View>
                   ))}
                 </View>
@@ -190,20 +186,18 @@ const Portrait = () => {
           ) : (
             <View style={tw`w-full items-center justify-center py-10`}>
               <Avatar
-                            size={150}
-                            rounded
-                            containerStyle={[tw`w-[250px] h-[250px] mx-4 `, { zIndex: 15 }]}
-                            source={require('@/assets/img/clockgestorum.gif')}
-
-                        />
+                size={150}
+                rounded
+                containerStyle={[tw`w-[250px] h-[250px] mx-4 `, { zIndex: 15 }]}
+                source={require('@/assets/img/clockgestorum.gif')}
+              />
             </View>
           )}
         </View>
-        
       </ScrollView>
 
       {/* Modal para seleccionar si es facial o QR */}
-      <Modals  heigt="60" stateappear={stateManagement[0].appear}>
+      <Modals heigt="60" stateappear={stateManagement[0].appear}>
         <View style={tw`flex-1 justify-between`}>
           <View style={tw`flex w-full h-[50px] items-center flex-row justify-between`}>
             <TouchableOpacity style={tw`flex items-center justify-end`} onPress={() => openCloseModal(0)}>
@@ -219,49 +213,21 @@ const Portrait = () => {
           <View style={tw`flex w-[350px] items-center justify-between`}>
             <Text style={tw`font-semibold text-lg`}>Selecciona el método de registro para la incidencia</Text>
           </View>
-          <View style={tw`flex w-full items-center justify-around px-2 bottom-4`}>
-            <Buttons
-              color={colorpallet.textprimary}
-              type="button"
-              text="Facial"
-              style={tw`w-[350px]`}
-              onPress={() => {
-                dispatch(setScanneds({ active: true }));
-                openCloseModal(0);
-                navigates('code', { start: 'Facial', read: true });
-              }}
-            />
+          <View style={tw`flex w-[340px] h-[140px] items-center justify-around`}>
+            {/* <Buttons title="FACIAL" appearance="rounded" background={colorpallet.primary} /> */}
             <Buttons
               color={colorpallet.blue}
               type="button"
               text="CÓDIGO QR"
-              style={tw`w-[350px] pt-2`}
+              style={tw`w-[350px] `}
               onPress={() => {
                 dispatch(setScanneds({ scanned: true }));
                 openCloseModal(0);
-                navigates('code', { start: 'QR', read: false });
+                navigates('code', { start: 'QR', read: true });
               }}
             />
-          </View>
-        </View>
-      </Modals>
 
-      {/* Modal de Error */}
-      <Modals heigt="60" stateappear={stateManagement[1].appear}>
-        <View style={tw`flex-1 justify-between`}>
-          <View style={tw`flex w-full items-center flex-row justify-between`}>
-            <TouchableOpacity style={tw`flex items-center justify-end`} onPress={() => openCloseModal(1)}>
-              <Cross color="black" />
-            </TouchableOpacity>
-          </View>
-          <View style={tw`flex w-full items-center justify-between`}>
-            <Text style={tw`font-semibold text-lg`}>¡Ocurrió un error!</Text>
-          </View>
-          <View style={tw`flex w-full items-center justify-between`}>
-            <Exclamation color="red" />
-          </View>
-          <View style={tw`flex w-full items-center justify-between`}>
-            <Text>Por favor, inténtalo nuevamente.</Text>
+
           </View>
         </View>
       </Modals>

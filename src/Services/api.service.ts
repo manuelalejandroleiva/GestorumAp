@@ -82,9 +82,9 @@ class ApiService {
       async (err) => {
         const originalConfig = err.config;
     
+        // Verificar si la respuesta está disponible
         if (err.response) {
-          // Verificar si el error es un 401 (Unauthorized)
-          const state =await NetInfo.fetch();
+          const state = await NetInfo.fetch();
           if (state.isConnected) {
             if (err.response.status === 401 || err.response.status === 502) {
               // Redirigir al usuario a la página de login
@@ -100,14 +100,16 @@ class ApiService {
     
               return Promise.reject(err);  // Salir del interceptor
             }
-          } else if(!state){
-           Alert.alert('No existe conexion a internet ')
+          } else if (!state) {
+            Alert.alert('No existe conexión a internet');
           }
+        } else {
+          // Si no hay respuesta, es un problema de red o conexión
+          Alert.alert('Ocurrió un problema con la solicitud. Inténtelo de nuevo más tarde.');
         }
     
-        // Intentar obtener el token completo si no es un error 401
-      }
-    );
+        return Promise.reject(err);  // Salir del interceptor para cualquier otro error
+      })
 
   }
 
