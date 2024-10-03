@@ -219,7 +219,7 @@ export function Qrcode() {
   const handleBarCodeScanned = ({ type, data }: { type: string; data: string }) => {
 
     dispatch(setScanneds({ active: false }));
-    console.log(data)
+    // console.log(data)
     navigates('Asistencia', {
       id_employee: data
     });

@@ -106,7 +106,7 @@ const DocumentacionFotografia = () => {
 
         } catch (error) {
             //@ts-ignore
-            console.log('Data', error.error);
+            // console.log('Data', error.error);
             showToast("Hubo un error de servidor", "error");
         }
     };

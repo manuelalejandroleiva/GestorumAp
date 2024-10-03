@@ -30,10 +30,11 @@ interface Latitude {
 
 
 const Asistencia = () => {
-    const dispatch = useAppDispatch();    
+    const dispatch = useAppDispatch();
     const [measures, setMeasures] = useState<Latitude>();
     const [dataEmployee, setDataEmployee] = useState<DataEmpleado>();
-    const [state,setState]=useState<boolean>(false)
+    const [state, setState] = useState<boolean>(false)
+    const [stateNumber, setStateNumber] = useState<number>(0)
     const toast = useToast();
 
     const route = useRoute();
@@ -60,8 +61,8 @@ const Asistencia = () => {
             setDataEmployee(response.data);
             setState(false)
         }
-        
-    }, [id_employee]);
+
+    }, [id_employee, stateNumber]);
 
     useEffect(() => {
         geolocationAndDataEmployee();
@@ -70,7 +71,6 @@ const Asistencia = () => {
     const registerAttendance = async (cause: string) => {
         const payload: PayloadReadingAsistance = {
             employee_number: id_employee as string || '',
-            schedule_id: dataEmployee?.schedule_id,
             cause,
             latitude: measures?.latitude?.toString() || '',
             longitude: measures?.longitud?.toString() || '',
@@ -78,9 +78,11 @@ const Asistencia = () => {
         try {
             const response = await AsistenciaQr.postReadingAssistance(payload);
             if (!response.data.success) {
+
                 showToast(response.data.error as string, 'error');
-            }else{
-                showToast(response.data.message as string,"success")
+            } else {
+                setStateNumber(stateNumber + 1)
+                showToast(response.data.message as string, "success")
             }
         } catch (error) {
             //@ts-ignore
@@ -100,7 +102,7 @@ const Asistencia = () => {
 
     return (
         <SecondaryLayout text="ASISTENCIA DE EMPLEADOS">
-            {!state? <View style={tw`flex w-full items-center justify-around pt-4`}>
+            {!state ? <View style={tw`flex w-full items-center justify-around pt-4`}>
                 <View style={tw`flex-grow-1 w-[360px] bg-white rounded-lg items-center justify-around pt-2 shadow-lg`}>
                     <View style={tw`flex w-full items-center flex-row justify-start`}>
                         <Avatar
@@ -134,15 +136,16 @@ const Asistencia = () => {
                             const titles = ['Entrada', 'Salida'];
                             const types = ['entry', 'departure'];
 
+
                             return (
                                 <AttendanceButton
                                     key={index}
                                     title={titles[index]}
                                     time={assistance.registration_time}
                                     onpress={() => {
-                                        if (!assistance.registration_time) {
-                                            registerAttendance(types[index]);
-                                        }
+
+                                        registerAttendance(types[index]);
+
                                     }}
                                     isRegistered={!!assistance.registration_time}
                                 />
@@ -164,9 +167,9 @@ const Asistencia = () => {
                                     title={titles[index]}
                                     time={assistance.registration_time}
                                     onpress={() => {
-                                        if (!assistance.registration_time) {
-                                            registerAttendance(types[index]);
-                                        }
+
+                                        registerAttendance(types[index]);
+
                                     }}
                                     isRegistered={!!assistance.registration_time}
                                 />
@@ -187,7 +190,7 @@ const Asistencia = () => {
                                     key={index + 4}
                                     title={titles[index]}
                                     time={assistance.registration_time}
-                                    onPress={() => {
+                                    onpress={() => {
                                         if (!assistance.registration_time) {
                                             registerAttendance(types[index]);
                                         }
@@ -209,13 +212,13 @@ const Asistencia = () => {
 
                 </View>
 
-            </View>:<View style={tw`flex-1 w-full items-center justify-center py-10`}>
-              <Avatar
-                size={150}
-                rounded
-                containerStyle={[tw`w-[200px] h-[200px] mx-4 `, { zIndex: 15 }]}
-                source={require('@/assets/img/clockgestorum.gif')}
-              />
+            </View> : <View style={tw`flex-1 w-full items-center justify-center py-10`}>
+                <Avatar
+                    size={150}
+                    rounded
+                    containerStyle={[tw`w-[200px] h-[200px] mx-4 `, { zIndex: 15 }]}
+                    source={require('@/assets/img/clockgestorum.gif')}
+                />
             </View>}
         </SecondaryLayout>
     );
