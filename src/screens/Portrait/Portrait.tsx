@@ -17,6 +17,7 @@ import { CustomButton as Buttons } from '@/src/components/Common/Button';
 import IncidenciasService from '@/src/Services/Incidencias.service';
 import Exclamation from '@/src/Icons/Exclamation';
 import { ScrollView } from 'react-native-gesture-handler';
+import { groupItems } from '@/src/data/group';
 
 interface PieDataItem {
   value: number;
@@ -114,6 +115,7 @@ const Portrait = () => {
     error();
     getData();
   }, [facialData.error]);
+  
 
   return (
     <SecondaryLayout text="INICIO">
@@ -167,11 +169,17 @@ const Portrait = () => {
                 data={pieData}
               />
               <View style={tw`flex w-full flex-row ml-2 items-center justify-between`}>
-                <View style={tw`flex items-start justify-around w-[290px] mx-2`}>
-                  {leyend.map((s, index) => (
-                    <View key={index} style={tw`flex flex-row mx-2`}>
-                      <View style={[tw`w-[12px] h-[9px]`, { backgroundColor: s.color, marginTop: 4 }]} />
-                      <Text style={tw`text-white font-semibold`}>{s.name}</Text>
+                <View style={tw`flex items-start justify-around w-[300px] mx-2`}>
+
+
+                  {groupItems(leyend, 6).map((group, groupIndex) => (
+                    <View key={groupIndex} style={tw`flex flex-row justify-between w-full flex-wrap`}>
+                      {group.map((s: any, index: number) => (
+                        <View key={index} style={tw`flex flex-row mx-2`}>
+                          <View style={[tw`w-[12px] h-[9px] bg-[${s.color}]`, { marginTop: 4 }]} />
+                          <Text style={tw`text-white font-semibold`}>{s.name}</Text>
+                        </View>
+                      ))}
                     </View>
                   ))}
                 </View>

@@ -98,16 +98,16 @@ const DocumentacionFotografia = () => {
                     navigates('DEmpleados');
                 } else {
                     setState(false)
-                    showToast(request.error as string, "error");
+                    showToast(request.error as string, "success");
                 }
             } else {
-                showToast("Debe de existir al menos una imagen", "error");
+                showToast("Debe de existir al menos una imagen", "success");
             }
 
         } catch (error) {
             //@ts-ignore
             // console.log('Data', error.error);
-            showToast("Hubo un error de servidor", "error");
+            showToast("Hubo un error de servidor", "success");
         }
     };
 

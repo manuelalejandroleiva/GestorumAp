@@ -55,7 +55,7 @@ const Signatures = () => {
   
       if (!response.ok) {
         
-        showToast('Error al obtener la imagen', 'error'); // Show a toast message for the error
+        
         return null; // Return null if there's an error fetching the image
       }
   
@@ -134,11 +134,11 @@ const Signatures = () => {
 
       } else {
         setState(false)
-        showToast("Hubo un error a la hora de enrolar", "error")
+        showToast("Hubo un error a la hora de enrolar", "success")
 
       }
     } catch (error) {
-      showToast("Tanto la firma como la foto es obligatoria", "error")
+      showToast("Tanto la firma como la foto es obligatoria", "success")
     }
   };
 
@@ -174,7 +174,7 @@ const Signatures = () => {
       }
 
     } catch (error) {
-      showToast('Revise la foto del usuario es obligatoria', "error")
+      showToast('Revise la foto del usuario es obligatoria', "success")
 
     }
 

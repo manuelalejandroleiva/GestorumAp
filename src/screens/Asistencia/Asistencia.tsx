@@ -86,7 +86,7 @@ const Asistencia = () => {
             }
         } catch (error) {
             //@ts-ignore
-            showToast(error.message);
+            showToast(error.message,'error');
         }
     };
 

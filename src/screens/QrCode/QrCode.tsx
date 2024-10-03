@@ -25,13 +25,14 @@ import { colorpallet } from "@/src/color/color";
 import { useToast } from "react-native-toast-notifications";
 import FontAwesome from "react-native-vector-icons/FontAwesome";
 import { Rotate } from "@/src/Icons/rotate";
+import { BarCodeScanner } from 'expo-barcode-scanner';
 
 
 
 
 export function Qrcode() {
   const [hasPermission, setHasPermission] = useState<boolean | null>(null);
-  const cameraref = useRef<CameraView | null>(null);
+  const cameraref = useRef<CameraPhoto | null>(null);
   const refFrontCamera2 = useRef<CameraPhoto | null>(null);
   const refFrontCamera = useRef<CameraPhoto | null>(null)
   const [detected, setDetected] = useState<boolean>(false)
@@ -62,9 +63,12 @@ export function Qrcode() {
     }
 
     const { status } = await Camera.requestCameraPermissionsAsync();
+    const statusBarcode = await BarCodeScanner.requestPermissionsAsync();
 
     const permissionGranted = status === 'granted';
+    const permittionGranted = statusBarcode.status === 'granted';
     await AsyncStorage.setItem('cameraPermission', permissionGranted ? 'granted' : 'denied');
+    await AsyncStorage.setItem('BarCodePermission', permittionGranted ? 'granted' : 'denied');
 
     setHasPermission(permissionGranted);
   }, []);
@@ -259,18 +263,22 @@ export function Qrcode() {
   };
 
 
-  
+
   return (
     <View style={styles.container}>
       {start == 'QR' || dataElement.active ? (
         <View style={tw`flex-1 items-center justify-center`}>
-          <CameraView
-            ref={cameraref}
-            onBarcodeScanned={dataElement.scanned ? handleBarCodeScanned : undefined}
-            barcodeScannerSettings={dataElement.scanned ? { barcodeTypes: ["qr"] } : undefined}
-            facing={CameraType.back}
-            style={StyleSheet.absoluteFillObject}
-          />
+          <CameraPhoto
+                ref={cameraref}
+                style={StyleSheet.absoluteFillObject}
+                onBarCodeScanned={ handleBarCodeScanned}
+                type={CameraType.back}
+                barCodeScannerSettings={{
+                    barCodeTypes: ["qr"],
+                }}
+            />
+               
+            
 
 
         </View>
