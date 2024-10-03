@@ -14,6 +14,7 @@ import { useAppDispatch, useAppSelector } from '../Store/hooks'
 import { RootState } from '../Store'
 import { setIncidenciaList } from '../Store/IncidenciaList.store'
 import { resetDocumentacion } from '../Store/documentacion.store'
+import { resetScanneds, setScanneds } from '../Store/access.store'
 
 
 interface Props {
@@ -62,6 +63,7 @@ const SecondaryLayout = ({ children, text, drop = false, inputText = false }: Pr
                 }
 
             }else{
+                dispatch(resetScanneds());
                 navigates('Inicio',{
                     read:false
                 })

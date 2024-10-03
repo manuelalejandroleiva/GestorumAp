@@ -55,6 +55,7 @@ export function Qrcode() {
   const [isRatioSet, setIsRatioSet] = useState(false);
 
   const [scanned, setScanned] = useState(dataElement.scanned);
+  
 
   const checkPermissions = useCallback(async () => {
     const storedPermission = await AsyncStorage.getItem('cameraPermission');
@@ -267,7 +268,7 @@ export function Qrcode() {
 
   return (
     <View style={styles.container}>
-      {start == 'QR' || dataElement.active ? (
+      {start == 'QR' ? dataElement.scanned ? (
         <View style={tw`flex-1 items-center justify-center`}>
           <View style={tw`w-full items-start  justify-start pb-4 px-2 `}>
             <TouchableOpacity style={tw`flex items-center justify-center `} onPress={() => {
@@ -293,7 +294,7 @@ export function Qrcode() {
           {/* Contenedor para el botón "Cancelar" */}
 
         </View>
-      ) : start == 'Facial' ?
+      ) :null : start == 'Facial' ?
         dataElement.active ?
           <><CameraPhoto
             ref={refFrontCamera}
