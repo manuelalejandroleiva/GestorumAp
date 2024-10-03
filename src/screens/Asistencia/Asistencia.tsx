@@ -78,11 +78,10 @@ const Asistencia = () => {
         try {
             const response = await AsistenciaQr.postReadingAssistance(payload);
             if (!response.data.success) {
-
-                showToast(response.data.error as string, 'error');
+                showToast(response.data.error as string, 'danger');
             } else {
                 setStateNumber(stateNumber + 1)
-                showToast(response.data.message as string, "success")
+                showToast(response.data.message as string, "normal")
             }
         } catch (error) {
             //@ts-ignore

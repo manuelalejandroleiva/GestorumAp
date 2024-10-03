@@ -87,9 +87,9 @@ export const Login = () => {
     } catch (error: any) {
       if (axios.isAxiosError(error)) {
         if (error.response?.status === 502) {
-          showToast("No existe conexion a internet", "success")
+          showToast("No existe conexion a internet", "danger")
         } else if (error.response?.status === 401) {
-          showToast("Credenciales invalidas", "success")
+          showToast("Credenciales invalidas", "danger")
 
         }
       }

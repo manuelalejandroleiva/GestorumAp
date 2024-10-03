@@ -26,6 +26,7 @@ import { useToast } from "react-native-toast-notifications";
 import FontAwesome from "react-native-vector-icons/FontAwesome";
 import { Rotate } from "@/src/Icons/rotate";
 import { BarCodeScanner } from 'expo-barcode-scanner';
+import { ArrowBack } from "@/src/Icons";
 
 
 
@@ -175,7 +176,7 @@ export function Qrcode() {
         navigates('DFotografias', { name: 'Testing' });
       } catch (error) {
 
-        showToast('Hubo un error a la hora de tomarse la fotografia', "success")
+        showToast('Hubo un error a la hora de tomarse la fotografia', "danger")
       }
     }
   };
@@ -209,7 +210,7 @@ export function Qrcode() {
 
       } catch (error) {
 
-        showToast('Hubo un error a la hora de tomarse la fotografia', "success")
+        showToast('Hubo un error a la hora de tomarse la fotografia', "danger")
 
       }
 
@@ -268,18 +269,28 @@ export function Qrcode() {
     <View style={styles.container}>
       {start == 'QR' || dataElement.active ? (
         <View style={tw`flex-1 items-center justify-center`}>
+          <View style={tw`w-full items-start  justify-start pb-4 px-2 `}>
+            <TouchableOpacity style={tw`flex items-center justify-center `} onPress={() => {
+              dispatch(setScanneds({ active: false }));
+              cameraref.current = null;
+              navigates('Inicio');
+            }}>
+              <ArrowBack color="black" />
+            </TouchableOpacity>
+          </View>
           <CameraPhoto
-                ref={cameraref}
-                style={StyleSheet.absoluteFillObject}
-                onBarCodeScanned={ handleBarCodeScanned}
-                type={CameraType.back}
-                barCodeScannerSettings={{
-                    barCodeTypes: ["qr"],
-                }}
-            />
-               
-            
+            ref={cameraref}
+            style={tw`flex w-full h-[70%] bg-black`}
+            onBarCodeScanned={handleBarCodeScanned}
+            type={CameraType.back}
+            barCodeScannerSettings={{
+              barCodeTypes: ['qr'],
+            }}
+          >
 
+          </CameraPhoto>
+
+          {/* Contenedor para el botón "Cancelar" */}
 
         </View>
       ) : start == 'Facial' ?

@@ -105,7 +105,7 @@ const Enrolar = () => {
                 read: false
             })
         } else {
-            showToast(`Cliente ya enrolado`, "success")
+            showToast(`Cliente ya enrolado`, "danger")
         }
 
 
