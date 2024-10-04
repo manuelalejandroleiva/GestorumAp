@@ -201,7 +201,7 @@ const Asistencia = () => {
                             );
                         })}
                     </View>
-                    <View style={tw`py-2`}></View>
+                    
                 </View>
                 <View style={tw`flex w-[360px] pt-2`}>
                     <Buttons
