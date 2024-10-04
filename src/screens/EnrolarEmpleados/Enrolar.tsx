@@ -63,7 +63,11 @@ const Enrolar = () => {
             );
             setDataStateCopy(filteredIncidencias);
         } else {
-            setDataStateCopy([...dataCopy])
+            const filteredEmployees = !rollState
+            ? dataCopy.filter(x => !x.has_enrolled) // Mostrar solo no inscritos cuando rollState es false
+            : dataCopy.filter(x => x.has_enrolled); // Mostrar solo inscritos cuando rollState es true
+
+            setDataStateCopy([...filteredEmployees])
         }
     }, [searchData.empleadossearch]);
 

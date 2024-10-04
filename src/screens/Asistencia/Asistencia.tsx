@@ -22,6 +22,7 @@ import { useToast } from 'react-native-toast-notifications';
 import FontAwesome from 'react-native-vector-icons/FontAwesome';
 import moment from 'moment';
 import { AttendanceButton } from '@/src/components/Common/AttendanceButton';
+import { ScrollView } from 'react-native-gesture-handler';
 
 interface Latitude {
     longitud: number;
@@ -101,7 +102,8 @@ const Asistencia = () => {
 
     return (
         <SecondaryLayout text="ASISTENCIA DE EMPLEADOS">
-            {!state ? <View style={tw`flex w-full items-center justify-around pt-4`}>
+             <ScrollView showsVerticalScrollIndicator contentContainerStyle={tw`flex-grow-1 w-full flex-grow `}>
+             {!state ? <View style={tw`flex w-full items-center justify-around pt-4`}>
                 <View style={tw`flex-grow-1 w-[360px] bg-white rounded-lg items-center justify-around pt-2 shadow-lg`}>
                     <View style={tw`flex w-full items-center flex-row justify-start`}>
                         <Avatar
@@ -199,9 +201,9 @@ const Asistencia = () => {
                             );
                         })}
                     </View>
-                    <View style={tw`py-3`}></View>
+                    <View style={tw`py-2`}></View>
                 </View>
-                <View style={tw`flex w-[360px] pt-4`}>
+                <View style={tw`flex w-[360px] pt-2`}>
                     <Buttons
                         color='#FF5B57'
                         type='button'
@@ -210,6 +212,8 @@ const Asistencia = () => {
                         onPress={() => saveData()} />
 
                 </View>
+             
+                
 
             </View> : <View style={tw`flex-1 w-full items-center justify-center py-10`}>
                 <Avatar
@@ -219,6 +223,8 @@ const Asistencia = () => {
                     source={require('@/assets/img/clockgestorum.gif')}
                 />
             </View>}
+             </ScrollView>
+           
         </SecondaryLayout>
     );
 };
