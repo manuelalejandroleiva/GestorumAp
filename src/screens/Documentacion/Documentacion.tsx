@@ -10,35 +10,58 @@ import { navigates } from '@/RootNavigation'
 
 import Employees from '@/src/Services/EnrolleEmployee.service'
 import { EmployeeEnrolle } from '@/src/interfaces/EnrolleEmployeeInterface'
-import { useAppDispatch } from '@/src/Store/hooks'
+import { useAppDispatch, useAppSelector } from '@/src/Store/hooks'
 import { setDocumentacion } from '@/src/Store/documentacion.store'
+import { RootState } from '@/src/Store'
+import { useRoute } from '@react-navigation/native'
 
 
 const Documentacion = () => {
   const dispatch = useAppDispatch()
   const [dataEmployee, setDataEmployee] = useState<EmployeeEnrolle[]>()
+  const route = useRoute()
   const [state, setState] = useState<boolean>(false)
+  const [dataStateCopy, setDataStateCopy] = useState<EmployeeEnrolle[]>([]);
 
-
+  const searchData = useAppSelector((state: RootState) => state.IncidenciasListSlice);
 
 
   const getEmployee = useCallback(async () => {
     setState(true)
     const employee = (await Employees.getEnrolleEmployees()).data
     setDataEmployee(employee.data)
+    setDataStateCopy(employee.data)
     setState(false)
   }, []);
+
+ 
+  const handleSearch = useCallback(() => {
+    if (searchData.documentaciono && searchData.documentaciono) {
+      const filteredIncidencias = dataStateCopy?.filter(x =>
+        //@ts-ignore
+        x.fullname.toLowerCase().includes(searchData.documentaciono.toLowerCase())
+      );
+      setDataEmployee(filteredIncidencias as EmployeeEnrolle[]);
+    } else {
+      setDataEmployee([...dataStateCopy])
+    }
+  }, [searchData.documentaciono]);
 
   useEffect(() => {
     getEmployee()
   }, [getEmployee])
 
 
+  useEffect(() => {
+    handleSearch();
+  }, [handleSearch]);
+
+
 
   const PostDocumentacion = (item: EmployeeEnrolle) => {
-    
-    dispatch(setDocumentacion({    
-      idEmployee:item.id.toString(),
+
+    dispatch(setDocumentacion({
+      idEmployee: item.id.toString(),
       name: item.fullname,
       picture: item.photo && item.photo
     }))
@@ -86,7 +109,7 @@ const Documentacion = () => {
 
 
   return (
-    <SecondaryLayout text='DICUMENTACIÓN DE EMPLEADOS' inputText>
+    <SecondaryLayout text='DICUMENTACIÓN DE EMPLEADOS'  trust>
 
       {!state ? <InfinityScroll
         data={dataEmployee as EmployeeEnrolle[]}

@@ -73,7 +73,10 @@ const CustomDrawerContent = (props: any) => {
                     source={{ uri: `https://${data.photo}` }}
 
                 />
-            
+                <TouchableOpacity style={[tw` flex w-full items-center justify-end bottom-10 left-6 `, { zIndex: 18 }]}>
+                    <Pencil />
+
+                </TouchableOpacity>
                 <View style={tw`flex flex-row items-center justify-around `}>
                     <Text style={tw`font-bold text-lg uppercase mx-1 `}>Bienvenido: {data.fullname}</Text>
 
@@ -89,7 +92,12 @@ const CustomDrawerContent = (props: any) => {
             </View>
 
             <DrawerItemList {...props} />
-          
+            {/* <View style={tw`flex items-start justify-start mx-4 mt-4`}>
+                <Text style={[tw`font-bold text-[#00ACAC] text-md`]}>Configuración general</Text>
+                <Text style={tw` text-sm  pt-4`}>Tema oscuro</Text>
+
+
+            </View> */}
 
             <View style={tw`flex items-start justify-start mx-4 mt-4 `}>
                 <Text style={[tw`font-bold text-[#00ACAC] text-md`]}>Versión de app: V 2.5.2</Text>
@@ -187,13 +195,13 @@ const Routes = () => {
 
                     }} />
 
-                <Drawer.Screen name="Registro facial" component={Facial}
+                {/* <Drawer.Screen name="Registro facial" component={Facial}
                     listeners={{
                         focus: () => handleSetRoute('Registro facial')
                     }}
                     options={{
                         headerShown: false
-                    }} />
+                    }} /> */}
                 <Drawer.Screen name="Login" component={Login} options={{
                     headerShown: false,
                     drawerLabel: () => null, // Oculta el ítem en el drawer

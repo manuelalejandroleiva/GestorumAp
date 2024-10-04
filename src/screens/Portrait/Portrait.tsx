@@ -184,7 +184,7 @@ const Portrait = () => {
                   ))}
                 </View>
                 <TouchableOpacity
-                  style={tw`flex items-end justify-between mt-8 mr-4 pt-4`}
+                  style={tw`flex items-end justify-between mt-8 pr-4 pt-4`}
                   onPress={() => navigates('Incidenciass')}
                 >
                   <ArrowFront background={colorpallet.textprimary} color={colorpallet.graphcolor} />

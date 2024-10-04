@@ -21,11 +21,12 @@ interface Props {
     children: ReactNode,
     text?: string
     drop?: boolean,
-    inputText?: boolean
+    inputText?: boolean,
+    trust?: boolean,
 
 }
 
-const SecondaryLayout = ({ children, text, drop = false, inputText = false }: Props) => {
+const SecondaryLayout = ({ children, text, drop = false, inputText = false, trust = false }: Props) => {
 
 
 
@@ -48,6 +49,10 @@ const SecondaryLayout = ({ children, text, drop = false, inputText = false }: Pr
 
     }
 
+    const searchDocumentacion = (e: string) => {
+        dispatch(setIncidenciaList({ documentaciono: e }))
+    }
+
     const handlegoBack = () => {
 
         if (data.routes.length > 0) {
@@ -62,10 +67,10 @@ const SecondaryLayout = ({ children, text, drop = false, inputText = false }: Pr
 
                 }
 
-            }else{
+            } else {
                 dispatch(resetScanneds());
-                navigates('Inicio',{
-                    read:false
+                navigates('Inicio', {
+                    read: false
                 })
             }
 
@@ -104,15 +109,26 @@ const SecondaryLayout = ({ children, text, drop = false, inputText = false }: Pr
                                 />
                             </View>
                         ) : inputText ? (
-                            <View style={tw`w-full  pt-4`}>
-                                {/* <TextInput
+                            <View style={tw`flex w-full  pt-4`}>
+                                <TextInput
                                     type='email'
                                     leftIcon={<Lupa color='#474A56' />}
                                     style={tw`w-full rounded border-2`}
                                     placeholder="Buscar Empleado"
                                     onChangeText={(e: string) => searchEmpleados(e)}
-                                /> */}
+                                />
                             </View>
+                        ) : trust ? (
+                            <View style={tw`flex w-full  pt-4`}>
+                                <TextInput
+                                    type='email'
+                                    leftIcon={<Lupa color='#474A56' />}
+                                    style={tw`w-full rounded border-2`}
+                                    placeholder="Buscar Empleado"
+                                    onChangeText={(e: string) => searchDocumentacion(e)}
+                                />
+                            </View>
+
                         ) : null}
                     </View>
 
