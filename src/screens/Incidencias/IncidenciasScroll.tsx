@@ -318,7 +318,7 @@ const IncidenciasScroll = () => {
     );
   };
   return (
-    <SecondaryLayout text='Incidencias' inputText>
+    <SecondaryLayout text='Incidencias' >
       <View style={tw`flex w-full items-center justify-around`}>
         <InfinityScroll
           data={copyData as DataIncidencias[]}
