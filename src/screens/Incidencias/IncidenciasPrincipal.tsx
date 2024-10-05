@@ -136,7 +136,7 @@ const IncidenciasPrincipal = () => {
 
 
     return (
-        <SecondaryLayout text='Incidencias' inputText>
+        <SecondaryLayout text='Incidencias' >
             <View style={tw`flex-1 items-center justify-start`}>
                 {state === 0 ? <View style={tw`flex w-full items-center justify-around`}>
                     <TouchableOpacity
