@@ -14,20 +14,22 @@ import { useAppDispatch, useAppSelector } from '../Store/hooks'
 import { RootState } from '../Store'
 import { setIncidenciaList } from '../Store/IncidenciaList.store'
 import { resetDocumentacion } from '../Store/documentacion.store'
+import { resetScanneds, setScanneds } from '../Store/access.store'
 
 
 interface Props {
     children: ReactNode,
     text?: string
     drop?: boolean,
-    inputText?: boolean
+    inputText?: boolean,
+    trust?: boolean,
 
 }
 
-const SecondaryLayout = ({ children, text, drop = false, inputText = false }: Props) => {
+const SecondaryLayout = ({ children, text, drop = false, inputText = false, trust = false }: Props) => {
 
 
-    
+
     const navigation = useNavigation(); // Initialize navigation object
     const dispatch = useAppDispatch()
     const route = useRoute()
@@ -47,40 +49,54 @@ const SecondaryLayout = ({ children, text, drop = false, inputText = false }: Pr
 
     }
 
+    const searchDocumentacion = (e: string) => {
+        dispatch(setIncidenciaList({ documentaciono: e }))
+    }
+
     const handlegoBack = () => {
-        
+
         if (data.routes.length > 0) {
             const currentRouteName = route.name; // Assuming you have route.name available
-            const index = data.routes.indexOf(currentRouteName);
-            if (index !== -1 && index > 0) {
-                const previousRoute = data.routes[index - 1]; // Get the previous route
-                navigates(previousRoute, {
-                    read: false,
-                });
+            if (currentRouteName !== 'Asistencia') {
+                const index = data.routes.indexOf(currentRouteName);
+                if (index !== -1 && index > 0) {
+                    const previousRoute = data.routes[index - 1]; // Get the previous route
+                    navigates(previousRoute, {
+                        read: false,
+                    });
 
-            }else{
+                }
+
+            } else {
+                dispatch(resetScanneds());
                 navigates('Inicio', {
-                    read: false,
-                });
+                    read: false
+                })
             }
-            
+
+
         }
     };
 
     return (
-        <View style={tw`flex relative w-full items-center justify-between `}>
-            <SafeAreaView style={[tw`flex w-full h-[200px] items-center justify-around pt-6 bg-[${colorpallet.primary}]`, { zIndex: 10 }]}>
+        <View style={[tw`flex  w-full items-center justify-between `, { zIndex: -1 }]}>
+            <SafeAreaView
+                style={[
+                    tw`flex w-full h-[200px] items-center justify-around pt-6`,
+                    { backgroundColor: colorpallet.primary, zIndex: 16 },
+                ]}
+            >
                 <View style={tw`flex w-full flex-row items-center justify-around p-4`}>
-                    {route.name!=='Inicio' &&<TouchableOpacity style={tw`flex items-center`} onPress={handlegoBack}>
+                    {route.name !== 'Inicio' && <TouchableOpacity style={tw`flex items-center`} onPress={handlegoBack}>
                         <ArrowBack />
                     </TouchableOpacity>}
 
-                    <View style={tw`flex items-center justify-around pt-8`}>
+                    <View style={[tw`flex items-center justify-around pt-8`, { zIndex: 4 }]}>
                         <TouchableOpacity style={tw`mt-4 px-2`} onPress={() => navigates('Inicio')}>
                             <Image source={require('@/assets/img/logo.png')} style={tw`w-[268px] h-[37px]`} />
                         </TouchableOpacity>
 
-                        <Text style={tw`text-[${colorpallet.textprimary}]  text-center pt-8`}>{text}</Text>
+                        <Text style={tw`text-[${colorpallet.textprimary}]  text-center pt-8 `}>{text}</Text>
 
                         {drop ? (
                             <View style={tw`w-full pt-4 `}>
@@ -93,15 +109,26 @@ const SecondaryLayout = ({ children, text, drop = false, inputText = false }: Pr
                                 />
                             </View>
                         ) : inputText ? (
-                            <View style={tw`w-full  pt-4`}>
-                                {/* <TextInput
+                            <View style={tw`flex w-full  pt-4`}>
+                                <TextInput
                                     type='email'
                                     leftIcon={<Lupa color='#474A56' />}
                                     style={tw`w-full rounded border-2`}
                                     placeholder="Buscar Empleado"
                                     onChangeText={(e: string) => searchEmpleados(e)}
-                                /> */}
+                                />
                             </View>
+                        ) : trust ? (
+                            <View style={tw`flex w-full  pt-4`}>
+                                <TextInput
+                                    type='email'
+                                    leftIcon={<Lupa color='#474A56' />}
+                                    style={tw`w-full rounded border-2`}
+                                    placeholder="Buscar Empleado"
+                                    onChangeText={(e: string) => searchDocumentacion(e)}
+                                />
+                            </View>
+
                         ) : null}
                     </View>
 

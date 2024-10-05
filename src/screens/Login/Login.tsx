@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { SafeAreaView, StyleSheet, Text, View, Keyboard } from 'react-native';
+import { SafeAreaView, StyleSheet, Text, View, Keyboard, TouchableOpacity } from 'react-native';
 import { tw } from '@/lib'; // Ensure this works correctly
-import { TouchableOpacity } from 'react-native-gesture-handler';
+
 import PrincipalLayout from '@/src/layouts/PrincipalLayout';
 import TextInput from '@/src/components/Common/TextInput'; // Ensure this is a valid React Native component
 import { CustomButton as Buttons } from '@/src/components/Common/Button'; // Ensure this is a valid React Native component
@@ -87,9 +87,9 @@ export const Login = () => {
     } catch (error: any) {
       if (axios.isAxiosError(error)) {
         if (error.response?.status === 502) {
-          showToast("No existe conexion a internet", "success")
+          showToast("No existe conexion a internet", "danger")
         } else if (error.response?.status === 401) {
-          showToast("Credenciales invalidas", "success")
+          showToast("Credenciales invalidas", "danger")
 
         }
       }

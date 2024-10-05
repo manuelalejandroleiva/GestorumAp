@@ -91,23 +91,23 @@ const DocumentacionFotografia = () => {
                 // Aquí ya estarán las imágenes en el FormData
                 const request = (await DocumentacionService.postDocuments(formData)).data;
                 if (request.success) {
-                    showToast(request.payload.message, "success");
+                    showToast(request.payload.message, "info");
                     dispatch(resetPicture());
                     dispatch(setDocumentacion({ ...dataDocumentacion, idEmployee: dataDocumentacion.idEmployee }));
                     setState(false);
                     navigates('DEmpleados');
                 } else {
                     setState(false)
-                    showToast(request.error as string, "error");
+                    showToast(request.error as string, "danger");
                 }
             } else {
-                showToast("Debe de existir al menos una imagen", "error");
+                showToast("Debe de existir al menos una imagen", "danger");
             }
 
         } catch (error) {
             //@ts-ignore
-            console.log('Data', error.error);
-            showToast("Hubo un error de servidor", "error");
+            // console.log('Data', error.error);
+            showToast("Hubo un error de servidor", "danger");
         }
     };
 

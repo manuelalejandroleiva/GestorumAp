@@ -25,13 +25,15 @@ import { colorpallet } from "@/src/color/color";
 import { useToast } from "react-native-toast-notifications";
 import FontAwesome from "react-native-vector-icons/FontAwesome";
 import { Rotate } from "@/src/Icons/rotate";
+import { BarCodeScanner } from 'expo-barcode-scanner';
+import { ArrowBack } from "@/src/Icons";
 
 
 
 
 export function Qrcode() {
   const [hasPermission, setHasPermission] = useState<boolean | null>(null);
-  const cameraref = useRef<CameraView | null>(null);
+  const cameraref = useRef<CameraPhoto | null>(null);
   const refFrontCamera2 = useRef<CameraPhoto | null>(null);
   const refFrontCamera = useRef<CameraPhoto | null>(null)
   const [detected, setDetected] = useState<boolean>(false)
@@ -41,6 +43,7 @@ export function Qrcode() {
   //@ts-ignore
   const { start, read } = route.params;
   const { height, width } = Dimensions.get('window');
+  const data = useAppSelector((state: RootState) => state.RouteSlice);
   const screenRatio = height / width;
   const [imagePadding, setImagePadding] = useState(0);
 
@@ -54,6 +57,7 @@ export function Qrcode() {
 
   const [scanned, setScanned] = useState(dataElement.scanned);
 
+
   const checkPermissions = useCallback(async () => {
     const storedPermission = await AsyncStorage.getItem('cameraPermission');
     if (storedPermission === 'granted') {
@@ -62,9 +66,12 @@ export function Qrcode() {
     }
 
     const { status } = await Camera.requestCameraPermissionsAsync();
+    const statusBarcode = await BarCodeScanner.requestPermissionsAsync();
 
     const permissionGranted = status === 'granted';
+    const permittionGranted = statusBarcode.status === 'granted';
     await AsyncStorage.setItem('cameraPermission', permissionGranted ? 'granted' : 'denied');
+    await AsyncStorage.setItem('BarCodePermission', permittionGranted ? 'granted' : 'denied');
 
     setHasPermission(permissionGranted);
   }, []);
@@ -154,7 +161,7 @@ export function Qrcode() {
         // @ts-ignore
 
         const ratios = await refFrontCamera2.current?.getSupportedRatiosAsync();
-        
+
         const datas = await refFrontCamera2.current.takePictureAsync();
         //@ts-ignore
         const newImagePath = datas.uri;
@@ -170,8 +177,8 @@ export function Qrcode() {
 
         navigates('DFotografias', { name: 'Testing' });
       } catch (error) {
-        
-        showToast('Hubo un error a la hora de tomarse la fotografia', "success")
+
+        showToast('Hubo un error a la hora de tomarse la fotografia', "danger")
       }
     }
   };
@@ -204,8 +211,8 @@ export function Qrcode() {
         });
 
       } catch (error) {
-        
-        showToast('Hubo un error a la hora de tomarse la fotografia', "success")
+
+        showToast('Hubo un error a la hora de tomarse la fotografia', "danger")
 
       }
 
@@ -214,11 +221,21 @@ export function Qrcode() {
   }
 
 
+  const handleGoBack = () => {
+    if (data.routes.length > 0) {
+      dispatch(setScanneds({ active: false }));
+      navigates(read, { read: false });
+
+    }
+  };
+
+
 
 
   const handleBarCodeScanned = ({ type, data }: { type: string; data: string }) => {
-    
 
+    dispatch(setScanneds({ active: false, id_employee: data }));
+    // console.log(data)
     navigates('Asistencia');
   };
 
@@ -236,7 +253,7 @@ export function Qrcode() {
         employee_id: dataFacial && dataFacial?.idEmployee,
         ...faces[0]
       };
-      const response = await EmployeeService.addFaces(facial)
+      await EmployeeService.addFaces(facial)
 
       dispatch(setScanneds({ active: false }));
       navigates('Registro facial');
@@ -259,24 +276,30 @@ export function Qrcode() {
 
   return (
     <View style={styles.container}>
-      {start == 'QR' ? (
+      {start == 'QR' ? dataElement.scanned ? (
         <View style={tw`flex-1 items-center justify-center`}>
-          <CameraView
+          <View style={tw`w-full items-start  justify-start pb-4 px-2 `}>
+            <TouchableOpacity style={tw`flex items-center justify-center `} onPress={() =>
+              handleGoBack()}>
+              <ArrowBack color="black" />
+            </TouchableOpacity>
+          </View>
+          <CameraPhoto
             ref={cameraref}
-            onBarcodeScanned={dataElement.scanned ? handleBarCodeScanned : undefined}
-            barcodeScannerSettings={dataElement.scanned ? { barcodeTypes: ["qr"] } : undefined}
-            facing={CameraType.back}
-            style={StyleSheet.absoluteFillObject}
-          />
-
-          {!read ? <TouchableOpacity
-            style={[tw`flex-1 w-full items-center justify-end bottom-2`, { zIndex: 18 }]}
-            onPress={takePictures}
+            style={tw`flex w-full h-[70%] bg-black`}
+            onBarCodeScanned={handleBarCodeScanned}
+            type={CameraType.back}
+            barCodeScannerSettings={{
+              barCodeTypes: ['qr'],
+            }}
           >
-            <Plus color="gray" width="60" height="60" />
-          </TouchableOpacity> : null}
+
+          </CameraPhoto>
+
+          {/* Contenedor para el botón "Cancelar" */}
+
         </View>
-      ) : start == 'Facial' ?
+      ) : null : start == 'Facial' ?
         dataElement.active ?
           <><CameraPhoto
             ref={refFrontCamera}
@@ -323,7 +346,7 @@ export function Qrcode() {
                 <View style={[tw`flex flex-row items-center justify-center w-[190px] right-[2] h-[50px] bg-[${colorpallet.blue}] rounded-lg  `, {
                   zIndex: 18,
                   shadowColor: '#000000', // Color de la sombra
-                  
+
                   shadowOpacity: 0.3, // Opacidad de la sombra
                   shadowRadius: 4, // Radio de la sombra
                   elevation: 5, // Solo para Android

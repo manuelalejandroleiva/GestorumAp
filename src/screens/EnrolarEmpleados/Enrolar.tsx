@@ -27,7 +27,7 @@ const Enrolar = () => {
 
 
     const [rollState, setRollState] = useState<boolean>(false);
-    const [state,setState]=useState<boolean>(false)
+    const [state, setState] = useState<boolean>(false)
     const searchData = useAppSelector((state: RootState) => state.IncidenciasListSlice);
     const dispatch = useAppDispatch();
     const toast = useToast()
@@ -40,12 +40,12 @@ const Enrolar = () => {
             setState(true)
             const response = await EnrolarService.getEnrolleEmployees();
             const data = response.data.data;
-    
+
             // Filtrar según rollState
-            const filteredEmployees = !rollState 
+            const filteredEmployees = !rollState
                 ? data.filter(x => !x.has_enrolled) // Mostrar solo no inscritos cuando rollState es false
                 : data.filter(x => x.has_enrolled); // Mostrar solo inscritos cuando rollState es true
-    
+
             setEmployeeEnrolled(filteredEmployees);
             setDataStateCopy(filteredEmployees); // Copiar la lista filtrada en dataStateCopy
             setDataCopy(data); // Mantener una copia del conjunto completo de datos
@@ -53,20 +53,24 @@ const Enrolar = () => {
         } catch (error) {
             console.error('Error fetching employees:', error);
         }
-    }, [rollState,route]);
-    
+    }, [rollState, route]);
+
     const handleSearch = useCallback(() => {
-        if (searchData.empleadossearch && searchData.empleadossearch) {
+        if (searchData.empleadossearch && searchData.empleadossearch.length>0) {
             const filteredIncidencias = dataCopy.filter(x =>
                 //@ts-ignore
                 x.fullname.toLowerCase().includes(searchData.empleadossearch.toLowerCase())
             );
             setDataStateCopy(filteredIncidencias);
         } else {
-            setDataStateCopy([...dataCopy])
+            const filteredEmployees = !rollState
+            ? dataCopy.filter(x => !x.has_enrolled) // Mostrar solo no inscritos cuando rollState es false
+            : dataCopy.filter(x => x.has_enrolled); // Mostrar solo inscritos cuando rollState es true
+
+            setDataStateCopy([...filteredEmployees])
         }
     }, [searchData.empleadossearch]);
-    
+
 
 
 
@@ -93,20 +97,18 @@ const Enrolar = () => {
     };
 
     const rollePeople = (item: EmployeeEnrolle) => {
-        if (!rollState) {
-            dispatch(setFacial(
-                {
-                    idEmployee: item.id.toString(),
-                    name: item.fullname,
-                    enrolled:item.has_enrolled,
-                    picture: item.photo
-                }))
-            navigates('Signature', {
-                read: false
-            })
-        } else {
-            showToast(`Cliente ya enrolado`, "success")
-        }
+
+        dispatch(setFacial(
+            {
+                idEmployee: item.id.toString(),
+                name: item.fullname,
+                enrolled: item.has_enrolled,
+                picture: item.photo
+            }))
+        navigates('Signature', {
+            read: false
+        })
+
 
 
 
@@ -142,7 +144,7 @@ const Enrolar = () => {
     );
 
     return (
-        <SecondaryLayout text='ENROLAMIENTO DE EMPLEADOS' inputText>
+        <SecondaryLayout text='ENROLAMIENTO DE EMPLEADOS' inputText >
             <View style={tw`flex w-full items-center justify-around`}>
                 <TouchableOpacity
                     style={tw`flex flex-row w-full items-center justify-center bg-[${!rollState ? colorpallet.redRoll : colorpallet.green}]`}
@@ -165,24 +167,24 @@ const Enrolar = () => {
                     )}
                 </TouchableOpacity>
             </View>
-            {!state ?(
-                 <InfinityScroll
-                 data={dataStateCopy}
-                 Component={renderItem}
-             />
+            {!state ? (
+                <InfinityScroll
+                    data={dataStateCopy}
+                    Component={renderItem}
+                />
 
-            ):(
+            ) : (
                 <View style={tw`flex-1 w-full items-center justify-center`}>
-                  <Avatar
-                                size={150}
-                                rounded
-                                containerStyle={[tw`w-[250px] h-[250px] mx-4 `, { zIndex: 15 }]}
-                                source={require('@/assets/img/clockgestorum.gif')}
-    
-                            />
+                    <Avatar
+                        size={150}
+                        rounded
+                        containerStyle={[tw`w-[250px] h-[250px] mx-4 `, { zIndex: 15 }]}
+                        source={require('@/assets/img/clockgestorum.gif')}
+
+                    />
                 </View>
-              ) }
-           
+            )}
+
         </SecondaryLayout>
     );
 };

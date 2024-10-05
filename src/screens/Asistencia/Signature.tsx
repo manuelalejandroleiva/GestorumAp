@@ -55,7 +55,7 @@ const Signatures = () => {
   
       if (!response.ok) {
         
-        showToast('Error al obtener la imagen', 'error'); // Show a toast message for the error
+        
         return null; // Return null if there's an error fetching the image
       }
   
@@ -134,11 +134,11 @@ const Signatures = () => {
 
       } else {
         setState(false)
-        showToast("Hubo un error a la hora de enrolar", "error")
+        showToast("Hubo un error a la hora de enrolar", "danger")
 
       }
     } catch (error) {
-      showToast("Tanto la firma como la foto es obligatoria", "error")
+      showToast("Tanto la firma como la foto es obligatoria", "danger")
     }
   };
 
@@ -170,11 +170,11 @@ const Signatures = () => {
           ref.current.readSignature();
         }
       } else {
-        showToast('No hay imagen de usuario', "success")
+        showToast('No hay imagen de usuario', "danger")
       }
 
     } catch (error) {
-      showToast('Revise la foto del usuario es obligatoria', "error")
+      showToast('Revise la foto del usuario es obligatoria', "danger")
 
     }
 
@@ -226,7 +226,7 @@ const Signatures = () => {
           ref={ref}
           onOK={(s) => handleOK(s)}
           onEmpty={() => {
-            showToast('La firma es obligatoria por favor insertela', "success")
+            showToast('La firma es obligatoria por favor insertela', "danger")
           }}
           descriptionText="Firme dentro del cuadro"
           webStyle={`.m-signature-pad--footer {display: none; }`}
