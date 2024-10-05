@@ -4,20 +4,18 @@ import SecondaryLayout from '@/src/layouts/SecondaryLayout';
 import { tw } from '@/lib';
 import { Avatar } from 'react-native-elements';
 import { colorpallet } from '@/src/color/color';
-import Possitive from '@/src/Icons/Possitive';
-import PossitivePlus from '@/src/Icons/Possitive+';
-import { getTime } from '@/lib/utils';
+
 import { useAppDispatch, useAppSelector } from '@/src/Store/hooks';
-import { setTIme } from '@/src/Store/time.store';
+
 import { RootState } from '@/src/Store';
 import { CustomButton as Buttons } from '@/src/components/Common/Button';
 import { navigates } from '@/RootNavigation';
 import { setScanneds } from '@/src/Store/access.store';
 import GetLocation from 'react-native-get-location';
 import AsistenciaQr from '@/src/Services/Qr.service';
-import { useRoute } from '@react-navigation/native';
+
 import { DataEmpleado, PayloadReadingAsistance, QrInterface } from '@/src/interfaces/QrInterface';
-import { useFieldControl } from '@/lib/Forms';
+
 import { useToast } from 'react-native-toast-notifications';
 import FontAwesome from 'react-native-vector-icons/FontAwesome';
 import moment from 'moment';
@@ -38,9 +36,8 @@ const Asistencia = () => {
     const [stateNumber, setStateNumber] = useState<number>(0)
     const toast = useToast();
 
-    const route = useRoute();
-    //@ts-ignore
-    const { id_employee } = route.params;
+    const { id_employee } = useAppSelector((state: RootState) => state.accessSlice);
+    
 
     const saveData = () => {
         dispatch(setScanneds({ scanned: true }));
@@ -54,7 +51,7 @@ const Asistencia = () => {
             timeout: 60000,
         });
         const payload: QrInterface = {
-            employee_number: id_employee as string,
+            employee_number: id_employee ? id_employee?.toString():``,
         };
         if (id_employee) {
             const response = (await AsistenciaQr.postEmployeeData(payload)).data;

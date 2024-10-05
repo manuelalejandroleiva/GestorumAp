@@ -43,6 +43,7 @@ export function Qrcode() {
   //@ts-ignore
   const { start, read } = route.params;
   const { height, width } = Dimensions.get('window');
+  const data = useAppSelector((state: RootState) => state.RouteSlice);
   const screenRatio = height / width;
   const [imagePadding, setImagePadding] = useState(0);
 
@@ -55,7 +56,7 @@ export function Qrcode() {
   const [isRatioSet, setIsRatioSet] = useState(false);
 
   const [scanned, setScanned] = useState(dataElement.scanned);
-  
+
 
   const checkPermissions = useCallback(async () => {
     const storedPermission = await AsyncStorage.getItem('cameraPermission');
@@ -220,15 +221,30 @@ export function Qrcode() {
   }
 
 
+  const handleGoBack = () => {
+    if (data.routes.length > 0) {
+      const currentRouteName = route.name;
+  
+      const index = data.routes.indexOf(currentRouteName);
+      const previousRoute = data.routes.indexOf("Asistencia");
+  
+      // Check if the current route and the previous route are valid
+      if (index > 0 && previousRoute > 0) {
+        const getRoute = data.routes[previousRoute];
+        dispatch(setScanneds({ active: false }));
+        navigates(getRoute, { read: false });
+      }
+    }
+  };
+
+
 
 
   const handleBarCodeScanned = ({ type, data }: { type: string; data: string }) => {
 
-    dispatch(setScanneds({ active: false }));
+    dispatch(setScanneds({ active: false, id_employee: data }));
     // console.log(data)
-    navigates('Asistencia', {
-      id_employee: data
-    });
+    navigates('Asistencia');
   };
 
   if (hasPermission === null) {
@@ -245,7 +261,7 @@ export function Qrcode() {
         employee_id: dataFacial && dataFacial?.idEmployee,
         ...faces[0]
       };
-      const response = await EmployeeService.addFaces(facial)
+      await EmployeeService.addFaces(facial)
 
       dispatch(setScanneds({ active: false }));
       navigates('Registro facial');
@@ -271,11 +287,8 @@ export function Qrcode() {
       {start == 'QR' ? dataElement.scanned ? (
         <View style={tw`flex-1 items-center justify-center`}>
           <View style={tw`w-full items-start  justify-start pb-4 px-2 `}>
-            <TouchableOpacity style={tw`flex items-center justify-center `} onPress={() => {
-              dispatch(setScanneds({ active: false }));
-              cameraref.current = null;
-              navigates('Inicio');
-            }}>
+            <TouchableOpacity style={tw`flex items-center justify-center `} onPress={() =>
+              handleGoBack()}>
               <ArrowBack color="black" />
             </TouchableOpacity>
           </View>
@@ -294,7 +307,7 @@ export function Qrcode() {
           {/* Contenedor para el botón "Cancelar" */}
 
         </View>
-      ) :null : start == 'Facial' ?
+      ) : null : start == 'Facial' ?
         dataElement.active ?
           <><CameraPhoto
             ref={refFrontCamera}
