@@ -223,17 +223,9 @@ export function Qrcode() {
 
   const handleGoBack = () => {
     if (data.routes.length > 0) {
-      const currentRouteName = route.name;
-  
-      const index = data.routes.indexOf(currentRouteName);
-      const previousRoute = data.routes.indexOf("Asistencia");
-  
-      // Check if the current route and the previous route are valid
-      if (index > 0 && previousRoute > 0) {
-        const getRoute = data.routes[previousRoute];
-        dispatch(setScanneds({ active: false }));
-        navigates(getRoute, { read: false });
-      }
+      dispatch(setScanneds({ active: false }));
+      navigates(read, { read: false });
+
     }
   };
 

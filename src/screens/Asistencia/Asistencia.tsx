@@ -41,7 +41,7 @@ const Asistencia = () => {
 
     const saveData = () => {
         dispatch(setScanneds({ scanned: true }));
-        navigates('code', { start: 'QR' });
+        navigates('code', { start: 'QR',read:'Asistencia' });
     };
 
     const geolocationAndDataEmployee = useCallback(async () => {

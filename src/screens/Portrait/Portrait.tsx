@@ -231,7 +231,7 @@ const Portrait = () => {
               onPress={() => {
                 dispatch(setScanneds({ scanned: true }));
                 openCloseModal(0);
-                navigates('code', { start: 'QR', read: true });
+                navigates('code', { start: 'QR', read: 'Inicio' });
               }}
             />
 
