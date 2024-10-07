@@ -24,6 +24,7 @@ type InfinityScrollProps<T> = {
   style?: StyleProp<ViewStyle>;
   contentContainerStyle?: StyleProp<ViewStyle>;
   showSpinner?: boolean;
+  horizontal?:boolean
   onRefreshs?: () => void;
 };
 
@@ -37,6 +38,7 @@ export const InfinityScroll = <T extends unknown>({
   contentContainerStyle,
   showsVerticalScrollIndicator = false,
   showSpinner = false,
+  horizontal,
   onRefreshs
 }: InfinityScrollProps<T>): JSX.Element => {
   const renderCell = ({
@@ -69,8 +71,7 @@ export const InfinityScroll = <T extends unknown>({
         keyExtractor={(_item, index) => String(index)}
         ItemSeparatorComponent={SeparatorComponent}
         ListFooterComponent={FooterComponent}
-        
-        
+        horizontal={horizontal}
         showsVerticalScrollIndicator={showsVerticalScrollIndicator}
         onEndReachedThreshold={0.1}
         refreshControl={
