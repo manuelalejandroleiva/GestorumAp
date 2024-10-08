@@ -170,7 +170,6 @@ const Portrait = () => {
                barStyle={tw`flex w-full`}
                xAxisLabelTextStyle={tw`text-white`}
                yAxisTextStyle={tw`text-white`}
-
                adjustToWidth
                barWidth={35}               
                
