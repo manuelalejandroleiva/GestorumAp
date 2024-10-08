@@ -162,12 +162,16 @@ const Portrait = () => {
 
           {!state ? (
            <View
-           style={tw`flex w-[346px] items-center justify-between max-h-[490px] bg-[${colorpallet.graphcolor}] rounded-lg mt-4 pb-4 shadow-md`}
+           style={tw`flex w-[346px] items-center justify-between max-h-[490px] bg-[${colorpallet.primary}] rounded-lg mt-4 pb-4 shadow-md`}
          >
            <View style={tw`flex-grow-1 w-full items-center justify-center pt-4`}>
              <BarChart
                data={pieData}
-               
+               barStyle={tw`flex w-full`}
+               xAxisLabelTextStyle={tw`text-white`}
+               yAxisTextStyle={tw`text-white`}
+
+               adjustToWidth
                barWidth={35}               
                
                

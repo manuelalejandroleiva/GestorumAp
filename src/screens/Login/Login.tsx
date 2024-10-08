@@ -55,6 +55,8 @@ export const Login = () => {
 
   const loginFunction = async () => {
 
+    
+
     const userPayload: AuthInput = {
       user: {
         email: userData.email.value,
@@ -151,7 +153,7 @@ export const Login = () => {
             <Buttons
               type='button'
               text='INICIAR SESIÓN'
-              onPress={loginFunction}
+              onPress={()=>loginFunction()}
             />
           </View>
 
