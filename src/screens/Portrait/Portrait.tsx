@@ -5,7 +5,7 @@ import { tw } from '@/lib';
 import { Avatar } from 'react-native-elements';
 import { colorpallet } from '@/src/color/color';
 import { ArrowFront } from '@/src/Icons/ButtonArrowFront';
-import { PieChart, BarChart } from 'react-native-gifted-charts';
+import {  BarChart } from 'react-native-gifted-charts';
 import { navigates } from '@/RootNavigation';
 import { useAppDispatch, useAppSelector } from '@/src/Store/hooks';
 import { setScanneds } from '@/src/Store/access.store';
@@ -167,10 +167,11 @@ const Portrait = () => {
            <View style={tw`flex-grow-1 w-full items-center justify-center pt-4`}>
              <BarChart
                data={pieData}
-               barStyle={tw`flex w-full`}
-               xAxisLabelTextStyle={tw`text-white`}
+               xAxisLabelTextStyle={tw`text-white`}               
                yAxisTextStyle={tw`text-white`}
                adjustToWidth
+               isAnimated
+               hideRules
                barWidth={35}               
                
                
