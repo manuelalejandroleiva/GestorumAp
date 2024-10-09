@@ -7,7 +7,7 @@ import { IncidentsDepartament } from "../interfaces/IncidentsDepartament";
 class IncidenciasService {
 
     async Incidents(): Promise<AxiosResponse<IncidentsInterface>> {
-        console.log((await AxiosHeaders.headersWithCredentials()))
+        
         try {
             const response = await ApiService.api2.get('/incidents_information', {
                 headers: (await AxiosHeaders.headersWithCredentials())

@@ -43,71 +43,55 @@ const Signatures = () => {
   const { height } = useWindowDimensions();
   const [dynamicHeight, setDinamicHeight] = useState<number>(height * 0.3);
 
-  // Calcula la altura deseada en base a la altura del dispositivo
-
-
-
-
   async function fetchImageAsBase64(url?: string): Promise<string | null> {
     try {
-      // Descargar la imagen
+     
       const response = await fetch(url ? url : ``);
-  
+
       if (!response.ok) {
-        
-        
-        return null; // Return null if there's an error fetching the image
+        return null; 
       }
-  
-      // Obtener el tipo de contenido
       const contentType = response.headers.get('Content-Type') || 'image/jpeg';
-  
-      // Leer la imagen como un blob
       const blob = await response.blob();
       const reader = new FileReader();
-  
       return new Promise<string | null>((resolve, reject) => {
         reader.onloadend = () => {
           const base64Image = reader.result as string;
-          // Asegurarse de que el tipo MIME en la cadena base64 es el correcto
+         
           resolve(base64Image.replace(/^data:application\/octet-stream/, `data:${contentType}`));
         };
         reader.onerror = (error) => {
-          
-          showToast('Error al procesar la imagen', 'error'); // Show a toast message for the error
-          resolve(null); // Resolve with null in case of a FileReader error
+
+          showToast('Error al procesar la imagen', 'error'); 
+          resolve(null);
         };
         reader.readAsDataURL(blob);
       });
     } catch (error) {
-      
+
       showToast('Error en la solicitud de imagen', 'error'); // Show a toast message for the error
-      return null; // Return null if there's a general error
+      return null; 
     }
   }
 
   async function convertLocalImageToBase64(fileUri: string): Promise<string | null> {
-    try {
-      // Leer el archivo como un string base64
+    try {     
       const base64String = await FileSystem.readAsStringAsync(fileUri, {
         encoding: FileSystem.EncodingType.Base64,
       });
-
-      // Puedes ajustar el tipo MIME según el tipo de imagen
-      const mimeType = 'image/jpeg'; // O 'image/png', etc.
+      const mimeType = 'image/jpeg';
       const base64Image = `data:${mimeType};base64,${base64String}`;
-
-      return base64Image; // Devolver la cadena base64
+      return base64Image; 
     } catch (error) {
       console.error('Error al convertir la imagen a base64:', error);
-      return null; // Devolver null en caso de error
+      return null; 
     }
   }
 
 
 
 
-  // Handle the base64 signature data
+  
   const handleOK = async (base64Signature?: string) => {
     // setSignature(base64Signature);
     try {
@@ -124,10 +108,9 @@ const Signatures = () => {
       }
       const request = (await FirmaServiceAction.postSignature(payloadSignature)).data
       if (request.success) {
-
         ref.current?.clearSignature();
         setState(false)
-        showToast(`${request.payload}`,'normal')
+        showToast(`${request.payload}`, 'normal')
         navigates('Enrolar empleados', {
           routes: true, read: true
         })
@@ -163,9 +146,9 @@ const Signatures = () => {
 
 
   const handleSavePress = () => {
-    
+
     try {
-      if (!data.picture?.includes("no-image") ) {
+      if (!data.picture?.includes("no-image")) {
         if (ref.current) {
           ref.current.readSignature();
         }
@@ -196,70 +179,70 @@ const Signatures = () => {
 
   return (
     <SecondaryLayout text='ASISTENCIA DE EMPLEADOS'>
-    {!state? <ScrollView showsVerticalScrollIndicator contentContainerStyle={tw` w-full flex-grow `}>
-      <View style={tw`flex w-[346px] bg-white rounded-lg shadow-lg items-center justify-between mt-4`}>
-        <View style={tw`flex items-center justify-center top-4`}>
-          <Avatar
-            size={20}
-            rounded
-            containerStyle={[tw`w-[114px] h-[114px]`, { zIndex: 15 }]}
-            source={{ uri: getImageSource() }}
+      {!state ? <ScrollView showsVerticalScrollIndicator contentContainerStyle={tw` w-full flex-grow `}>
+        <View style={tw`flex w-[346px] bg-white rounded-lg shadow-lg items-center justify-between mt-4`}>
+          <View style={tw`flex items-center justify-center top-4`}>
+            <Avatar
+              size={20}
+              rounded
+              containerStyle={[tw`w-[114px] h-[114px]`, { zIndex: 15 }]}
+              source={{ uri: getImageSource() }}
+            />
+          </View>
+
+          <TouchableOpacity style={[tw`flex w-full items-center justify-end bottom-4 left-8`, { zIndex: 18 }]}
+            onPress={() => {
+              dispatch(setScanneds({ scanned: true }));
+              navigates('code', { start: "Enrolar", read: undefined })
+            }}>
+            <Pencil />
+          </TouchableOpacity>
+
+          <View style={tw`flex flex-row items-center justify-around mb-4`}>
+            <Text style={tw`font-bold text-lg uppercase mx-1`}>{data.name}</Text>
+          </View>
+        </View>
+
+        <View style={[tw`flex w-[346px] h-[${Math.round(dynamicHeight)}px] max-h-[${Math.round(dynamicHeight)}px] bg-white rounded-lg shadow-lg items-start justify-start mt-4 px-2`, { zIndex: 1 }]}>
+          <Text style={tw`text-[#B9B9B9] text-lg`}>Ingresar firma dentro del recuadro</Text>
+          <Signature
+            ref={ref}
+            onOK={(s) => handleOK(s)}
+            onEmpty={() => {
+              showToast('La firma es obligatoria por favor insertela', "danger")
+            }}
+            descriptionText="Firme dentro del cuadro"
+            webStyle={`.m-signature-pad--footer {display: none; }`}
+            imageType="image/png"
+            style={{ zIndex: 10 }}
           />
+          <TouchableOpacity style={[tw`flex w-full items-end justify-end`, { zIndex: 18 }]} onPress={handleClear}>
+            <DestroyRed color="#FF5B57" />
+          </TouchableOpacity>
+
+          <View style={tw`flex w-full items-center justify-around`}>
+            <Text style={tw`text-black font-bold text-lg`}>Firme dentro del cuadro</Text>
+          </View>
         </View>
-  
-        <TouchableOpacity style={[tw`flex w-full items-center justify-end bottom-4 left-8`, { zIndex: 18 }]}
-          onPress={() => {
-            dispatch(setScanneds({ scanned: true }));
-            navigates('code', { start: "Enrolar", read: undefined })
-          }}>
-          <Pencil />
-        </TouchableOpacity>
-  
-        <View style={tw`flex flex-row items-center justify-around mb-4`}>
-          <Text style={tw`font-bold text-lg uppercase mx-1`}>{data.name}</Text>
-        </View>
-      </View>
-      
-      <View style={[tw`flex w-[346px] h-[${Math.round(dynamicHeight)}px] max-h-[${Math.round(dynamicHeight)}px] bg-white rounded-lg shadow-lg items-start justify-start mt-4 px-2`, { zIndex: 1 }]}>
-        <Text style={tw`text-[#B9B9B9] text-lg`}>Ingresar firma dentro del recuadro</Text>
-        <Signature
-          ref={ref}
-          onOK={(s) => handleOK(s)}
-          onEmpty={() => {
-            showToast('La firma es obligatoria por favor insertela', "danger")
-          }}
-          descriptionText="Firme dentro del cuadro"
-          webStyle={`.m-signature-pad--footer {display: none; }`}
-          imageType="image/png"
-          style={{ zIndex: 10 }}
+
+        <Buttons
+          color={colorpallet.green}
+          type='button'
+          text='Guardar'
+          style={tw`w-[346px] pt-4`}
+          onPress={handleSavePress}
         />
-        <TouchableOpacity style={[tw`flex w-full items-end justify-end`, { zIndex: 18 }]} onPress={handleClear}>
-          <DestroyRed color="#FF5B57" />
-        </TouchableOpacity>
-  
-        <View style={tw`flex w-full items-center justify-around`}>
-          <Text style={tw`text-black font-bold text-lg`}>Firme dentro del cuadro</Text>
-        </View>
-      </View>
-  
-      <Buttons
-        color={colorpallet.green}
-        type='button'
-        text='Guardar'
-        style={tw`w-[346px] pt-4`}
-        onPress={handleSavePress}
-      />
-    </ScrollView>:<View style={[tw`absolute inset-0 flex items-center justify-center`, { zIndex: 20 }]}>
-    <Avatar
-      size={15}
-      rounded
-      containerStyle={[tw`w-[150px] h-[150px]`, { zIndex: 25 }]}
-      source={require('@/assets/img/clockgestorum.gif')}
-    />
-  </View>}
-  
-    
-  </SecondaryLayout>
+      </ScrollView> : <View style={[tw`absolute inset-0 flex items-center justify-center`, { zIndex: 20 }]}>
+        <Avatar
+          size={15}
+          rounded
+          containerStyle={[tw`w-[150px] h-[150px]`, { zIndex: 25 }]}
+          source={require('@/assets/img/clockgestorum.gif')}
+        />
+      </View>}
+
+
+    </SecondaryLayout>
   );
 };
 
