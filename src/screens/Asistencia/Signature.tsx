@@ -21,6 +21,7 @@ import { setScanneds } from '@/src/Store/access.store';
 import { useRoute } from '@react-navigation/native';
 import FontAwesome from "react-native-vector-icons/FontAwesome";
 import { useToast } from 'react-native-toast-notifications';
+import { resetFacial } from '@/src/Store/facial.store';
 
 
 
@@ -111,6 +112,7 @@ const Signatures = () => {
         ref.current?.clearSignature();
         setState(false)
         showToast(`${request.payload}`, 'normal')
+        dispatch(resetFacial())
         navigates('Enrolar empleados', {
           routes: true, read: true
         })
@@ -193,7 +195,7 @@ const Signatures = () => {
           <TouchableOpacity style={[tw`flex w-full items-center justify-end bottom-4 left-8`, { zIndex: 18 }]}
             onPress={() => {
               dispatch(setScanneds({ scanned: true }));
-              navigates('code', { start: "Enrolar", read: undefined })
+              navigates('code', { start: "Enrolar", read: "Signature" })
             }}>
             <Pencil />
           </TouchableOpacity>

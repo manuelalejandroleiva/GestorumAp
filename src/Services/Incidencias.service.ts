@@ -1,7 +1,7 @@
 import { AxiosResponse } from "axios";
 import ApiService from "./api.service";
 import AxiosHeaders from "./axiosheaders.service";
-import { ProfitCenter, IncidentsInterface, PayloadIncidencias } from "../interfaces/IncidenciasInterface";
+import { ProfitCenter, IncidentsInterface, PayloadIncidencias, IncidenciasList, LastIncidenceId, IncidenciasLast, IncidenciasListData } from "../interfaces/IncidenciasInterface";
 import { IncidentsDepartament } from "../interfaces/IncidentsDepartament";
 
 class IncidenciasService {
@@ -53,6 +53,68 @@ class IncidenciasService {
 
         }
     }
+
+
+
+
+    async EmployeesGet(): Promise<AxiosResponse<IncidenciasList>> {
+
+        try {
+            //@ts-ignore
+            const response = await ApiService.api2.get('/employees_incidents', {
+                headers: (await AxiosHeaders.headersWithCredentials())
+                
+            });
+            return response;
+
+        } catch (error) {
+            
+            //@ts-ignore
+            throw new Error(error.message)
+
+        }
+    }
+
+
+    async EmployeesGetLastIncidence(data:LastIncidenceId): Promise<AxiosResponse<IncidenciasLast>> {
+
+        try {
+            //@ts-ignore
+            const response = await ApiService.api2.get('/last_incidents', {
+                headers: (await AxiosHeaders.headersWithCredentials()),
+                params:data
+                
+            });
+            return response;
+
+        } catch (error) {
+            
+            //@ts-ignore
+            throw new Error(error.message)
+
+        }
+    }
+
+
+    async EmployeesGetAllIncidence(): Promise<AxiosResponse<IncidenciasListData>> {
+
+        try {
+            //@ts-ignore
+            const response = await ApiService.api2.get('/incidents_list', {
+                headers: (await AxiosHeaders.headersWithCredentials()),
+               
+            });
+            return response;
+
+        } catch (error) {
+            
+            //@ts-ignore
+            throw new Error(error.message)
+
+        }
+    }
+    
+
 
 
 

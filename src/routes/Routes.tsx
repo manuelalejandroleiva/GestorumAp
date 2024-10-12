@@ -35,6 +35,9 @@ import { RootState } from '../Store';
 import { setRoute } from '../Store/Route.store';
 import { resetUser } from '../Store/user.store';
 import { navigates } from '@/RootNavigation';
+import IncidenciasModify from '../screens/Incidencias/IncidenciasModify';
+import IncidenciasAction from '../screens/Incidencias/IncidenciasAction';
+import IncidenciasFotografia from '../screens/Incidencias/IncidenciasFotografia';
 
 
 
@@ -156,9 +159,18 @@ const Routes = () => {
                     headerShown: false
                 }} />
 
-                <Drawer.Screen name="Incidencias" component={IncidenciasPrincipal}
+                <Drawer.Screen name="Consultar Incidencias" component={IncidenciasPrincipal}
                     listeners={{
-                        focus: () => handleSetRoute('Incidencias')
+                        focus: () => handleSetRoute('Consultar Incidencias')
+                    }}
+                    options={{
+                        headerShown: false
+                    }} />
+
+
+                <Drawer.Screen name="Modificar Incidencias" component={IncidenciasModify}
+                    listeners={{
+                        focus: () => handleSetRoute('Modificar Incidencias')
                     }}
                     options={{
                         headerShown: false
@@ -250,9 +262,33 @@ const Routes = () => {
                         drawerItemStyle: { display: 'none' }
 
                     }} />
+
+                <Drawer.Screen name="IncidenciasAction" component={IncidenciasAction}
+                    listeners={{
+                        focus: () => handleSetRoute('IncidenciasAction')
+                    }}
+                    options={{
+                        headerShown: false,
+                        drawerLabel: () => null, // Oculta el ítem en el drawer
+                        drawerItemStyle: { display: 'none' }
+
+                    }} />
+
                 <Drawer.Screen name="Incidenciass" component={Incidencias}
                     listeners={{
                         focus: () => handleSetRoute('Incidenciass')
+                    }}
+                    options={{
+                        headerShown: false,
+                        drawerLabel: () => null, // Oculta el ítem en el drawer
+                        drawerItemStyle: { display: 'none' }
+
+                    }} />
+
+
+                <Drawer.Screen name="IncidenciaFotografia" component={IncidenciasFotografia}
+                    listeners={{
+                        focus: () => handleSetRoute('IncidenciaFotografia')
                     }}
                     options={{
                         headerShown: false,

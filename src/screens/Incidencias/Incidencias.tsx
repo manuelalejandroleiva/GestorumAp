@@ -163,11 +163,11 @@ const Incidencias = () => {
 
                 />
             ) : (
-                <View style={tw`w-full items-center justify-center py-10`}>
+                <View style={tw`flex-1 w-full items-center justify-center py-10`}>
                     <Avatar
                         size={150}
                         rounded
-                        containerStyle={[tw`w-[250px] h-[250px] mx-4 `, { zIndex: 15 }]}
+                        containerStyle={[tw`w-[150px] h-[150px] mx-4 `, { zIndex: 15 }]}
                         source={require('@/assets/img/clockgestorum.gif')}
 
                     />

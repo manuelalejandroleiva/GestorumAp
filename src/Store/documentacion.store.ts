@@ -3,7 +3,9 @@ import { FacialInterface } from "./facial.store";
 
 type DocumentacionInfo = Pick<FacialInterface, 'idEmployee' | 'picture' | 'name'> & {
     namedocument?: string;
-    id?:number
+    id?:number,
+    incidenciaName?:string
+    counter:number
 };
 
 
@@ -12,7 +14,9 @@ const initialState: DocumentacionInfo = {
     idEmployee: "",
     picture: "",
     name: "",
-    namedocument: ""
+    namedocument: "",
+    incidenciaName:"",
+    counter:0
 
 };
 

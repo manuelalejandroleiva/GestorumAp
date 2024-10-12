@@ -178,7 +178,7 @@ const Enrolar = () => {
                     <Avatar
                         size={150}
                         rounded
-                        containerStyle={[tw`w-[250px] h-[250px] mx-4 `, { zIndex: 15 }]}
+                        containerStyle={[tw`w-[150px] h-[150px] mx-4 `, { zIndex: 15 }]}
                         source={require('@/assets/img/clockgestorum.gif')}
 
                     />
