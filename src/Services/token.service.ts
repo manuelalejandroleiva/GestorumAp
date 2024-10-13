@@ -25,7 +25,26 @@ class TokenService {
 
   async updateLocalAccessToken(token: TOkenData): Promise<void> {
     // Directly stringify the token object if it's already in the correct format
-    await SecureStore.setItemAsync('user', JSON.stringify(token));
+    
+    try {
+      // Obtener el token existente en AsyncStorage
+      const tokenstore = await AsyncStorage.getItem('user');
+  
+      // Si no hay token almacenado o el nuevo token es diferente, actualizarlo
+      if (!tokenstore || JSON.parse(tokenstore).token !== token.token) {
+        // Actualiza el token en AsyncStorage
+        await AsyncStorage.setItem('user', JSON.stringify(token));
+        console.log("Token actualizado y almacenado correctamente.");
+      } else {
+        await AsyncStorage.setItem('user', JSON.stringify(token));
+      }
+  
+      
+    } catch (error) {
+      console.error("Error al actualizar el token en AsyncStorage:", error);
+    }
+
+
   }
 
 
@@ -34,7 +53,24 @@ class TokenService {
 
 
   async setToken(user: TOkenData): Promise<void> {
-    await AsyncStorage.setItem('user', JSON.stringify(user));
+    try {
+      // Obtener el token existente en AsyncStorage
+      const tokenstore = await AsyncStorage.getItem('user');
+  
+      // Si no hay token almacenado o el nuevo token es diferente, actualizarlo
+      if (!tokenstore || JSON.parse(tokenstore).token !== user.token) {
+        // Actualiza el token en AsyncStorage
+        await AsyncStorage.setItem('user', JSON.stringify(user));
+        console.log("Token actualizado y almacenado correctamente.");
+      } else {
+        console.log("El token ya está actualizado.");
+      }
+  
+      
+    } catch (error) {
+      console.error("Error al actualizar el token en AsyncStorage:", error);
+    }
+
 
   }
 
