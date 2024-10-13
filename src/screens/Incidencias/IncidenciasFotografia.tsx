@@ -40,7 +40,7 @@ const IncidenciasFotografia = () => {
     const facialData = useAppSelector((state: RootState) => state.facialSlice);
 
     const toast = useToast()
-    
+
     const [stateManagement, setStateManagement] = useState([
         { appear: false },
 
@@ -106,40 +106,53 @@ const IncidenciasFotografia = () => {
 
 
     const saveData = async () => {
-        setState(true)
-        const token = await TokenService.getFullToken()
-        const base64 = imageUri ? await convertLocalImageToBase64(imageUri as string) : null
 
-        const payload: Payload = {
-            id: data.id as number,
-            incident_type_id: dataModal.incidencia.value.id as number,
-            observations: dataModal.observation.value,
-            user_id: token ? token.user?.id || 0 : 0,
-            key: encode(`http://${decode(token?.connect as string)}/`),
-            manifest_image: base64 ? base64 as string : ''
-        }
+        if (dataModal.incidencia.value.id) {
+            try {
 
+                setState(true)
+                const token = await TokenService.getFullToken()
+                const valueIncidencianotselected = arrayIncidencias?.find(s => s.name === data.name)?.id
+                const formData = new FormData();
+                //@ts-ignore
+                formData.append('id', data.id as number);
+                //@ts-ignore
+                formData.append('incident_type_id', valueIncidencianotselected);
+                formData.append('observations', dataModal.observation.value);
+                //@ts-ignore
+                formData.append('user_id', token ? token.user?.id || 0 : 0);
+                formData.append('key', encode(`http://${decode(token?.connect as string)}/`));
+                if (imageUri) {
+                    //@ts-ignore
+                    formData.append('manifest_image', {
+                        uri: imageUri,
+                        name: imageUri.split('/').pop(),
+                        type: 'image/jpeg',
+                    });
+                }
+                const request = (await FirmaService.modifyIncidence(formData)).data
+                if (request.success) {
+                    dispatch(resetFacial())
+                    dispatch(
+                        setDocumentacion({
+                            idEmployee: request.payload.incident.employee_id.toString(),
+                            counter: dataDocumentacion.counter + 1
+                        }))
+                    setState(false)
+                    navigates('IncidenciasAction')
+                } else {
+                    showToast(request.error, 'danger')
+                }
 
-        const request = (await FirmaService.modifyIncidence(payload)).data
-        if (request.success) {
-            dispatch(resetFacial())
-            if (dataDocumentacion) {
-                dispatch(
-                    setDocumentacion({
-                        idEmployee: request.payload.incident.employee_id.toString(),
-
-                        counter: dataDocumentacion.counter + 1
-                    }))
-
-
+            } catch (error) {
+                //@ts-ignore
+                showToast(error.message, "danger")
             }
-            setState(false)
-
-            navigates('IncidenciasAction')
-
         } else {
-            showToast(request.error, 'danger')
+            navigates('IncidenciasAction')
         }
+
+
 
 
     }

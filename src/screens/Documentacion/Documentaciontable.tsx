@@ -99,7 +99,8 @@ const Documentaciontable = () => {
                                         <TouchableOpacity style={tw`px-2`} onPress={() => {
                                             dispatch(setDocumentacion({
                                                 namedocument: s.name,
-                                                id: s.id
+                                                id: s.id,
+                                                counter:0
                                             }))
                                             navigates('DFotografias')
                                         }}>

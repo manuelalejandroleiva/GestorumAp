@@ -25,11 +25,11 @@ class FirmaServiceActions {
 
     }
 
-    async modifyIncidence(data:Payload):Promise<AxiosResponse<ModifyIncidentResponse>>{
+    async modifyIncidence(data:FormData):Promise<AxiosResponse<ModifyIncidentResponse>>{
         try {
             const api = await FirmaServices.getApi(); // Ensure you get the initialized API instance
             const response = await api.post(`/service/upload_manifest`,data,{
-                headers:await AxiosHeaders.headersWithCredentials(),
+                headers:await AxiosHeaders.headersWithCredentialsFile(),
                 validateStatus: (status) => {
                     return status >= 200 && status <= 500; // default
                   },
