@@ -38,21 +38,13 @@ export const Login = () => {
 
 
   const getUser = useCallback(async () => {
-    const token = await TokenService.getFullToken()
-    console.log(token?.connect)
-    if (token?.token) {
-      dispatch(setUser(token.user as User))
-      navigates('Inicio')
-    } else {
-      navigates('Login')
-    }
-
-  }, [])
-
+    const token = await TokenService.getFullToken();
+    token?.token ? (dispatch(setUser(token.user as User)), navigates('Inicio')) : navigates('Login');
+  }, []);
+  
   useEffect(() => {
-    getUser()
-
-  }, [getUser])
+    getUser();
+  }, [getUser]);
 
   const loginFunction = async () => {   
 
@@ -66,8 +58,9 @@ export const Login = () => {
     try {
 
       const executeQuery = (await AuthService.login(userPayload)).data;
+      const token = await TokenService.getFullToken()
       
-      if (executeQuery.data.user.connect ) {
+      if (token?.token) {
         await TokenService.updateLocalAccessToken({
           token: executeQuery.data.token as string,
           connect: executeQuery.data.user.connect as string,

@@ -76,10 +76,7 @@ const CustomDrawerContent = (props: any) => {
                     source={{ uri: `https://${data.photo}` }}
 
                 />
-                <TouchableOpacity style={[tw` flex w-full items-center justify-end bottom-10 left-6 `, { zIndex: 18 }]}>
-                    <Pencil />
-
-                </TouchableOpacity>
+                
                 <View style={tw`flex flex-row items-center justify-around `}>
                     <Text style={tw`font-bold text-lg uppercase mx-1 `}>Bienvenido: {data.fullname}</Text>
 

@@ -50,17 +50,14 @@ class ApiService {
       (res) => {
         return res;
       },
-      async (err) => {
-        const originalConfig = err.config;
-    
+      async (err) => {    
         // Verificar si la respuesta está disponible
         if (err.response) {
           const state = await NetInfo.fetch();
           if (state.isConnected) {
             if (err.response.status === 401 || err.response.status === 502) {
               // Redirigir al usuario a la página de login
-              navigates('Login');
-    
+              navigates('Login');    
               // Limpiar el token almacenado
               await TokenService.removeToken();
               Toast.show({
@@ -77,8 +74,7 @@ class ApiService {
         } else {
           // Si no hay respuesta, es un problema de red o conexión
           Alert.alert('Ocurrió un problema con la solicitud. Inténtelo de nuevo más tarde.');
-        }
-    
+        }    
         return Promise.reject(err);  // Salir del interceptor para cualquier otro error
       })
 
