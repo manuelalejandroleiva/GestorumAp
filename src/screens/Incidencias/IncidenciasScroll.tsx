@@ -34,15 +34,7 @@ interface DataEntrance {
 
 const IncidenciasScroll = () => {
   const data = useAppSelector((state: RootState) => state.IncidenciasDataSlice);
-  const [copyData, setCopyData] = useState<DataIncidencias[]>(data.dataIncidencias)
-
-
   const [domain, setDomain] = useState<string>()
-  const dispatch = useAppDispatch()
-  const searchData = useAppSelector((state: RootState) => state.IncidenciasListSlice);
-
-
-
   const registryAttendance = {
     registryData: useFieldControl<DataEntrance>({
       date: '',
@@ -130,11 +122,7 @@ const IncidenciasScroll = () => {
     return (
 
       <View style={tw`flex-grow-1 w-full items-center justify-between `}>
-
-
         {item.sub_department_crews.map((s, t: number) => {
-
-
           return (
 
             <><View key={t} style={tw`flex items-center flex-row justify-start px-4  w-[390px] h-[55px] bg-[${colorpallet.textprimary}] flex-wrap`}>
@@ -321,7 +309,7 @@ const IncidenciasScroll = () => {
     <SecondaryLayout text='Incidencias' >
       <View style={tw`flex w-full items-center justify-around`}>
         <InfinityScroll
-          data={copyData as DataIncidencias[]}
+          data={data.dataIncidencias as DataIncidencias[]}
           Component={renderItem} />
 
       </View>

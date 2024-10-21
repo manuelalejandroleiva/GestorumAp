@@ -7,13 +7,15 @@ export interface IncidenciaInterface {
     search?:string,
     empleadossearch?:string,
     documentaciono?:string,
+    incidenciaempleado?:string
 
 }
 
 const initialState: IncidenciaInterface = {
     search:"",
     empleadossearch:"",
-    documentaciono:""
+    documentaciono:"",
+    incidenciaempleado:""
 
 
 };

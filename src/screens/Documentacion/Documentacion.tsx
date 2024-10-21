@@ -34,7 +34,7 @@ const Documentacion = () => {
     setState(false)
   }, []);
 
- 
+
   const handleSearch = useCallback(() => {
     if (searchData.documentaciono && searchData.documentaciono) {
       const filteredIncidencias = dataStateCopy?.filter(x =>
@@ -63,7 +63,8 @@ const Documentacion = () => {
     dispatch(setDocumentacion({
       idEmployee: item.id.toString(),
       name: item.fullname,
-      picture: item.photo && item.photo
+      picture: item.photo && item.photo,
+      counter: 0
     }))
     navigates('DEmpleados')
   }
@@ -109,7 +110,7 @@ const Documentacion = () => {
 
 
   return (
-    <SecondaryLayout text='DICUMENTACIÓN DE EMPLEADOS'  trust>
+    <SecondaryLayout text='DICUMENTACIÓN DE EMPLEADOS' trust>
 
       {!state ? <InfinityScroll
         data={dataEmployee as EmployeeEnrolle[]}

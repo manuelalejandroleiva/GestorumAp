@@ -1,7 +1,8 @@
 import {  AxiosResponse } from "axios";
 import AxiosHeaders from "./axiosheaders.service";
 import FirmaServices from './Firma.service'
-import { PayloadSignature, ResponseSignature } from "../interfaces/EnrolleEmployeeInterface";
+import { Payload, PayloadSignature, ResponseSignature } from "../interfaces/EnrolleEmployeeInterface";
+import { ModifyIncidentResponse } from "../interfaces/IncidenciasInterface";
 
 class FirmaServiceActions {
 
@@ -22,6 +23,22 @@ class FirmaServiceActions {
 
         
 
+    }
+
+    async modifyIncidence(data:FormData):Promise<AxiosResponse<ModifyIncidentResponse>>{
+        try {
+            const api = await FirmaServices.getApi(); // Ensure you get the initialized API instance
+            const response = await api.post(`/service/upload_manifest`,data,{
+                headers:await AxiosHeaders.headersWithCredentialsFile(),
+                validateStatus: (status) => {
+                    return status >= 200 && status <= 500; // default
+                  },
+            })
+            return response;
+        } catch (error) {
+            //@ts-ignore
+            throw new Error(error.message)
+        }
     }
 }
 

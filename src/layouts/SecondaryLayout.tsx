@@ -23,10 +23,11 @@ interface Props {
     drop?: boolean,
     inputText?: boolean,
     trust?: boolean,
+    incidencia?:boolean
 
 }
 
-const SecondaryLayout = ({ children, text, drop = false, inputText = false, trust = false }: Props) => {
+const SecondaryLayout = ({ children, text, drop = false, inputText = false, trust = false,incidencia=false }: Props) => {
 
 
 
@@ -53,26 +54,24 @@ const SecondaryLayout = ({ children, text, drop = false, inputText = false, trus
         dispatch(setIncidenciaList({ documentaciono: e }))
     }
 
-    const handlegoBack = () => {
+    const searchEmpleadoIncidencia=(e:string)=>{
+        dispatch(setIncidenciaList({incidenciaempleado:e}))
 
+    }
+
+    const handlegoBack = () => {
         if (data.routes.length > 0) {
             const currentRouteName = route.name; // Assuming you have route.name available
-            if (currentRouteName !== 'Asistencia') {
-                const index = data.routes.indexOf(currentRouteName);
-                if (index !== -1 && index > 0) {
-                    const previousRoute = data.routes[index - 1]; // Get the previous route
-                    navigates(previousRoute, {
-                        read: false,
-                    });
+            const index = data.routes.indexOf(currentRouteName);
+            if (index !== -1 && index > 0) {
+                const previousRoute = data.routes[index - 1]; // Get the previous route
+                navigates(previousRoute, {
+                    read: false,
+                });
 
-                }
-
-            } else {
-                dispatch(resetScanneds());
-                navigates('Inicio', {
-                    read: false
-                })
             }
+
+
 
 
         }
@@ -87,7 +86,7 @@ const SecondaryLayout = ({ children, text, drop = false, inputText = false, trus
                 ]}
             >
                 <View style={tw`flex w-full flex-row items-center justify-around p-4`}>
-                    {route.name !== 'Inicio' && <TouchableOpacity style={tw`flex items-center`} onPress={handlegoBack}>
+                    {route.name !== 'Inicio' && <TouchableOpacity style={tw`flex items-center`} onPress={() => handlegoBack()}>
                         <ArrowBack />
                     </TouchableOpacity>}
 
@@ -129,7 +128,18 @@ const SecondaryLayout = ({ children, text, drop = false, inputText = false, trus
                                 />
                             </View>
 
-                        ) : null}
+                        ) : incidencia ? (
+                            <View style={tw`flex w-full  pt-4`}>
+                            <TextInput
+                                type='email'
+                                leftIcon={<Lupa color='#474A56' />}
+                                style={tw`w-full rounded border-2`}
+                                placeholder="Buscar Empleado"
+                                onChangeText={(e: string) => searchEmpleadoIncidencia(e)}
+                            />
+                        </View>
+
+                        ):null}
                     </View>
 
                     <TouchableOpacity style={tw`flex items-center`} onPress={() => toggleDrawers()}>

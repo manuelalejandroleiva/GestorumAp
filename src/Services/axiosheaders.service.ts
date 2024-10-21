@@ -33,6 +33,7 @@ const headerNormal = async () => {
 const headersWithCredentials = async () => {
   //Get token to Log In
   const token = await (TokenService.getFullToken());
+ 
   return {
     ...defaultHeaders,
     Authorization: `Bearer ${token?.token}`,

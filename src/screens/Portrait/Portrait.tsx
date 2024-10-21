@@ -1,11 +1,11 @@
 import { ActivityIndicator, Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
 import SecondaryLayout from '@/src/layouts/SecondaryLayout';
 import { tw } from '@/lib';
 import { Avatar } from 'react-native-elements';
 import { colorpallet } from '@/src/color/color';
 import { ArrowFront } from '@/src/Icons/ButtonArrowFront';
-import { PieChart } from 'react-native-gifted-charts';
+import {  BarChart } from 'react-native-gifted-charts';
 import { navigates } from '@/RootNavigation';
 import { useAppDispatch, useAppSelector } from '@/src/Store/hooks';
 import { setScanneds } from '@/src/Store/access.store';
@@ -21,8 +21,9 @@ import { groupItems } from '@/src/data/group';
 
 interface PieDataItem {
   value: number;
-  color: string;
-  text: string;
+  label: string;
+  topLabelComponent: () => ReactNode
+  frontColor: string;
 }
 
 const Portrait = () => {
@@ -37,6 +38,9 @@ const Portrait = () => {
     { appear: false },
   ]);
 
+
+ 
+
   const openCloseModal = (id: number) => {
     setStateManagement(prevState =>
       prevState.map((item, index) =>
@@ -46,7 +50,7 @@ const Portrait = () => {
   };
 
   const [pieData, setPieData] = useState<PieDataItem[]>([]);
-  const [leyend, setLeyend] = useState<any[]>([]);
+
 
   const error = useCallback(() => {
     if (facialData.error === 0) {
@@ -93,17 +97,20 @@ const Portrait = () => {
 
       const pieData = Object.entries(result).map(([name, total], index) => ({
         value: total as number,
-        color: colors[index % colors.length],
-        text: total && total.toString(),
+        label: name.toString(),
+        topLabelComponent: () =>
+        (
+          <Text style={{ color: 'white', fontSize: 18, marginTop: 16}}>{total as number}</Text>
+        ),
+        frontColor: colors[index % colors.length]
+
+       
       }));
 
-      const incidencias = Object.entries(result).map(([name], index) => ({
-        color: colors[index % colors.length],
-        name: name.toString(),
-      }));
+
 
       setPieData(pieData as PieDataItem[]);
-      setLeyend(incidencias);
+
     } catch (error) {
       console.error('Error fetching data:', error);
     } finally {
@@ -115,7 +122,7 @@ const Portrait = () => {
     error();
     getData();
   }, [facialData.error]);
-  
+
 
   return (
     <SecondaryLayout text="INICIO">
@@ -154,49 +161,38 @@ const Portrait = () => {
           </View>
 
           {!state ? (
-            <View
-              style={tw`flex w-[346px] items-center justify-between max-h-[490px] bg-[${colorpallet.graphcolor}] rounded-lg mt-4 pb-4 shadow-md`}
-            >
-              <PieChart
-                donut
-                showText
-                textColor="white"
-                radius={80}
-                textSize={15}
-                focusOnPress
-                showValuesAsLabels
-                textBackgroundRadius={15}
-                data={pieData}
-              />
-              <View style={tw`flex w-full flex-row ml-2 items-center justify-between`}>
-                <View style={tw`flex items-start justify-around w-[300px] mx-2`}>
-
-
-                  {groupItems(leyend, 6).map((group, groupIndex) => (
-                    <View key={groupIndex} style={tw`flex flex-row justify-between w-full flex-wrap`}>
-                      {group.map((s: any, index: number) => (
-                        <View key={index} style={tw`flex flex-row mx-2`}>
-                          <View style={[tw`w-[12px] h-[9px] bg-[${s.color}]`, { marginTop: 4 }]} />
-                          <Text style={tw`text-white font-semibold`}>{s.name}</Text>
-                        </View>
-                      ))}
-                    </View>
-                  ))}
-                </View>
-                <TouchableOpacity
-                  style={tw`flex items-end justify-between mt-8 pr-4 pt-4`}
-                  onPress={() => navigates('Incidenciass')}
-                >
-                  <ArrowFront background={colorpallet.textprimary} color={colorpallet.graphcolor} />
-                </TouchableOpacity>
-              </View>
-            </View>
+           <View
+           style={tw`flex w-[346px] items-center justify-between max-h-[490px] bg-[${colorpallet.primary}] rounded-lg mt-4 pb-4 shadow-md`}
+         >
+           <View style={tw`flex-grow-1 w-full items-center justify-center pt-4`}>
+             <BarChart
+               data={pieData}
+               xAxisLabelTextStyle={tw`text-white`}               
+               yAxisTextStyle={tw`text-white`}
+               adjustToWidth
+               isAnimated
+               hideRules
+               barWidth={35}               
+               
+               
+             />
+           </View>
+         
+           <View style={tw`flex w-full flex-row ml-2 items-end justify-end`}>
+             <TouchableOpacity
+               style={tw`flex items-end justify-between pt-2 pr-4`}
+               onPress={() => navigates('Incidenciass')}
+             >
+               <ArrowFront background={colorpallet.textprimary} color={colorpallet.graphcolor} />
+             </TouchableOpacity>
+           </View>
+         </View>
           ) : (
             <View style={tw`w-full items-center justify-center py-10`}>
               <Avatar
                 size={150}
                 rounded
-                containerStyle={[tw`w-[250px] h-[250px] mx-4 `, { zIndex: 15 }]}
+                containerStyle={[tw`w-[150px] h-[150px] mx-4 `, { zIndex: 15 }]}
                 source={require('@/assets/img/clockgestorum.gif')}
               />
             </View>

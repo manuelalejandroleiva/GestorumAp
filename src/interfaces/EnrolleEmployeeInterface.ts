@@ -24,3 +24,13 @@ export interface ResponseSignature{
     payload:string,
     success:boolean
 }
+
+
+export interface Payload {
+    id: number,
+    incident_type_id: number,
+    observations: string,
+    user_id: number,
+    key: string,
+    manifest_image:string
+}

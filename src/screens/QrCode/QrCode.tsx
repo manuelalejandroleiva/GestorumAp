@@ -20,7 +20,7 @@ import { FacialData, FacialDataWrapper, PickFacialWrapper, RegistrarAttendance }
 import EmployeeService from '@/src/Services/Employee.serviice';
 import { CustomButton as Buttons } from '@/src/components/Common/Button'
 import eventBus from "@/EventBus";
-import { setFacial } from "@/src/Store/facial.store";
+import { resetFacial, setFacial } from "@/src/Store/facial.store";
 import { colorpallet } from "@/src/color/color";
 import { useToast } from "react-native-toast-notifications";
 import FontAwesome from "react-native-vector-icons/FontAwesome";
@@ -206,9 +206,10 @@ export function Qrcode() {
           picture: newImagePath
         }))
         dispatch(setScanneds({ active: false }))
-        navigates('Signature', {
-          read: true
-        });
+        
+        navigates(read,{
+          read:true
+        } );
 
       } catch (error) {
 
@@ -271,7 +272,7 @@ export function Qrcode() {
     }
     setDetected(false)
   };
-
+  
 
 
   return (
@@ -331,7 +332,7 @@ export function Qrcode() {
                   navigates('Inicio')
                 }} />
             </View></>
-          : null : start == 'Enrolar' || start ? <><CameraPhoto
+          : null : start == 'Enrolar' || start || start=='IncidenciasFotografia' ? <><CameraPhoto
             ref={refFrontCamera2}
             // // onCameraReady={setCameraReady}
             style={[tw`flex w-full h-[60%] bg-black `]}
@@ -362,7 +363,7 @@ export function Qrcode() {
                   type='square'
                   text='Capturar'
                   style={tw`w-[150px]`}
-                  onPress={() => start === 'Enrolar' ? takeSelfie() : start ? takePictures() : null} />
+                  onPress={() => start === 'Enrolar' || start ==='IncidenciasFotografia' ? takeSelfie() : start ? takePictures() : null} />
 
 
                 <Buttons
@@ -376,9 +377,7 @@ export function Qrcode() {
                       ...dataFacial,
 
                     }))
-                    navigates(start === 'Enrolar' ? 'Signature' : start ? 'DFotografias' : '', {
-                      read: true
-                    });
+                    navigates(read);
                   }} />
               </View>
 

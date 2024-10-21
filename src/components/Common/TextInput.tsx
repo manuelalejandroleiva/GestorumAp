@@ -20,6 +20,8 @@ const TextInput = (
   props: InputProps & {
     padding?: boolean;
     clearable?: boolean;
+    multiline?:boolean
+    scrollenable?:boolean
     clear?: () => void;
     type?: "email" | "number" | "letters" | "lettersdots" | "extension" | "user" | "date";
     align?: "center";
@@ -119,6 +121,7 @@ const TextInput = (
 
   const onChangeText = (e: string) => {
     let _value = e;
+    const lines = _value.split('\n');
     switch (props.type) {
       case "email":
         _value = _value.toLowerCase();
@@ -131,6 +134,7 @@ const TextInput = (
         }) : numericValue.toString()
         break;
       case "letters":
+
         _value = [..._value].filter((e) => e.match(/[a-zA-Z\s]/)).join("");
         break;
       case "extension":
@@ -146,8 +150,11 @@ const TextInput = (
       default:
         break;
     }
-    setInnerValue(_value);
-    props.onChangeText && props.onChangeText(_value);
+    
+      setInnerValue(_value);
+      props.onChangeText && props.onChangeText(_value);
+    
+    
   };
 
   const appendIcon = (
@@ -174,6 +181,8 @@ const TextInput = (
           errorMessage: undefined,
         }}
         value={innerValue}
+        multiline={props.multiline}
+        
         //@ts-ignore
         ref={inputRef}
         autoCompleteType={undefined}
