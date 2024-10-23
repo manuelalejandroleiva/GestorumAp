@@ -8,12 +8,33 @@ import { FacialDataWrapper, LocationInterfaces, MessagePost, PickFacialWrapper, 
 class EmployeeService {
     async getEmployees(): Promise<AxiosResponse<ResponseData>> {
         // Make the API call and wait for the response
-        const response = await ApiService.api2.get<ResponseData>('/facial/employees', {
-            headers: (await AxiosHeaders.headersWithCredentials())
-        });
-
-        // Return the response
-        return response;
+        try {
+            const response = await ApiService.api2.get<ResponseData>('/facial/employees', {
+                headers: (await AxiosHeaders.headersWithCredentials()),
+                validateStatus: (status) => {
+                    return status >= 200 && status <= 500; // default
+                  },
+            });
+    
+            // Return the response
+            return response;
+            
+        } catch (error) {
+            return {
+                data: {
+                    success: false,
+                    message: "Error al obtener la lista de empleados.",
+                    employees: [], // Valor por defecto
+                },
+                status: 500, // O el código de error adecuado
+                statusText: "Internal Server Error",
+                headers: {},
+                config: {},
+            } as unknown as AxiosResponse<ResponseData>;
+            
+            
+        }
+        
     }
     // Post the facial recognition
     async addFaces(facial: FacialDataWrapper): Promise<AxiosResponse<MessagePost>> {

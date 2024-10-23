@@ -22,5 +22,6 @@ export interface ResponseData {
         with_facial: Employee[];
         without_facial: Employee[];
     };
+    error:string
 }
 

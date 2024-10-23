@@ -45,6 +45,7 @@ import IncidenciasFotografia from '../screens/Incidencias/IncidenciasFotografia'
 
 
 
+
 const CustomDrawerContent = (props: any) => {
 
     const data = useAppSelector((state: RootState) => state.userSlice);
@@ -76,7 +77,7 @@ const CustomDrawerContent = (props: any) => {
                     source={{ uri: `https://${data.photo}` }}
 
                 />
-                
+
                 <View style={tw`flex flex-row items-center justify-around `}>
                     <Text style={tw`font-bold text-lg uppercase mx-1 `}>Bienvenido: {data.fullname}</Text>
 
@@ -204,13 +205,13 @@ const Routes = () => {
 
                     }} />
 
-                {/* <Drawer.Screen name="Registro facial" component={Facial}
+                <Drawer.Screen name="Registro facial" component={Facial}
                     listeners={{
                         focus: () => handleSetRoute('Registro facial')
                     }}
                     options={{
                         headerShown: false
-                    }} /> */}
+                    }} />
                 <Drawer.Screen name="Login" component={Login} options={{
                     headerShown: false,
                     drawerLabel: () => null, // Oculta el ítem en el drawer
@@ -315,6 +316,9 @@ const Routes = () => {
                         drawerItemStyle: { display: 'none' }
 
                     }} />
+
+
+              
 
 
             </Drawer.Navigator>

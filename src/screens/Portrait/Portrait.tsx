@@ -218,12 +218,24 @@ const Portrait = () => {
             <Text style={tw`font-semibold text-lg`}>Selecciona el método de registro para la incidencia</Text>
           </View>
           <View style={tw`flex w-[340px] h-[140px] items-center justify-around`}>
-            {/* <Buttons title="FACIAL" appearance="rounded" background={colorpallet.primary} /> */}
+
+          <Buttons
+              color={colorpallet.textprimary}
+              type="button"
+              text="Facial"
+              style={tw`w-[350px] `}
+              onPress={() => {
+                dispatch(setScanneds({ scanned: true }));
+                openCloseModal(0);
+                navigates('code', {  read: 'Inicio' });
+              }}
+            />
+            
             <Buttons
               color={colorpallet.blue}
               type="button"
               text="CÓDIGO QR"
-              style={tw`w-[350px] `}
+              style={tw`w-[350px] bottom-4 `}
               onPress={() => {
                 dispatch(setScanneds({ scanned: true }));
                 openCloseModal(0);

@@ -14,35 +14,96 @@ import { Employee } from '@/src/interfaces/EmployeeInterface';
 import { useAppDispatch, useAppSelector } from '@/src/Store/hooks';
 import { FacialInterface, setFacial } from '@/src/Store/facial.store';
 import { RootState } from '@/src/Store';
+import FontAwesome from 'react-native-vector-icons/FontAwesome';
+import { useToast } from 'react-native-toast-notifications';
+import EnrolarService from '@/src/Services/EnrolleEmployee.service';
+import { EmployeeEnrolle } from '@/src/interfaces/EnrolleEmployeeInterface';
+import { useRoute } from '@react-navigation/native';
 
 const Facial = () => {
-    const dispatch = useAppDispatch();
-    const [rollState, setRollState] = useState<boolean>(false);
-    const [dataStateCopy, setDataStateCopy] = useState<Employee[]>([]);
-    const datas = useAppSelector((state: RootState) => state.accessSlice);
+    const route = useRoute()
+    //@ts-ignore
 
-    const fetchEmployee = useCallback(async () => {
+
+
+    const [rollState, setRollState] = useState<boolean>(false);
+    const [state, setState] = useState<boolean>(false)
+    const searchData = useAppSelector((state: RootState) => state.IncidenciasListSlice);
+    const dispatch = useAppDispatch();
+    const toast = useToast()
+    const [employeeEnrolled, setEmployeeEnrolled] = useState<EmployeeEnrolle[]>([]);
+    const [dataStateCopy, setDataStateCopy] = useState<EmployeeEnrolle[]>([]);
+    const [dataCopy, setDataCopy] = useState<EmployeeEnrolle[]>([]);
+
+    const getEmployeeEnrolled = useCallback(async () => {
         try {
-            const response = await EmployeeService.getEmployees();
-            const { data } = response.data;
-            setDataStateCopy(rollState ? data.with_facial : data.without_facial);
+            setState(true)
+            const response = await EnrolarService.getEnrolleEmployees();
+            const data = response.data.data;
+
+            // Filtrar según rollState
+            const filteredEmployees = !rollState
+                ? data.filter(x => !x.has_enrolled) // Mostrar solo no inscritos cuando rollState es false
+                : data.filter(x => x.has_enrolled); // Mostrar solo inscritos cuando rollState es true
+
+            setEmployeeEnrolled(filteredEmployees);
+            setDataStateCopy(filteredEmployees); // Copiar la lista filtrada en dataStateCopy
+            setDataCopy(data); // Mantener una copia del conjunto completo de datos
+            setState(false)
         } catch (error) {
             console.error('Error fetching employees:', error);
         }
-    }, [rollState]);
+    }, [rollState, route]);
+
+    const handleSearch = useCallback(() => {
+        if (searchData.empleadossearch && searchData.empleadossearch.length>0) {
+            const filteredIncidencias = dataCopy.filter(x =>
+                //@ts-ignore
+                x.fullname.toLowerCase().includes(searchData.empleadossearch.toLowerCase())
+            );
+            setDataStateCopy(filteredIncidencias);
+        } else {
+            const filteredEmployees = !rollState
+            ? dataCopy.filter(x => !x.has_enrolled) // Mostrar solo no inscritos cuando rollState es false
+            : dataCopy.filter(x => x.has_enrolled); // Mostrar solo inscritos cuando rollState es true
+
+            setDataStateCopy([...filteredEmployees])
+        }
+    }, [searchData.empleadossearch]);
+
+
+
 
     useEffect(() => {
-        fetchEmployee();
-    }, [fetchEmployee, datas.active]);
+        getEmployeeEnrolled();
+    }, [getEmployeeEnrolled]);
+
+    useEffect(() => {
+        handleSearch();
+    }, [handleSearch]);
+
+
+    const showToast = (msg: string, type: string) => {
+        toast.show(msg, {
+            placement: "bottom",
+            type: type,
+            duration: 3000,
+            successColor: colorpallet.red,
+            successIcon: <FontAwesome name="check" size={18} color={"white"} />,
+        });
+    };
+
 
     const FilterRolState = useCallback(() => {
         const filteredData = rollState
-            ? dataStateCopy.filter(x => !x.facial)
-            : dataStateCopy.filter(x => x.facial);
+            ? dataStateCopy.filter(x => !x.has_enrolled)
+            : dataStateCopy.filter(x => x.has_enrolled);
 
         setDataStateCopy(filteredData);
         setRollState(prev => !prev);
     }, [rollState, dataStateCopy]);
+
+
 
     const dispatchDatafacial = useCallback(async (item: Employee) => {
         dispatch(setFacial({
@@ -53,10 +114,14 @@ const Facial = () => {
         navigates('FacialCamera');
     }, [dispatch]);
 
+
+
+
+
     const EmployeeItem = ({ item }: { item: Employee }) => (
         <TouchableOpacity
             style={tw`flex w-[368px] h-[80px] bg-white rounded-lg items-center justify-around mt-4 shadow-lg`}
-            onPress={() => dispatchDatafacial(item)}
+            onPress={()=>dispatchDatafacial(item)}
         >
             <View style={tw`flex w-full items-start flex-row justify-around pt-2`}>
                 <Avatar
@@ -80,7 +145,7 @@ const Facial = () => {
     const FilterButton = () => (
         <TouchableOpacity
             style={tw`flex flex-row w-full items-center justify-center bg-[${!rollState ? colorpallet.redRoll : colorpallet.green}]`}
-            onPress={FilterRolState}
+            onPress={()=>FilterRolState()}
         >
             {rollState && (
                 <View style={tw`flex items-end justify-end`}>

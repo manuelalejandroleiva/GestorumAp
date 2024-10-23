@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
-import { Text, View, StyleSheet, TouchableOpacity, Platform, Dimensions } from "react-native";
+import { Text, View, StyleSheet, TouchableOpacity, Platform, Dimensions, Image } from "react-native";
 
 import { Camera, Camera as CameraPhoto, CameraType } from "expo-camera/legacy";
 import * as FaceDetector from "expo-face-detector";
@@ -38,14 +38,17 @@ export function Qrcode() {
   const refFrontCamera = useRef<CameraPhoto | null>(null)
   const [detected, setDetected] = useState<boolean>(false)
   const [facecamera, setFaceCamera] = useState<boolean>(false)
+  const [dataFaces, setDataFaces] = useState([])
+  const [detecting, setDetecting] = useState(true);
+  const [facesCount, setFacesCount] = useState(0);
+  const [numberofTimes, setNumberofTimes] = useState<number>(5)
   const route = useRoute();
   const toast = useToast()
   //@ts-ignore
   const { start, read } = route.params;
-  const { height, width } = Dimensions.get('window');
+  
   const data = useAppSelector((state: RootState) => state.RouteSlice);
-  const screenRatio = height / width;
-  const [imagePadding, setImagePadding] = useState(0);
+ 
 
   const [imageArray, setImageArray] = useState<string[]>([]);
   const dispatch = useAppDispatch();
@@ -53,7 +56,7 @@ export function Qrcode() {
   const dataFacial = useAppSelector((state: RootState) => state.facialSlice);
   const [ratio, setRatio] = useState('4:3');  // default is 4:3
   const dataPicture = useAppSelector((state: RootState) => state.pictureSlice);
-  const [isRatioSet, setIsRatioSet] = useState(false);
+  
 
   const [scanned, setScanned] = useState(dataElement.scanned);
 
@@ -88,54 +91,6 @@ export function Qrcode() {
   );
 
 
-  const prepareRatio = async () => {
-    let desiredRatio = '4:3';  // Start with the system default
-    // This issue only affects Android
-    if (Platform.OS === 'android') {
-      //@ts-ignore
-      const ratios = await refFrontCamera2.current.getSupportedRatiosAsync();
-
-      // Calculate the width/height of each of the supported camera ratios
-      // These width/height are measured in landscape mode
-      // find the ratio that is closest to the screen ratio without going over
-      let distances = {};
-      let realRatios = {};
-      let minDistance = null;
-      for (const ratio of ratios) {
-        const parts = ratio.split(':');
-        const realRatio = parseInt(parts[0]) / parseInt(parts[1]);
-        //@ts-ignore
-        realRatios[ratio] = realRatio;
-        // ratio can't be taller than screen, so we don't want an abs()
-        const distance = screenRatio - realRatio;
-        //@ts-ignore
-        distances[ratio] = distance;
-        if (minDistance == null) {
-          minDistance = ratio;
-        } else {
-          //@ts-ignore
-          if (distance >= 0 && distance < distances[minDistance]) {
-            minDistance = ratio;
-          }
-        }
-      }
-      // set the best match
-      //@ts-ignore
-      desiredRatio = minDistance;
-      //  calculate the difference between the camera width and the screen height
-      //@ts-ignore
-      const remainder = Math.floor(
-        //@ts-ignore
-        (height - realRatios[desiredRatio] * width) / 2
-      );
-      // set the preview padding and preview ratio
-      setImagePadding(remainder);
-      setRatio(desiredRatio);
-      // Set a flag so we don't do this 
-      // calculation each time the screen refreshes
-      setIsRatioSet(true);
-    }
-  };
 
 
 
@@ -148,11 +103,6 @@ export function Qrcode() {
   }
 
 
-  const setCameraReady = async () => {
-    if (isRatioSet) {
-      await prepareRatio();
-    }
-  };
 
 
   const takePictures = async () => {
@@ -206,10 +156,10 @@ export function Qrcode() {
           picture: newImagePath
         }))
         dispatch(setScanneds({ active: false }))
-        
-        navigates(read,{
-          read:true
-        } );
+
+        navigates(read, {
+          read: true
+        });
 
       } catch (error) {
 
@@ -247,32 +197,36 @@ export function Qrcode() {
     return <Text>No access to camera</Text>;
   }
 
-  const handlefaceDetected = async ({ faces }: { faces: any[] }) => {
-
-    if (faces.length && !read && detected) {
-      const facial: FacialDataWrapper = {
-        employee_id: dataFacial && dataFacial?.idEmployee,
-        ...faces[0]
-      };
-      await EmployeeService.addFaces(facial)
-
-      dispatch(setScanneds({ active: false }));
-      navigates('Registro facial');
-    } else if (faces.length && read && detected) {
-
-      const facial: PickFacialWrapper = {
-        ...faces[0]
-      };
-
-      // const response = (await EmployeeService.readFaces(facial)).data
-
-      // dispatch(setFacial({ error: response.success ? 0 : 1 }))
-      dispatch(setScanneds({ active: false }));
-      navigates('Asistencia');
-    }
-    setDetected(false)
-  };
   
+
+  const handlefaceDetected = async ({ faces }: { faces: any[] }) => {
+    if (faces.length) {
+        const facedetected = faces.reduce((acc, face) => {
+            if (acc.length < numberofTimes) {
+                acc.push(face);
+            }
+            return acc;
+        }, []);
+
+        // Aquí asumimos que ya hay caras en el estado y las combinamos
+        //@ts-ignore
+        setDataFaces(prevData => [...prevData, ...facedetected]);
+        setFacesCount(prevCount => {
+          const newCount = prevCount + facedetected.length;
+          if (newCount >= numberofTimes) {
+              setDetecting(false); // Detener la detección
+          }
+          return newCount;
+      });
+
+    }
+};
+
+
+  console.log(dataFaces)
+
+
+
 
 
   return (
@@ -302,37 +256,78 @@ export function Qrcode() {
         </View>
       ) : null : start == 'Facial' ?
         dataElement.active ?
-          <><CameraPhoto
-            ref={refFrontCamera}
-            style={[tw`flex w-full h-[60%] bg-black `]}
-            type={CameraType.front}
-            onFacesDetected={handlefaceDetected}
-            faceDetectorSettings={{
-              mode: FaceDetector.FaceDetectorMode.accurate,
-              detectLandmarks: FaceDetector.FaceDetectorLandmarks.all,
-              runClassifications: FaceDetector.FaceDetectorClassifications.all,
-              minDetectionInterval: 5000, // 5 segundos en milisegundos
-              tracking: true,
-            }} /><View style={tw`flex w-full flex-row items-center justify-around pt-8 `}>
-              <Buttons
-                color={colorpallet.blue}
-                type='square'
-                text='Capturar'
-                style={tw`w-[150px]`}
-                onPress={() => setDetected(true)} />
-              <Buttons
-                color={colorpallet.graphcolor}
-                type='square'
-                text='Cancelar'
+          <View style={tw`flex-1 w-full items-center justify-around`}>
 
-                style={tw`w-[150px]`}
-                onPress={() => {
-                  dispatch(setScanneds({ active: false }))
-                  refFrontCamera2.current = null;
-                  navigates('Inicio')
-                }} />
-            </View></>
-          : null : start == 'Enrolar' || start || start=='IncidenciasFotografia' ? <><CameraPhoto
+            <View style={tw`flex w-full items-center justify-center pt-4`}>
+              <Text style={tw`font-semibold text-lg text-center mb-2 `}>Centra tu rostro en el óvalo</Text>
+            </View>
+
+
+            <View style={[tw`flex w-full items-center justify-center`, {
+              height: 474,
+              width: 346,
+              borderRadius: 300,
+              alignItems: "center",
+              justifyContent: 'center',
+              overflow: 'hidden',
+              position: 'relative', // Enable absolute positioning for children
+            }]}>
+
+              {/* Image positioned behind the camera */}
+              <Image
+                source={require('@/assets/img/bigellipse.png')}
+                style={{
+                  position: 'absolute', // Position it absolutely
+                  top: 0,
+                  left: 0,
+                  height: '100%', // Match the container height
+                  width: '100%', // Match the container width
+                  borderRadius: 300, // Match the container's border radius
+                  zIndex: 1, // Ensure it's behind the camera
+                }}
+              />
+
+              {/* Camera component */}
+              <CameraPhoto
+                ref={refFrontCamera}
+                style={{
+                  height: 474,
+                  width: 346,
+                  borderRadius: 300,
+                  zIndex: 2, // Ensure it's above the image
+                }}
+                type={CameraType.front}
+                onFacesDetected={detecting ? handlefaceDetected:undefined}
+                faceDetectorSettings={{
+                  mode: FaceDetector.FaceDetectorMode.accurate,
+                  detectLandmarks: FaceDetector.FaceDetectorLandmarks.all,
+                  runClassifications: FaceDetector.FaceDetectorClassifications.all,
+                  minDetectionInterval: 5000, // 5 seconds in milliseconds
+                  tracking: true,
+                }}
+              />
+
+            </View>
+
+            <View style={[tw`relative inset-x-0  w-full items-center justify-end  `]}>
+              <Buttons
+                type='button'
+                text='Guardar'
+                color={colorpallet.green}
+                style={tw`w-[323px] h-[21px] bottom-8`}
+
+              />
+              <Buttons
+                type='button'
+                text='Reintentar'
+                color={colorpallet.textprimary}
+                style={tw`w-[323px] h-[21px]`}
+
+              />
+            </View>
+          </View>
+
+          : null : start == 'Enrolar' || start || start == 'IncidenciasFotografia' ? <><CameraPhoto
             ref={refFrontCamera2}
             // // onCameraReady={setCameraReady}
             style={[tw`flex w-full h-[60%] bg-black `]}
@@ -363,7 +358,7 @@ export function Qrcode() {
                   type='square'
                   text='Capturar'
                   style={tw`w-[150px]`}
-                  onPress={() => start === 'Enrolar' || start ==='IncidenciasFotografia' ? takeSelfie() : start ? takePictures() : null} />
+                  onPress={() => start === 'Enrolar' || start === 'IncidenciasFotografia' ? takeSelfie() : start ? takePictures() : null} />
 
 
                 <Buttons
@@ -399,13 +394,24 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     flexDirection: "column",
+    alignItems: 'center',
     justifyContent: "center",
   },
+
+  ellipseImage: {
+    position: 'absolute', // To overlay image on camera
+    width: '100%',
+    height: '100%',
+    top: 0,
+    left: 0,
+  },
   camera: {
-    width: '100%', // O ajusta el ancho según sea necesario
-    height: '70%',
-    aspectRatio: 1, // Mantiene la proporción 1:1, ajusta si es necesario
-    backgroundColor: 'black', // Añade un color de fondo para que se vea mejor
+    width: 346, // No 'px', just a number for the width
+    height: 474, // No 'px', just a number for the height
+    borderRadius: 5, // Half of the height for a circular/elliptical shape
+    aspectRatio: 346 / 474, // Maintains the aspect ratio
+
+    overflow: 'hidden', // Ensure content stays inside the rounded borders
   },
   buttonContainer: {
     flex: 0.1,
@@ -426,4 +432,6 @@ const styles = StyleSheet.create({
     fontSize: 18,
     color: '#000',
   },
+
+
 });

@@ -1,4 +1,4 @@
-import { StyleSheet, Text, TouchableOpacity, View, Image } from 'react-native'
+import { StyleSheet, Text, TouchableOpacity, View, Image, ScrollView } from 'react-native'
 import React from 'react'
 import SecondaryLayout from '@/src/layouts/SecondaryLayout'
 import { tw } from '@/lib'
@@ -10,63 +10,78 @@ import { CustomButton as Buttons } from '@/src/components/Common/Button';
 import { Avatar } from 'react-native-elements'
 import { colorpallet } from '@/src/color/color'
 import { RootState } from '@/src/Store'
+import ThirdLayout from '@/src/layouts/ThirdLayout'
+
 
 const FacialCamera = () => {
     const dispatch = useAppDispatch()
     const data = useAppSelector((state: RootState) => state.facialSlice);
-    
+
     return (
-        <SecondaryLayout text='Registro Facial'>
-            <View style={tw`flex w-full items-center justify-around`}>
-                <View style={tw`flex w-[346px] bg-white rounded-lg shadow-lg items-center justify-between mt-4`}>
-                    <View style={tw`flex items-center justify-center top-4`}>
-                        <Avatar
-                            size={20}
-                            rounded
-                            containerStyle={[tw`w-[114px] h-[114px] bottom-4`, { zIndex: 15 }]}
-                            source={{ uri: `${data.picture}` }}
-                        />
-                    </View>
+        <ThirdLayout text='Registro Facial'>
+            <ScrollView contentContainerStyle={tw`flex-grow-1  w-full items-center `}>
+
+                <View style={tw`flex w-[323px] h-[80px] items-center justify-around flex-wrap pt-4`}>
+                    <Text style={tw`font-semibold text-lg text-center mb-2 `}>Este registro nos ayudará a realizar las asistencias con su rostro.</Text>
 
 
+                </View>
+                {/* Content */}
+                <View style={tw`flex items-center justify-center pt-8`}>
 
-                    <View style={tw`flex flex-row items-center justify-around mb-4`}>
-                        <Text style={tw`font-bold text-lg uppercase mx-1`}>{data.name}</Text>
-                        
-                    </View>
+
+                    <Image source={require('@/assets/img/peliroja.png')} style={tw`flex w-[145px] h-[182px] rounded-full`} />
+
+
+                    {/* Instructions */}
+
+                </View>
+
+                <View style={tw`w-full items-center justify-center  pt-4`}>
+
+                    <Text style={tw`font-semibold text-lg text-center mb-2 `}>A continuación se abrirá su cámara, favor de seguir las siguientes indicaciones:</Text>
+
                 </View>
 
 
-                <TouchableOpacity
-                    style={tw`flex-grow w-[346px] h-[368px] items-center justify-center bg-white rounded-lg mt-4`}
-                    onPress={() => {
-                        dispatch(setScanneds({active:true}))
-                        navigates('code', { start: "Facial" })
-                    }}
-                >
+                <View style={tw`w-full items-center justify-center  pt-4`}>
+                    <Image source={require('@/assets/img/frontprojector.png')} />
 
-                    <Image source={require('@/assets/img/CameraAbrir.png')}
-                        style={styles.image}
+                    <Text style={tw`font-semibold text-lg text-center mb-2 `}>Coloca tu rostro en el óvalo.</Text>
 
-                    />
+                </View>
 
-                </TouchableOpacity>
+                <View style={tw`w-full items-center justify-center  pt-4`}>
+                    <Image source={require('@/assets/img/no-glass.png')} />
 
+                    <Text style={tw`font-semibold text-lg text-center mb-2 `}>Tu rostro debe estar descubierto y sin lentes.</Text>
 
-                <View style={tw`flex-1 items-center w-full pt-4`}>
+                </View>
+
+                <View style={tw`w-full items-center justify-center  pt-4`}>
+                    <Image source={require('@/assets/img/light.png')} />
+
+                    <Text style={tw`font-semibold text-lg text-center mb-2 `}>Asegúrate de tener buena iluminación.</Text>
+
+                </View>
+                {/* Button */}
+                <View style={[tw`relative inset-x-0 bottom-0 w-full items-center justify-end pt-2 `]}>
                     <Buttons
                         type='button'
-                        text='Guardar'
+                        text='Continuar'
                         color={colorpallet.green}
-                        style={tw`w-[346px] h-[42px] pt-2`}
+                        onPress={() =>{
+                            dispatch(setScanneds({ active: true }));
+                            navigates('code',{
+                                start:'Facial'
+                            })
+                        }}
                     />
                 </View>
+               
+            </ScrollView>
 
-
-
-
-            </View>
-        </SecondaryLayout>
+        </ThirdLayout>
     )
 }
 
