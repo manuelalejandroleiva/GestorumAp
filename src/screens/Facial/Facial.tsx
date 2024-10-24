@@ -10,7 +10,7 @@ import { InfinityScroll } from '@/src/components/InfinityScroll';
 import { Avatar } from 'react-native-elements';
 import GreenButton from '@/src/Icons/GreenButton';
 import { navigates } from '@/RootNavigation';
-import { Employee } from '@/src/interfaces/EmployeeInterface';
+import { Employee, ResponseListInterface } from '@/src/interfaces/EmployeeInterface';
 import { useAppDispatch, useAppSelector } from '@/src/Store/hooks';
 import { FacialInterface, setFacial } from '@/src/Store/facial.store';
 import { RootState } from '@/src/Store';
@@ -18,6 +18,7 @@ import FontAwesome from 'react-native-vector-icons/FontAwesome';
 import { useToast } from 'react-native-toast-notifications';
 import EnrolarService from '@/src/Services/EnrolleEmployee.service';
 import { EmployeeEnrolle } from '@/src/interfaces/EnrolleEmployeeInterface';
+
 import { useRoute } from '@react-navigation/native';
 
 const Facial = () => {
@@ -31,27 +32,26 @@ const Facial = () => {
     const searchData = useAppSelector((state: RootState) => state.IncidenciasListSlice);
     const dispatch = useAppDispatch();
     const toast = useToast()
-    const [employeeEnrolled, setEmployeeEnrolled] = useState<EmployeeEnrolle[]>([]);
-    const [dataStateCopy, setDataStateCopy] = useState<EmployeeEnrolle[]>([]);
-    const [dataCopy, setDataCopy] = useState<EmployeeEnrolle[]>([]);
+    const [employeeEnrolled, setEmployeeEnrolled] = useState<ResponseListInterface[]>([]);
+    const [dataStateCopy, setDataStateCopy] = useState<ResponseListInterface[]>([]);
+    const [dataCopy, setDataCopy] = useState<ResponseListInterface[]>([]);
 
     const getEmployeeEnrolled = useCallback(async () => {
         try {
             setState(true)
-            const response = await EnrolarService.getEnrolleEmployees();
+            const response = await EmployeeService.getEmployees();
             const data = response.data.data;
-
             // Filtrar según rollState
             const filteredEmployees = !rollState
-                ? data.filter(x => !x.has_enrolled) // Mostrar solo no inscritos cuando rollState es false
-                : data.filter(x => x.has_enrolled); // Mostrar solo inscritos cuando rollState es true
+                ? data.filter(x => !x.facial) 
+                : data.filter(x => x.facial); 
 
             setEmployeeEnrolled(filteredEmployees);
-            setDataStateCopy(filteredEmployees); // Copiar la lista filtrada en dataStateCopy
-            setDataCopy(data); // Mantener una copia del conjunto completo de datos
+            setDataStateCopy(filteredEmployees);
+            setDataCopy(data); 
             setState(false)
         } catch (error) {
-            console.error('Error fetching employees:', error);
+            showToast('Error obteniendo los empleados',"danger")
         }
     }, [rollState, route]);
 
@@ -64,8 +64,8 @@ const Facial = () => {
             setDataStateCopy(filteredIncidencias);
         } else {
             const filteredEmployees = !rollState
-            ? dataCopy.filter(x => !x.has_enrolled) // Mostrar solo no inscritos cuando rollState es false
-            : dataCopy.filter(x => x.has_enrolled); // Mostrar solo inscritos cuando rollState es true
+            ? dataCopy.filter(x => !x.facial) 
+            : dataCopy.filter(x => x.facial); 
 
             setDataStateCopy([...filteredEmployees])
         }
@@ -96,8 +96,8 @@ const Facial = () => {
 
     const FilterRolState = useCallback(() => {
         const filteredData = rollState
-            ? dataStateCopy.filter(x => !x.has_enrolled)
-            : dataStateCopy.filter(x => x.has_enrolled);
+            ? dataStateCopy.filter(x => !x.facial)
+            : dataStateCopy.filter(x => x.facial);
 
         setDataStateCopy(filteredData);
         setRollState(prev => !prev);
@@ -130,12 +130,12 @@ const Facial = () => {
                     containerStyle={tw`w-[60px] h-[60px] mx-4`}
                     source={{ uri: `https://${item.photo}` }}
                 />
-                <View style={tw`flex w-[280px] items-center justify-center pt-1`}>
+                <View style={tw`flex w-[240px] items-center justify-center pt-1 flex-wrap`}>
                     <Text style={tw`text-[${colorpallet.primary}] font-semibold text-lg uppercase`}>
                         {item.fullname}
                     </Text>
                 </View>
-                <View style={tw`flex items-center justify-end pt-8 right-2`}>
+                <View style={tw`flex items-center justify-end  pt-4`}>
                     <GreenButton color='#FFC52D' />
                 </View>
             </View>
@@ -167,13 +167,21 @@ const Facial = () => {
 
     return (
         <SecondaryLayout text='Registro Facial' inputText>
-            <View style={tw`flex w-full items-center justify-around`}>
+            {!state ?<View style={tw`flex w-full items-center justify-around`}>
                 <FilterButton />
                 <InfinityScroll
                     data={dataStateCopy}
                     Component={EmployeeItem}
                 />
-            </View>
+            </View>:
+            <View style={tw`flex-1 w-full items-center justify-center `}>
+            <Avatar
+              size={150}
+              rounded
+              containerStyle={[tw`w-[150px] h-[150px] mx-4 `, { zIndex: 15 }]}
+              source={require('@/assets/img/clockgestorum.gif')}
+            />
+          </View>}
         </SecondaryLayout>
     );
 };

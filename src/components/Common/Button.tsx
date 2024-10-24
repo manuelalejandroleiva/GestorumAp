@@ -48,15 +48,12 @@ export const CustomButton = (
       btnStyle = tw`border border-[${color}] bg-[${color}] h-[49px] w-[150px] rounded-none `;
       textStyle = tw`text-base font-semibold text-white`;
       break;
-
-
-
-
+      
     case "modal":
       btnStyle = tw`border border-[${color}] bg-[${color}] h-[49px] rounded-none`;
       textStyle = tw`text-base font-semibold text-white`;
       break;
-      
+
     case "reject":
 
       btnStyle = tw`border border-[${color}] border-2 bg-[#FFFFFF] h-[43px] rounded-full`;
@@ -85,7 +82,7 @@ export const CustomButton = (
       <TouchableOpacity
         {...{ ...props, style: null }}
         style={[
-          btnStyle,
+         ! props.disabled ?btnStyle:tw` bg-[#A9A9A9] h-[43px] rounded-full`,
 
           tw`rounded-full  flex flex-row justify-center items-center`,
         ]}

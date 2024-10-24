@@ -41,12 +41,12 @@ export const Login = () => {
     const token = await TokenService.getFullToken();
     token?.token ? (dispatch(setUser(token.user as User)), navigates('Inicio')) : navigates('Login');
   }, []);
-  
+
   useEffect(() => {
     getUser();
   }, [getUser]);
 
-  const loginFunction = async () => {   
+  const loginFunction = async () => {
 
     const userPayload: AuthInput = {
       user: {
@@ -58,23 +58,11 @@ export const Login = () => {
     try {
 
       const executeQuery = (await AuthService.login(userPayload)).data;
-      const token = await TokenService.getFullToken()
-      
-      if (token?.token) {
-        await TokenService.updateLocalAccessToken({
-          token: executeQuery.data.token as string,
-          connect: executeQuery.data.user.connect as string,
-          user: executeQuery.data.user
-        });
-
-      } else {
-        await TokenService.setToken({
-          token: executeQuery.data.token as string,
-          connect: executeQuery.data.user.connect as string,
-          user: executeQuery.data.user
-        });
-
-      }
+      await TokenService.setToken({
+        token: executeQuery.data.token as string,
+        connect: executeQuery.data.user.connect as string,
+        user: executeQuery.data.user
+      });
       dispatch(setUser(executeQuery.data.user));
       Keyboard.dismiss()
       navigates('Inicio');
@@ -145,7 +133,7 @@ export const Login = () => {
             <Buttons
               type='button'
               text='INICIAR SESIÓN'
-              onPress={()=>loginFunction()}
+              onPress={() => loginFunction()}
             />
           </View>
 

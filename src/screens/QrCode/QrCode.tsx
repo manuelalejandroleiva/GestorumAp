@@ -223,7 +223,7 @@ export function Qrcode() {
 };
 
 
-  console.log(dataFaces)
+  
 
 
 
@@ -313,6 +313,7 @@ export function Qrcode() {
               <Buttons
                 type='button'
                 text='Guardar'
+                disabled={detecting}
                 color={colorpallet.green}
                 style={tw`w-[323px] h-[21px] bottom-8`}
 
