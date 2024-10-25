@@ -73,7 +73,8 @@ const FacialCamera = () => {
                         onPress={() =>{
                             dispatch(setScanneds({ active: true }));
                             navigates('code',{
-                                start:'Facial'
+                                start:'Facial',
+                                read:'FacialCamera'
                             })
                         }}
                     />

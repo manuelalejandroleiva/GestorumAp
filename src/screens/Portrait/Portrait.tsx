@@ -225,11 +225,13 @@ const Portrait = () => {
               text="Facial"
               style={tw`w-[350px] `}
               onPress={() => {
-                dispatch(setScanneds({ scanned: true }));
+                dispatch(setScanneds({ scanned: true,active:true }));
+                
                 openCloseModal(0);
-                navigates('code', {  read: 'Inicio' });
+                navigates('code', {  read: 'Inicio',start:'Facial' });
               }}
             />
+         
             
             <Buttons
               color={colorpallet.blue}

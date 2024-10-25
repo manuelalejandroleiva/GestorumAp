@@ -17,7 +17,7 @@ import GreenButton from "@/src/Icons/GreenButton";
 import { CameraView } from "expo-camera";
 import { setScanneds } from "@/src/Store/access.store";
 import { FacialData, FacialDataWrapper, PickFacialWrapper, RegistrarAttendance } from "@/src/interfaces/FacialInterface";
-import EmployeeService from '@/src/Services/Employee.serviice';
+import * as Progress from 'react-native-progress';
 import { CustomButton as Buttons } from '@/src/components/Common/Button'
 import eventBus from "@/EventBus";
 import { resetFacial, setFacial } from "@/src/Store/facial.store";
@@ -39,6 +39,7 @@ export function Qrcode() {
   const [detected, setDetected] = useState<boolean>(false)
   const [facecamera, setFaceCamera] = useState<boolean>(false)
   const [dataFaces, setDataFaces] = useState([])
+  const [progressBar, setProgressbar] = useState<number>(0)
   const [detecting, setDetecting] = useState(true);
   const [facesCount, setFacesCount] = useState(0);
   const [numberofTimes, setNumberofTimes] = useState<number>(5)
@@ -46,9 +47,9 @@ export function Qrcode() {
   const toast = useToast()
   //@ts-ignore
   const { start, read } = route.params;
-  
+
   const data = useAppSelector((state: RootState) => state.RouteSlice);
- 
+
 
   const [imageArray, setImageArray] = useState<string[]>([]);
   const dispatch = useAppDispatch();
@@ -56,7 +57,7 @@ export function Qrcode() {
   const dataFacial = useAppSelector((state: RootState) => state.facialSlice);
   const [ratio, setRatio] = useState('4:3');  // default is 4:3
   const dataPicture = useAppSelector((state: RootState) => state.pictureSlice);
-  
+
 
   const [scanned, setScanned] = useState(dataElement.scanned);
 
@@ -197,33 +198,38 @@ export function Qrcode() {
     return <Text>No access to camera</Text>;
   }
 
-  
+
 
   const handlefaceDetected = async ({ faces }: { faces: any[] }) => {
     if (faces.length) {
-        const facedetected = faces.reduce((acc, face) => {
-            if (acc.length < numberofTimes) {
-                acc.push(face);
-            }
-            return acc;
-        }, []);
+      const facedetected = faces.reduce((acc, face) => {
+        if (acc.length < numberofTimes) {
+          acc.push(face);
+        }
+        return acc;
+      }, []);
 
-        // Aquí asumimos que ya hay caras en el estado y las combinamos
-        //@ts-ignore
-        setDataFaces(prevData => [...prevData, ...facedetected]);
-        setFacesCount(prevCount => {
-          const newCount = prevCount + facedetected.length;
-          if (newCount >= numberofTimes) {
-              setDetecting(false); // Detener la detección
-          }
-          return newCount;
+      // Aquí asumimos que ya hay caras en el estado y las combinamos
+      //@ts-ignore
+      setDataFaces(prevData => [...prevData, ...facedetected]);
+      setFacesCount(prevCount => {
+        const newCount = prevCount + facedetected.length;
+        setProgressbar(newCount * 0.2)
+        if (newCount >= numberofTimes) {
+          setDetecting(false); // Detener la detección
+        }
+        return newCount;
       });
 
     }
-};
+  };
 
 
-  
+
+ 
+
+
+
 
 
 
@@ -258,12 +264,21 @@ export function Qrcode() {
         dataElement.active ?
           <View style={tw`flex-1 w-full items-center justify-around`}>
 
-            <View style={tw`flex w-full items-center justify-center pt-4`}>
-              <Text style={tw`font-semibold text-lg text-center mb-2 `}>Centra tu rostro en el óvalo</Text>
+            <View style={tw`flex flex-row w-full items-center justify-between pt-4`}>
+              <TouchableOpacity
+                style={tw`px-2`}
+                onPress={() => handleGoBack()}
+              >
+                <ArrowBack color="black" />
+              </TouchableOpacity>
+
+              <View style={tw`absolute inset-0 flex items-center justify-center top-2`}>
+                <Text style={tw`font-semibold text-lg text-center mb-2`}>Centra tu rostro en el óvalo</Text>
+              </View>
             </View>
 
 
-            <View style={[tw`flex w-full items-center justify-center`, {
+            <View style={[tw`flex w-full items-center justify-center border`, {
               height: 474,
               width: 346,
               borderRadius: 300,
@@ -297,32 +312,41 @@ export function Qrcode() {
                   zIndex: 2, // Ensure it's above the image
                 }}
                 type={CameraType.front}
-                onFacesDetected={detecting ? handlefaceDetected:undefined}
+                onFacesDetected={detecting ? handlefaceDetected : undefined}
                 faceDetectorSettings={{
                   mode: FaceDetector.FaceDetectorMode.accurate,
                   detectLandmarks: FaceDetector.FaceDetectorLandmarks.all,
                   runClassifications: FaceDetector.FaceDetectorClassifications.all,
-                  minDetectionInterval: 5000, // 5 seconds in milliseconds
+                  minDetectionInterval: 1000, // 5 seconds in milliseconds
                   tracking: true,
                 }}
               />
 
             </View>
 
-            <View style={[tw`relative inset-x-0  w-full items-center justify-end  `]}>
+            <View style={tw`flex w-full items-center justify-around`}>
+              <Progress.Bar progress={progressBar} width={341} height={20} color={colorpallet.blue} />
+            </View>
+
+            <View style={[tw`relative flex  flex-row  inset-x-0  w-full items-center justify-around  `]}>
               <Buttons
                 type='button'
                 text='Guardar'
                 disabled={detecting}
                 color={colorpallet.green}
-                style={tw`w-[323px] h-[21px] bottom-8`}
+                style={tw`w-[166px] h-[42px] `}
 
               />
               <Buttons
                 type='button'
                 text='Reintentar'
                 color={colorpallet.textprimary}
-                style={tw`w-[323px] h-[21px]`}
+                style={tw`w-[166px] h-[42px]`}
+                onPress={() => {
+                  setDataFaces([])
+                  setFacesCount(0)
+                  setProgressbar(0)
+                }}
 
               />
             </View>
