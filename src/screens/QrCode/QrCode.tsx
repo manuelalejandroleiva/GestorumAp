@@ -225,8 +225,12 @@ export function Qrcode() {
   };
 
 
+  const handleSaveFunction = () => {
+    console.log(dataFaces)
+  }
 
- 
+
+
 
 
 
@@ -264,30 +268,27 @@ export function Qrcode() {
         dataElement.active ?
           <View style={tw`flex-1 w-full items-center justify-around`}>
 
-            <View style={tw`flex flex-row w-full items-center justify-between pt-4`}>
-              <TouchableOpacity
-                style={tw`px-2`}
-                onPress={() => handleGoBack()}
-              >
+            <View style={tw`flex flex-row w-full items-center justify-between pt-4 `}>
+              <TouchableOpacity style={tw`flex items-start justify-start px-2 `} onPress={() =>
+                handleGoBack()}>
                 <ArrowBack color="black" />
               </TouchableOpacity>
-
-              <View style={tw`absolute inset-0 flex items-center justify-center top-2`}>
-                <Text style={tw`font-semibold text-lg text-center mb-2`}>Centra tu rostro en el óvalo</Text>
+              <View style={tw`flex w-full items-center justify-center pr-16`}>
+                <Text style={tw`font-semibold text-lg text-center mb-2 `}>Centra tu rostro en el óvalo</Text>
               </View>
+
             </View>
 
 
-            <View style={[tw`flex w-full items-center justify-center border`, {
+            <View style={[tw`flex w-full items-center justify-center`, {
               height: 474,
-              width: 346,
-              borderRadius: 300,
+              width: 300,
+              borderRadius: 474, // Adjust this to make it more oval
               alignItems: "center",
               justifyContent: 'center',
               overflow: 'hidden',
               position: 'relative', // Enable absolute positioning for children
             }]}>
-
               {/* Image positioned behind the camera */}
               <Image
                 source={require('@/assets/img/bigellipse.png')}
@@ -297,22 +298,21 @@ export function Qrcode() {
                   left: 0,
                   height: '100%', // Match the container height
                   width: '100%', // Match the container width
-                  borderRadius: 300, // Match the container's border radius
+                  borderRadius: 200, // Match the container's border radius
                   zIndex: 1, // Ensure it's behind the camera
                 }}
               />
-
               {/* Camera component */}
               <CameraPhoto
                 ref={refFrontCamera}
                 style={{
                   height: 474,
                   width: 346,
-                  borderRadius: 300,
+                  borderRadius: 200, // Match the container's border radius
                   zIndex: 2, // Ensure it's above the image
                 }}
                 type={CameraType.front}
-                onFacesDetected={detecting ? handlefaceDetected : undefined}
+                onFacesDetected={detecting || dataFaces.length === 0 ? handlefaceDetected : undefined}
                 faceDetectorSettings={{
                   mode: FaceDetector.FaceDetectorMode.accurate,
                   detectLandmarks: FaceDetector.FaceDetectorLandmarks.all,
@@ -321,7 +321,6 @@ export function Qrcode() {
                   tracking: true,
                 }}
               />
-
             </View>
 
             <View style={tw`flex w-full items-center justify-around`}>
@@ -336,6 +335,8 @@ export function Qrcode() {
                 color={colorpallet.green}
                 style={tw`w-[166px] h-[42px] `}
 
+                onPress={handleSaveFunction}
+
               />
               <Buttons
                 type='button'
@@ -343,9 +344,12 @@ export function Qrcode() {
                 color={colorpallet.textprimary}
                 style={tw`w-[166px] h-[42px]`}
                 onPress={() => {
-                  setDataFaces([])
-                  setFacesCount(0)
-                  setProgressbar(0)
+
+                  setDataFaces([]);
+                  setProgressbar(0);
+                  setDetecting(true);
+                  setFacesCount(0);
+
                 }}
 
               />

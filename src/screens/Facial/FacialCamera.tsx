@@ -11,14 +11,18 @@ import { Avatar } from 'react-native-elements'
 import { colorpallet } from '@/src/color/color'
 import { RootState } from '@/src/Store'
 import ThirdLayout from '@/src/layouts/ThirdLayout'
+import { useRoute } from '@react-navigation/native'
 
 
 const FacialCamera = () => {
     const dispatch = useAppDispatch()
     const data = useAppSelector((state: RootState) => state.facialSlice);
-
+    const route=useRoute()
+    //@ts-ignore
+    const {read}=route.params
+    
     return (
-        <ThirdLayout text='Registro Facial'>
+        <ThirdLayout text='Registro Facial' route={read}>
             <ScrollView contentContainerStyle={tw`flex-grow-1  w-full items-center `}>
 
                 <View style={tw`flex w-[323px] h-[80px] items-center justify-around flex-wrap pt-4`}>
@@ -27,7 +31,7 @@ const FacialCamera = () => {
 
                 </View>
                 {/* Content */}
-                <View style={tw`flex items-center justify-center pt-8`}>
+                <View style={tw`flex items-center justify-center `}>
 
 
                     <Image source={require('@/assets/img/peliroja.png')} style={tw`flex w-[145px] h-[182px] rounded-full`} />
@@ -37,28 +41,28 @@ const FacialCamera = () => {
 
                 </View>
 
-                <View style={tw`w-full items-center justify-center  pt-4`}>
+                <View style={tw`w-full items-center justify-center  `}>
 
                     <Text style={tw`font-semibold text-lg text-center mb-2 `}>A continuación se abrirá su cámara, favor de seguir las siguientes indicaciones:</Text>
 
                 </View>
 
 
-                <View style={tw`w-full items-center justify-center  pt-4`}>
+                <View style={tw`w-full items-center justify-center  `}>
                     <Image source={require('@/assets/img/frontprojector.png')} />
 
                     <Text style={tw`font-semibold text-lg text-center mb-2 `}>Coloca tu rostro en el óvalo.</Text>
 
                 </View>
 
-                <View style={tw`w-full items-center justify-center  pt-4`}>
+                <View style={tw`w-full items-center justify-center `}>
                     <Image source={require('@/assets/img/no-glass.png')} />
 
                     <Text style={tw`font-semibold text-lg text-center mb-2 `}>Tu rostro debe estar descubierto y sin lentes.</Text>
 
                 </View>
 
-                <View style={tw`w-full items-center justify-center  pt-4`}>
+                <View style={tw`w-full items-center justify-center `}>
                     <Image source={require('@/assets/img/light.png')} />
 
                     <Text style={tw`font-semibold text-lg text-center mb-2 `}>Asegúrate de tener buena iluminación.</Text>

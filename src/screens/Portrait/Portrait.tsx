@@ -1,4 +1,4 @@
-import { ActivityIndicator, Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import React, { ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
 import SecondaryLayout from '@/src/layouts/SecondaryLayout';
 import { tw } from '@/lib';
@@ -16,7 +16,7 @@ import Cross from '@/src/Icons/Cross';
 import { CustomButton as Buttons } from '@/src/components/Common/Button';
 import IncidenciasService from '@/src/Services/Incidencias.service';
 import Exclamation from '@/src/Icons/Exclamation';
-import { ScrollView } from 'react-native-gesture-handler';
+
 import { groupItems } from '@/src/data/group';
 
 interface PieDataItem {
@@ -126,7 +126,7 @@ const Portrait = () => {
 
   return (
     <SecondaryLayout text="INICIO">
-      <ScrollView showsVerticalScrollIndicator contentContainerStyle={tw` w-full flex-grow `}>
+      <ScrollView showsVerticalScrollIndicator contentContainerStyle={tw`flex-grow-1 w-full  `}>
         <View style={tw`flex w-full items-center justify-around py-4`}>
           <View
             style={tw`relative w-[346px] h-[160px] bg-white rounded-lg items-start justify-around pt-2 shadow-lg`}
@@ -228,7 +228,7 @@ const Portrait = () => {
                 dispatch(setScanneds({ scanned: true,active:true }));
                 
                 openCloseModal(0);
-                navigates('code', {  read: 'Inicio',start:'Facial' });
+                navigates('FacialCamera', {  read: 'Inicio',start:'Facial' });
               }}
             />
          

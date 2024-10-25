@@ -1,4 +1,4 @@
-package com.movilizandoideas.gestorum
+package com.movilizandoideas.Gestorum
 
 import android.app.Application
 import android.content.res.Configuration

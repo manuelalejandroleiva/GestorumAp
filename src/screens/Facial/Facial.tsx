@@ -16,9 +16,6 @@ import { FacialInterface, setFacial } from '@/src/Store/facial.store';
 import { RootState } from '@/src/Store';
 import FontAwesome from 'react-native-vector-icons/FontAwesome';
 import { useToast } from 'react-native-toast-notifications';
-import EnrolarService from '@/src/Services/EnrolleEmployee.service';
-import { EmployeeEnrolle } from '@/src/interfaces/EnrolleEmployeeInterface';
-
 import { useRoute } from '@react-navigation/native';
 
 const Facial = () => {
@@ -111,7 +108,9 @@ const Facial = () => {
             picture: `https://${item.photo}`,
             idEmployee: item.id.toString()
         } as FacialInterface));
-        navigates('FacialCamera');
+        navigates('FacialCamera',{
+            read:'Registro facial'
+        });
     }, [dispatch]);
 
 

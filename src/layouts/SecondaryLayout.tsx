@@ -158,11 +158,11 @@ const SecondaryLayout = ({ children, text, drop = false, inputText = false, trus
             </SafeAreaView>
 
 
-            <View style={[tw`flex relative w-full h-[695px] bg-gray-300 items-center justify-between `, { zIndex: 11 }]}>
+            <SafeAreaView style={[tw`flex relative w-full h-[695px] bg-gray-300 items-center justify-between `, { zIndex: 11 }]}>
 
                 {children}
 
-            </View>
+            </SafeAreaView>
 
 
         </View>
