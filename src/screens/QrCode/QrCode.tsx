@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
-import { Text, View, StyleSheet, TouchableOpacity, Platform, Dimensions, Image } from "react-native";
+import { Text, View, StyleSheet, TouchableOpacity, Platform, Dimensions, Image, ScrollView } from "react-native";
 
 import { Camera, Camera as CameraPhoto, CameraType } from "expo-camera/legacy";
 import * as FaceDetector from "expo-face-detector";
@@ -27,6 +27,9 @@ import FontAwesome from "react-native-vector-icons/FontAwesome";
 import { Rotate } from "@/src/Icons/rotate";
 import { BarCodeScanner } from 'expo-barcode-scanner';
 import { ArrowBack } from "@/src/Icons";
+import { Modals } from "@/src/components/Modal";
+import ArrowLeft from "@/src/Icons/ArrowLeft";
+import Cross from "@/src/Icons/Cross";
 
 
 
@@ -45,6 +48,12 @@ export function Qrcode() {
   const [numberofTimes, setNumberofTimes] = useState<number>(5)
   const route = useRoute();
   const toast = useToast()
+
+  const [stateManagement, setStateManagement] = useState([
+    { appear: false },
+    { appear: false },
+
+  ]);
   //@ts-ignore
   const { start, read } = route.params;
 
@@ -221,8 +230,13 @@ export function Qrcode() {
         return newCount;
       });
 
+
     }
   };
+
+
+
+
 
 
   const handleSaveFunction = () => {
@@ -232,6 +246,15 @@ export function Qrcode() {
 
 
 
+
+
+  const restartModal = () => {
+    setDataFaces([]);
+    setProgressbar(0);
+    setDetecting(true);
+    setFacesCount(0);
+
+  };
 
 
 
@@ -264,42 +287,41 @@ export function Qrcode() {
           {/* Contenedor para el botón "Cancelar" */}
 
         </View>
-      ) : null : start == 'Facial' ?
+      ) : null : start == 'Facial' || start === 'FacialRead' ?
         dataElement.active ?
-          <View style={tw`flex-1 w-full items-center justify-around`}>
-
-            <View style={tw`flex flex-row w-full items-center justify-between pt-4 `}>
-              <TouchableOpacity style={tw`flex items-start justify-start px-2 `} onPress={() =>
-                handleGoBack()}>
+          <ScrollView
+            contentContainerStyle={tw`flex-grow-1 w-full items-center justify-around`}
+            showsVerticalScrollIndicator={true}
+          >
+            <View style={tw`flex flex-row w-full items-center justify-between pt-4 pr-8`}>
+              <TouchableOpacity style={tw`flex items-start justify-start px-2`} onPress={handleGoBack}>
                 <ArrowBack color="black" />
               </TouchableOpacity>
-              <View style={tw`flex w-full items-center justify-center pr-16`}>
-                <Text style={tw`font-semibold text-lg text-center mb-2 `}>Centra tu rostro en el óvalo</Text>
+              <View style={tw`flex w-full items-center justify-center`}>
+                <Text style={tw`font-semibold text-lg text-center mb-2`}>Centra tu rostro en el óvalo</Text>
               </View>
-
             </View>
 
-
-            <View style={[tw`flex w-full items-center justify-center`, {
+            <View style={[tw`flex w-full items-center justify-center `, {
               height: 474,
               width: 300,
-              borderRadius: 474, // Adjust this to make it more oval
+              borderRadius: 474,
               alignItems: "center",
               justifyContent: 'center',
               overflow: 'hidden',
-              position: 'relative', // Enable absolute positioning for children
+              position: 'relative',
             }]}>
               {/* Image positioned behind the camera */}
               <Image
                 source={require('@/assets/img/bigellipse.png')}
                 style={{
-                  position: 'absolute', // Position it absolutely
+                  position: 'absolute',
                   top: 0,
                   left: 0,
-                  height: '100%', // Match the container height
-                  width: '100%', // Match the container width
-                  borderRadius: 200, // Match the container's border radius
-                  zIndex: 1, // Ensure it's behind the camera
+                  height: '100%',
+                  width: '100%',
+                  borderRadius: 200,
+                  zIndex: 1,
                 }}
               />
               {/* Camera component */}
@@ -308,8 +330,8 @@ export function Qrcode() {
                 style={{
                   height: 474,
                   width: 346,
-                  borderRadius: 200, // Match the container's border radius
-                  zIndex: 2, // Ensure it's above the image
+                  borderRadius: 200,
+                  zIndex: 2,
                 }}
                 type={CameraType.front}
                 onFacesDetected={detecting || dataFaces.length === 0 ? handlefaceDetected : undefined}
@@ -317,44 +339,82 @@ export function Qrcode() {
                   mode: FaceDetector.FaceDetectorMode.accurate,
                   detectLandmarks: FaceDetector.FaceDetectorLandmarks.all,
                   runClassifications: FaceDetector.FaceDetectorClassifications.all,
-                  minDetectionInterval: 1000, // 5 seconds in milliseconds
+                  minDetectionInterval: 1000,
                   tracking: true,
                 }}
               />
             </View>
 
-            <View style={tw`flex w-full items-center justify-around`}>
+            <View style={tw`flex w-full items-center justify-around pr-6`}>
               <Progress.Bar progress={progressBar} width={341} height={20} color={colorpallet.blue} />
             </View>
 
-            <View style={[tw`relative flex  flex-row  inset-x-0  w-full items-center justify-around  `]}>
-              <Buttons
-                type='button'
-                text='Guardar'
-                disabled={detecting}
-                color={colorpallet.green}
-                style={tw`w-[166px] h-[42px] `}
+            {start === 'Facial' ? (
+              <View style={[tw`relative flex flex-row inset-x-0 w-full items-center justify-around px-6`]}>
+                <Buttons
+                  type='button'
+                  text='Guardar'
+                  disabled={detecting}
+                  color={colorpallet.green}
+                  style={tw`w-[166px] h-[42px]`}
+                  onPress={handleSaveFunction}
+                />
+                <Buttons
+                  type='button'
+                  text='Reintentar'
+                  color={colorpallet.textprimary}
+                  style={tw`w-[166px] h-[42px]`}
+                  onPress={restartModal}
+                />
+              </View>
+            ) : (
+              <View style={[tw`relative flex flex-row inset-x-0 w-full items-center justify-around pr-8`]}>
+                <Buttons
+                  type='button'
+                  text='Ayuda'
+                  color={colorpallet.blue}
+                  style={tw`w-[336px] h-[50px]`}
+                  onPress={() => {
+                    console.log('Ayuda press');
+                  }}
+                />
+              </View>
+            )}
 
-                onPress={handleSaveFunction}
 
-              />
-              <Buttons
-                type='button'
-                text='Reintentar'
-                color={colorpallet.textprimary}
-                style={tw`w-[166px] h-[42px]`}
-                onPress={() => {
+            <Modals heigt='80' stateappear={progressBar == 1}  >
+              <View style={tw`flex-1 w-full justify-between pt-4`}>
+                <View style={tw`flex flex-row w-full justify-around  `}>
 
-                  setDataFaces([]);
-                  setProgressbar(0);
-                  setDetecting(true);
-                  setFacesCount(0);
 
-                }}
+                  <View style={tw`flex w-full  items-center flex-row justify-between`}>
+                    <TouchableOpacity style={tw`flex items-center justify-end `} onPress={restartModal}>
+                      <ArrowLeft color='black' />
+                    </TouchableOpacity>
 
-              />
-            </View>
-          </View>
+                    <View style={tw`flex items-start justify-start`}>
+                      <Text style={tw`font-bold uppercase `}>CONFIRMACIÓN DE EMPLEADO</Text>
+                    </View>
+                    <View style={tw`flex w-[100px]`}></View>
+                    <TouchableOpacity style={tw`flex items-center justify-end `} onPress={restartModal}>
+                      <Cross color="black" />
+
+                    </TouchableOpacity>
+
+                  </View>
+
+                </View>
+
+
+
+
+
+
+              </View>
+
+            </Modals>
+          </ScrollView>
+
 
           : null : start == 'Enrolar' || start || start == 'IncidenciasFotografia' ? <><CameraPhoto
             ref={refFrontCamera2}

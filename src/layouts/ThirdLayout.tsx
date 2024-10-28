@@ -24,7 +24,7 @@ const PrincipalLayout = ({ children, text,route }: Props) => {
       <View style={tw`flex flex-row w-full items-center justify-between`}>
         <View style={tw`flex flex-row items-center justify-start`}>
           <TouchableOpacity style={tw`flex  px-4 pt-4`} onPress={()=>{
-            navigates(route && route 
+            navigates(route && route || 'Inicio' 
 
             )
           }}>

@@ -228,7 +228,7 @@ const Portrait = () => {
                 dispatch(setScanneds({ scanned: true,active:true }));
                 
                 openCloseModal(0);
-                navigates('FacialCamera', {  read: 'Inicio',start:'Facial' });
+                navigates('code', {  read: 'Inicio',start:'FacialRead' });
               }}
             />
          
