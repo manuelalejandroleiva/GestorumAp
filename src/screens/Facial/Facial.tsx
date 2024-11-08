@@ -27,6 +27,7 @@ const Facial = () => {
     const [rollState, setRollState] = useState<boolean>(false);
     const [state, setState] = useState<boolean>(false)
     const searchData = useAppSelector((state: RootState) => state.IncidenciasListSlice);
+    const dataDocumentacion = useAppSelector((state: RootState) => state.DocumentacionSlice);
     const dispatch = useAppDispatch();
     const toast = useToast()
     const [employeeEnrolled, setEmployeeEnrolled] = useState<ResponseListInterface[]>([]);
@@ -50,7 +51,7 @@ const Facial = () => {
         } catch (error) {
             showToast('Error obteniendo los empleados',"danger")
         }
-    }, [rollState, route]);
+    }, [rollState, dataDocumentacion.counter]);
 
     const handleSearch = useCallback(() => {
         if (searchData.empleadossearch && searchData.empleadossearch.length>0) {
@@ -109,6 +110,7 @@ const Facial = () => {
             idEmployee: item.id.toString()
         } as FacialInterface));
         navigates('FacialCamera',{
+            start:'Facial',
             read:'Registro facial'
         });
     }, [dispatch]);
@@ -171,6 +173,7 @@ const Facial = () => {
                 <InfinityScroll
                     data={dataStateCopy}
                     Component={EmployeeItem}
+                    style={tw`mb-[60px]`}
                 />
             </View>:
             <View style={tw`flex-1 w-full items-center justify-center `}>

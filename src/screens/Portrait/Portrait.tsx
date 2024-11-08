@@ -15,9 +15,7 @@ import ArrowLeft from '@/src/Icons/ArrowLeft';
 import Cross from '@/src/Icons/Cross';
 import { CustomButton as Buttons } from '@/src/components/Common/Button';
 import IncidenciasService from '@/src/Services/Incidencias.service';
-import Exclamation from '@/src/Icons/Exclamation';
 
-import { groupItems } from '@/src/data/group';
 
 interface PieDataItem {
   value: number;
@@ -122,6 +120,7 @@ const Portrait = () => {
     error();
     getData();
   }, [facialData.error]);
+  
 
 
   return (
@@ -225,10 +224,10 @@ const Portrait = () => {
               text="Facial"
               style={tw`w-[350px] `}
               onPress={() => {
-                dispatch(setScanneds({ scanned: true,active:true }));
+                // dispatch(setScanneds({ scanned: true,active:true }));
                 
                 openCloseModal(0);
-                navigates('code', {  read: 'Inicio',start:'FacialRead' });
+                navigates('Working', {  read: 'Inicio',start:'FacialRead' });
               }}
             />
          

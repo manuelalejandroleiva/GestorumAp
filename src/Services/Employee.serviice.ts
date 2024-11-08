@@ -3,11 +3,12 @@ import ApiService from "./api.service";
 import MapApiService from "./googleApi.service";
 import AxiosHeaders from "./axiosheaders.service";
 import { ResponseData } from "../interfaces/EmployeeInterface";
-import { FacialDataWrapper, LocationInterfaces, MessagePost, PickFacialWrapper, RegistrarAttendance } from "../interfaces/FacialInterface";
+import { FacialDataWrapper, FacialReadData, LocationInterfaces, MessagePost, PickFacialWrapper, RegistrarAttendance } from "../interfaces/FacialInterface";
 
 class EmployeeService {
     async getEmployees(): Promise<AxiosResponse<ResponseData>> {
         // Make the API call and wait for the response
+        
         try {
             const response = await ApiService.api2.get<ResponseData>('/facial/employees', {
                 headers: (await AxiosHeaders.headersWithCredentials()),
@@ -41,14 +42,19 @@ class EmployeeService {
 
 
         const response = await ApiService.api2.post('/facial/register', facial, {
-            headers: (await AxiosHeaders.headersWithCredentials())
+            headers: (await AxiosHeaders.headersWithCredentials()),
+            validateStatus: (status) => {
+                return status >= 200 && status <= 500; // default
+              },
+
         });
         return response;
 
     }
 
     // Read the facial recognition
-    async readFaces(facial: PickFacialWrapper): Promise<AxiosResponse<MessagePost>> {
+    async readFaces(facial: PickFacialWrapper): Promise<AxiosResponse<FacialReadData>> {
+        console.log(facial.facials)
         try {
             const response = await ApiService.api2.post('/facial/read', facial, {
                 headers: (await AxiosHeaders.headersWithCredentials())

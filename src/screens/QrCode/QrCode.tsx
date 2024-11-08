@@ -11,12 +11,9 @@ import { RootState } from "@/src/Store";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { setPicture } from "@/src/Store/Picture.store";
 import { useFocusEffect, useRoute } from "@react-navigation/native";
-import CameraIcon from "@/src/Icons/Camera";
-import Plus from "@/src/Icons/plus";
-import GreenButton from "@/src/Icons/GreenButton";
-import { CameraView } from "expo-camera";
+
 import { setScanneds } from "@/src/Store/access.store";
-import { FacialData, FacialDataWrapper, PickFacialWrapper, RegistrarAttendance } from "@/src/interfaces/FacialInterface";
+
 import * as Progress from 'react-native-progress';
 import { CustomButton as Buttons } from '@/src/components/Common/Button'
 import eventBus from "@/EventBus";
@@ -30,6 +27,13 @@ import { ArrowBack } from "@/src/Icons";
 import { Modals } from "@/src/components/Modal";
 import ArrowLeft from "@/src/Icons/ArrowLeft";
 import Cross from "@/src/Icons/Cross";
+import { Avatar } from "react-native-elements";
+import { Lines } from "@/src/Icons/Line";
+import EmployeeService from "@/src/Services/Employee.serviice"
+import { FacialData, FacialDataElement, FacialDataWrapper, FacialReadData, PickFacialWrapper } from "@/src/interfaces/FacialInterface";
+import { setDocumentacion } from "@/src/Store/documentacion.store";
+import Exclamation from "@/src/Icons/Exclamation";
+import ExclamationIcon from "@/src/Icons/ExclamationIcon";
 
 
 
@@ -41,7 +45,7 @@ export function Qrcode() {
   const refFrontCamera = useRef<CameraPhoto | null>(null)
   const [detected, setDetected] = useState<boolean>(false)
   const [facecamera, setFaceCamera] = useState<boolean>(false)
-  const [dataFaces, setDataFaces] = useState([])
+  const [dataFaces, setDataFaces] = useState<FacialData[]>([])
   const [progressBar, setProgressbar] = useState<number>(0)
   const [detecting, setDetecting] = useState(true);
   const [facesCount, setFacesCount] = useState(0);
@@ -49,11 +53,7 @@ export function Qrcode() {
   const route = useRoute();
   const toast = useToast()
 
-  const [stateManagement, setStateManagement] = useState([
-    { appear: false },
-    { appear: false },
 
-  ]);
   //@ts-ignore
   const { start, read } = route.params;
 
@@ -61,10 +61,14 @@ export function Qrcode() {
 
 
   const [imageArray, setImageArray] = useState<string[]>([]);
+  const [facialData, setFacialData] = useState<boolean | null>(null)
+  const [facialDataSave, setFacialDataSave] = useState<FacialDataElement | null>(null)
+
   const dispatch = useAppDispatch();
   const dataElement = useAppSelector((state: RootState) => state.accessSlice);
   const dataFacial = useAppSelector((state: RootState) => state.facialSlice);
-  const [ratio, setRatio] = useState('4:3');  // default is 4:3
+  const dataDocumentacion = useAppSelector((state: RootState) => state.DocumentacionSlice);
+
   const dataPicture = useAppSelector((state: RootState) => state.pictureSlice);
 
 
@@ -91,8 +95,10 @@ export function Qrcode() {
   useFocusEffect(
     useCallback(() => {
       // When the screen is focused, you can start or resume the camera
-
-
+      setDataFaces([]);
+      setProgressbar(0);
+      setDetecting(true);
+      setFacesCount(0);
       return () => {
         // Cleanup logic when the screen is unfocused
         setScanned(false);
@@ -184,8 +190,19 @@ export function Qrcode() {
 
   const handleGoBack = () => {
     if (data.routes.length > 0) {
-      dispatch(setScanneds({ active: false }));
-      navigates(read, { read: false });
+      const currentRouteName = route.name; // Assuming you have route.name available
+      const index = data.routes.indexOf(currentRouteName);
+      if (index !== -1 && index > 0) {
+        const previousRoute = data.routes[index - 1]; // Get the previous route
+        dispatch(setScanneds({ active: false }));
+        navigates(previousRoute, {
+          read: false,
+        });
+
+      }
+
+
+
 
     }
   };
@@ -213,24 +230,53 @@ export function Qrcode() {
     if (faces.length) {
       const facedetected = faces.reduce((acc, face) => {
         if (acc.length < numberofTimes) {
-          acc.push(face);
+          const faceCopy = { ...face };
+
+          if (faceCopy.bounds) {
+            const { origin, size } = faceCopy.bounds;
+            faceCopy.bounds = {
+              origin: { ...origin },
+              size: { ...size }
+            };
+          }
+
+          acc.push(faceCopy); // push faceCopy instead of face
         }
         return acc;
       }, []);
-
-      // Aquí asumimos que ya hay caras en el estado y las combinamos
+      // Remove the 'bounds' field
       //@ts-ignore
-      setDataFaces(prevData => [...prevData, ...facedetected]);
-      setFacesCount(prevCount => {
+      const processedFaces = facedetected.map(face => {
+        const { bounds, ...rest } = face;
+        return rest;
+      });
+      //@ts-ignore
+      setDataFaces((prevData) => [...prevData, ...processedFaces]);
+      setFacesCount((prevCount) => {
         const newCount = prevCount + facedetected.length;
-        setProgressbar(newCount * 0.2)
-        if (newCount >= numberofTimes) {
+        setProgressbar(newCount * 0.2);
+        if (newCount >= numberofTimes + 1) {
           setDetecting(false); // Detener la detección
         }
+
         return newCount;
       });
+      if (dataFaces.length === numberofTimes &&
+        start === 'FacialRead') {
+
+        const data: PickFacialWrapper = {
+          facials: dataFaces
+        }
+        const request = (await EmployeeService.readFaces(data)).data
+        if (request.data) {
+          setFacialData(true)
+          setFacialDataSave(request.data)
+        } else {
+          setFacialData(false)
+        }
 
 
+      }
     }
   };
 
@@ -239,9 +285,27 @@ export function Qrcode() {
 
 
 
-  const handleSaveFunction = () => {
+
+  const handleSaveFunction = async () => {
+
+    const payload: FacialDataWrapper = {
+      employee_id: dataFacial ? Number(dataFacial.idEmployee) : 0,
+      facials: dataFaces
+    }
     console.log(dataFaces)
+    const request = (await EmployeeService.addFaces(payload)).data
+    if (request.success) {
+      showToast(request.message, 'normal')
+      dispatch(setDocumentacion({ counter: dataDocumentacion.counter + 1 }))
+      navigates('Registro facial', {
+        read: 'code'
+      })
+    } else {
+      showToast(request.message, "danger")
+    }
   }
+
+
 
 
 
@@ -253,8 +317,12 @@ export function Qrcode() {
     setProgressbar(0);
     setDetecting(true);
     setFacesCount(0);
+    setFacialData(null)
+
 
   };
+
+
 
 
 
@@ -340,7 +408,7 @@ export function Qrcode() {
                   detectLandmarks: FaceDetector.FaceDetectorLandmarks.all,
                   runClassifications: FaceDetector.FaceDetectorClassifications.all,
                   minDetectionInterval: 1000,
-                  tracking: true,
+                  tracking: false,
                 }}
               />
             </View>
@@ -375,18 +443,20 @@ export function Qrcode() {
                   color={colorpallet.blue}
                   style={tw`w-[336px] h-[50px]`}
                   onPress={() => {
-                    console.log('Ayuda press');
+                    dispatch(setScanneds({ active: false }));
+                    navigates('FacialCamera', {
+                      start: 'FacialRead',
+                      read: 'code'
+                    })
                   }}
                 />
               </View>
             )}
 
 
-            <Modals heigt='80' stateappear={progressBar == 1}  >
+            <Modals heigt='100' stateappear={facialData === true}  >
               <View style={tw`flex-1 w-full justify-between pt-4`}>
-                <View style={tw`flex flex-row w-full justify-around  `}>
-
-
+                <View style={tw`flex  w-full items-center justify-between  `}>
                   <View style={tw`flex w-full  items-center flex-row justify-between`}>
                     <TouchableOpacity style={tw`flex items-center justify-end `} onPress={restartModal}>
                       <ArrowLeft color='black' />
@@ -402,8 +472,96 @@ export function Qrcode() {
                     </TouchableOpacity>
 
                   </View>
+                  <Avatar
+                    size={20}
+                    rounded
+                    containerStyle={[tw`w-[114px] h-[114px]`, { zIndex: 15 }]}
+                    source={{ uri: `https://${facialDataSave?.photo}` }}
+                  />
+                  <View style={tw`flex flex-row w-full items-center justify-around`}>
+                    <Text style={tw`font-bold text-lg`}> {facialDataSave?.fullname}</Text>
+
+
+                  </View>
+
+                  <Lines color="#DADADA" />
+
+                  <View style={tw`flex w-[323px] items-center justify-between`}>
+                    <Text style={tw`font-bold `}>¿Es usted el siguiente empleado? De ser así, presiona el botón “CONFIRMAR”.</Text>
+
+                  </View>
+
+                  <View style={tw`flex w-full items-center justify-between my-2`}>
+                    <Buttons
+                      color={colorpallet.red}
+                      type='button'
+                      text='Confirmar'
+                      style={tw`w-[319px] h-[35.73px] mb-2`} // Add margin-bottom
+                    />
+                    <Buttons
+                      color={colorpallet.textprimary}
+                      type='button'
+                      text='Confirmar'
+                      style={tw`w-[319px] h-[35.73px]  mt-2`} // Add margin-bottom
+                    />
+                    <Buttons
+                      color={colorpallet.gray}
+                      type='button'
+                      text='Cancelar'
+                      style={tw`w-[319px] h-[35.73px] mt-4`} // Add margin-bottom
+                    />
+                  </View>
+                </View>
+              </View>
+
+            </Modals>
+
+            <Modals heigt='65' stateappear={facialData === false}  >
+              <View style={tw`flex-1 w-full justify-between pt-4`}>
+                <View style={tw`flex  w-full items-center justify-between  `}>
+                  <ExclamationIcon />
+                  <View style={tw`flex flex-row w-[217px] items-center justify-around`}>
+                    <Text style={tw`font-bold text-lg`}>¡Empleado no reconocido!</Text>
+
+
+                  </View>
+
+                  <View style={tw`flex-grow-1 flex-row w-[280px] items-center justify-around`}>
+                    <Text style={tw` text-lg`}>No hemos encontrado a ningún empleado que coincida con el rostro ingresado, favor de verificar su iluminación y ángulo.</Text>
+
+
+                  </View>
+                  <View style={tw`flex flex-row w-full items-center justify-between my-2`}>
+                    <Buttons
+                      color={colorpallet.textprimary}
+                      type='button'
+                      text='Reintentar'
+                      style={tw`w-[180px] h-[80px] mb-2`} // Add margin-bottom
+                      onPress={restartModal}
+
+                    />
+                    <Buttons
+                      color={colorpallet.gray}
+                      type='button'
+                      text='Cancelar'
+                      style={tw`w-[180px] h-[80px] mb-2`} // Add margin-bottom
+                      onPress={restartModal}
+
+                    />
+
+                  </View>
+
+
+
+
+
+
+
+
+
 
                 </View>
+
 
 
 

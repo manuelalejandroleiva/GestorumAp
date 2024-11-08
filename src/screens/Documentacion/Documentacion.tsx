@@ -114,7 +114,7 @@ const Documentacion = () => {
 
       {!state ? <InfinityScroll
         data={dataEmployee as EmployeeEnrolle[]}
-        Component={renderItem} />
+        Component={renderItem}   style={tw`mb-[60px]`} />
         :
         <View style={tw`flex-1 w-full items-center justify-center py-10`}>
           <Avatar

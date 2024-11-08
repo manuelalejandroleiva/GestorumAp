@@ -25,14 +25,9 @@ export const Login = () => {
   const [isSecureEntry, setIsSecureEntry] = useState(true);
   const dispatch = useAppDispatch();
   const toast = useToast()
-
-
-
-
-
   const userData = {
-    email: useFieldControl<string>("eacosta@gestorumrh.com", []),
-    password: useFieldControl<string>("1,<mJVE1=n2", []),
+    email: useFieldControl<string>("", []),
+    password: useFieldControl<string>("", []),
     error: useFieldControl<boolean>(false, [])
   };
 
@@ -47,36 +42,44 @@ export const Login = () => {
   }, [getUser]);
 
   const loginFunction = async () => {
-
     const userPayload: AuthInput = {
       user: {
         email: userData.email.value,
         password: userData.password.value
       }
     };
-
+  
     try {
-
-      const executeQuery = (await AuthService.login(userPayload)).data;
-      await TokenService.setToken({
-        token: executeQuery.data.token as string,
-        connect: executeQuery.data.user.connect as string,
-        user: executeQuery.data.user
-      });
-      dispatch(setUser(executeQuery.data.user));
-      Keyboard.dismiss()
-      navigates('Inicio');
+      const response = await AuthService.login(userPayload);
+      
+      // Check if the response is not null
+      if (response && response.data) {
+        const executeQuery = response.data;
+  
+        await TokenService.setToken({
+          token: executeQuery.data.token as string,
+          connect: executeQuery.data.user.connect as string,
+          user: executeQuery.data.user
+        });
+  
+        dispatch(setUser(executeQuery.data.user));
+        Keyboard.dismiss();
+        navigates('Inicio');
+      } else {
+        // Handle case where response is null
+        showToast("Error during login", "danger");
+      }
     } catch (error: any) {
       if (axios.isAxiosError(error)) {
         if (error.response?.status === 502) {
-          showToast("No existe conexion a internet", "danger")
+          showToast("No existe conexión a internet", "danger");
         } else if (error.response?.status === 401) {
-          showToast("Credenciales invalidas", "danger")
-
+          showToast("Credenciales inválidas", "danger");
         }
+      } else {
+        console.error('Unexpected error:', error);
+        showToast("Ocurrió un error inesperado", "danger");
       }
-      // console.log(error.data)
-
     }
   };
   const showToast = (msg: string, type: string) => {

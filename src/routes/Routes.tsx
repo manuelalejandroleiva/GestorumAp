@@ -38,6 +38,7 @@ import { navigates } from '@/RootNavigation';
 import IncidenciasModify from '../screens/Incidencias/IncidenciasModify';
 import IncidenciasAction from '../screens/Incidencias/IncidenciasAction';
 import IncidenciasFotografia from '../screens/Incidencias/IncidenciasFotografia';
+import Working from '../screens/Facial/Working';
 
 
 
@@ -207,7 +208,12 @@ const Routes = () => {
 
                 <Drawer.Screen name="Registro facial" component={Facial}
                     listeners={{
-                        focus: () => handleSetRoute('Registro facial')
+                        focus: () => 
+                            {
+                                //temporary
+                                handleSetRoute('Registro facial')
+                                navigates('Working')
+                            }
                     }}
                     options={{
                         headerShown: false
@@ -318,7 +324,19 @@ const Routes = () => {
                     }} />
 
 
-              
+                <Drawer.Screen name="Working" component={Working}
+                    listeners={{
+                        focus: () => handleSetRoute('Working')
+                    }}
+                    options={{
+                        headerShown: false,
+                        drawerLabel: () => null, // Oculta el ítem en el drawer
+                        drawerItemStyle: { display: 'none' }
+
+                    }} />
+
+
+
 
 
             </Drawer.Navigator>

@@ -310,7 +310,8 @@ const IncidenciasScroll = () => {
       <View style={tw`flex w-full items-center justify-around`}>
         <InfinityScroll
           data={data.dataIncidencias as DataIncidencias[]}
-          Component={renderItem} />
+          Component={renderItem}  style={tw`mb-[60px]`} />
+          
 
       </View>
     </SecondaryLayout>

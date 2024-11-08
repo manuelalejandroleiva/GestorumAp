@@ -22,7 +22,7 @@ class ApiService {
 
     //This is temporary for the login functionality
 
-
+   
 
     this.api = axios.create({
       baseURL: baseURL,
@@ -52,6 +52,8 @@ class ApiService {
       },
       async (err) => {    
         // Verificar si la respuesta está disponible
+        console.log(err)
+        
         if (err.response) {
           const state = await NetInfo.fetch();
           if (state.isConnected) {
@@ -66,7 +68,7 @@ class ApiService {
                 text1: `${err.message}`,
               });
     
-              return Promise.reject(err);  // Salir del interceptor
+              // return Promise.reject(err);  // Salir del interceptor
             }
           } else if (!state) {
             Alert.alert('No existe conexión a internet');

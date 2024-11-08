@@ -171,6 +171,7 @@ const Enrolar = () => {
                 <InfinityScroll
                     data={dataStateCopy}
                     Component={renderItem}
+                    style={tw`mb-[60px]`}
                 />
 
             ) : (

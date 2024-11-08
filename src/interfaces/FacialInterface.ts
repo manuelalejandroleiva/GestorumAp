@@ -1,48 +1,53 @@
 
 
 
-export interface FacialCoordinates {
-    y: number;
-    x: number;
+export interface FacialData {
+    BOTTOM_MOUTH:            BottomMouth;
+    LEFT_CHEEK:              BottomMouth;
+    LEFT_EAR:                BottomMouth;
+    LEFT_EYE:                BottomMouth;
+    LEFT_MOUTH:              BottomMouth;
+    NOSE_BASE:               BottomMouth;
+    RIGHT_CHEEK:             BottomMouth;
+    RIGHT_EAR:               BottomMouth;
+    RIGHT_EYE:               BottomMouth;
+    RIGHT_MOUTH:             BottomMouth;
+    leftEyeOpenProbability:  number;
+    rightEyeOpenProbability: number;
+    rollAngle:               number;
+    smilingProbability:      number;
+    yawAngle:                number;
 }
 
-export interface FacialData {
-    employee_id: number;
-    smilingProbability: number;
-    LEFT_EYE: FacialCoordinates;
-    RIGHT_EYE: FacialCoordinates;
-    LEFT_CHEEK: FacialCoordinates;
-    RIGHT_CHEEK: FacialCoordinates;
-    NOSE_BASE: FacialCoordinates;
-    LEFT_MOUTH: FacialCoordinates;
-    RIGHT_MOUTH: FacialCoordinates;
-    BOTTOM_MOUTH: FacialCoordinates;
-    LEFT_EAR: FacialCoordinates;
-    RIGHT_EAR: FacialCoordinates;
-    leftEyeOpenProbability: number;
-    rightEyeOpenProbability: number;
-    yawAngle: number;
-    rollAngle: number;
-    bounds: {
-        size: {
-            width: number;
-            height: number;
-        };
-        origin: {
-            y: number;
-            x: number;
-        };
-    };
-    faceID: number;
+export interface BottomMouth {
+    x: number;
+    y: number;
 }
+
 
 export interface FacialDataWrapper {
     employee_id: number;
-    data: FacialData;
+    facials: FacialData[];
 }
 
 
-export type PickFacialWrapper = Pick<FacialDataWrapper, 'data'>;
+
+export interface FacialDataElement{
+    id:number,
+    fullname:string,
+    employee_number:string
+    photo:string,
+}
+export interface FacialReadData{
+    success:boolean,
+    data:FacialDataElement | null
+}
+
+
+
+
+
+export type PickFacialWrapper = Pick<FacialDataWrapper, 'facials'>;
 
 export interface MessagePost {
     message: string,
