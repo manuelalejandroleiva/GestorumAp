@@ -23,11 +23,11 @@ interface Props {
     drop?: boolean,
     inputText?: boolean,
     trust?: boolean,
-    incidencia?:boolean
+    incidencia?: boolean
 
 }
 
-const SecondaryLayout = ({ children, text, drop = false, inputText = false, trust = false,incidencia=false }: Props) => {
+const SecondaryLayout = ({ children, text, drop = false, inputText = false, trust = false, incidencia = false }: Props) => {
 
 
 
@@ -54,8 +54,8 @@ const SecondaryLayout = ({ children, text, drop = false, inputText = false, trus
         dispatch(setIncidenciaList({ documentaciono: e }))
     }
 
-    const searchEmpleadoIncidencia=(e:string)=>{
-        dispatch(setIncidenciaList({incidenciaempleado:e}))
+    const searchEmpleadoIncidencia = (e: string) => {
+        dispatch(setIncidenciaList({ incidenciaempleado: e }))
 
     }
 
@@ -66,6 +66,11 @@ const SecondaryLayout = ({ children, text, drop = false, inputText = false, trus
             if (index !== -1 && index > 0) {
                 const previousRoute = data.routes[index - 1]; // Get the previous route
                 navigates(previousRoute, {
+                    read: false,
+                });
+
+            } else {
+                navigates('Inicio', {
                     read: false,
                 });
 
@@ -130,16 +135,16 @@ const SecondaryLayout = ({ children, text, drop = false, inputText = false, trus
 
                         ) : incidencia ? (
                             <View style={tw`flex w-full  pt-4`}>
-                            <TextInput
-                                type='email'
-                                leftIcon={<Lupa color='#474A56' />}
-                                style={tw`w-full rounded border-2`}
-                                placeholder="Buscar Empleado"
-                                onChangeText={(e: string) => searchEmpleadoIncidencia(e)}
-                            />
-                        </View>
+                                <TextInput
+                                    type='email'
+                                    leftIcon={<Lupa color='#474A56' />}
+                                    style={tw`w-full rounded border-2`}
+                                    placeholder="Buscar Empleado"
+                                    onChangeText={(e: string) => searchEmpleadoIncidencia(e)}
+                                />
+                            </View>
 
-                        ):null}
+                        ) : null}
                     </View>
 
                     <TouchableOpacity style={tw`flex items-center`} onPress={() => toggleDrawers()}>

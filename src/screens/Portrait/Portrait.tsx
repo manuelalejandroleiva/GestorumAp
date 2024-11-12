@@ -227,7 +227,7 @@ const Portrait = () => {
                 // dispatch(setScanneds({ scanned: true,active:true }));
                 
                 openCloseModal(0);
-                navigates('Working', {  read: 'Inicio',start:'FacialRead' });
+                navigates('Working', {  read: 'Inicio',start:'Inicio' });
               }}
             />
          
@@ -238,7 +238,7 @@ const Portrait = () => {
               text="CÓDIGO QR"
               style={tw`w-[350px] bottom-4 `}
               onPress={() => {
-                dispatch(setScanneds({ scanned: true }));
+                dispatch(setScanneds({ active: true }));
                 openCloseModal(0);
                 navigates('code', { start: 'QR', read: 'Inicio' });
               }}

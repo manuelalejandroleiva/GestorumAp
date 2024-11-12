@@ -40,7 +40,7 @@ const Asistencia = () => {
     
 
     const saveData = () => {
-        dispatch(setScanneds({ scanned: true }));
+        dispatch(setScanneds({ active: true }));
         navigates('code', { start: 'QR',read:'Asistencia' });
     };
 
@@ -213,12 +213,12 @@ const Asistencia = () => {
                 
 
             </View> : <View style={tw`flex-1 w-full items-center justify-center py-10`}>
-                <Avatar
-                    size={150}
-                    rounded
-                    containerStyle={[tw`w-[200px] h-[200px] mx-4 `, { zIndex: 15 }]}
-                    source={require('@/assets/img/clockgestorum.gif')}
-                />
+              <Avatar
+                size={150}
+                rounded
+                containerStyle={[tw`w-[150px] h-[150px] mx-4 `, { zIndex: 15 }]}
+                source={require('@/assets/img/clockgestorum.gif')}
+              />
             </View>}
              </ScrollView>
            

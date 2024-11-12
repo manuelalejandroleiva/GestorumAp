@@ -57,6 +57,7 @@ export function Qrcode() {
   //@ts-ignore
   const { start, read } = route.params;
 
+
   const data = useAppSelector((state: RootState) => state.RouteSlice);
 
 
@@ -207,6 +208,12 @@ export function Qrcode() {
     }
   };
 
+  const handleGoBackQr=()=>{
+    navigates(read,{
+      read:false
+    })
+  }
+
 
 
 
@@ -332,29 +339,22 @@ export function Qrcode() {
 
   return (
     <View style={styles.container}>
-      {start == 'QR' ? dataElement.scanned ? (
-        <View style={tw`flex-1 items-center justify-center`}>
-          <View style={tw`w-full items-start  justify-start pb-4 px-2 `}>
-            <TouchableOpacity style={tw`flex items-center justify-center `} onPress={() =>
-              handleGoBack()}>
-              <ArrowBack color="black" />
-            </TouchableOpacity>
-          </View>
-          <CameraPhoto
-            ref={cameraref}
-            style={tw`flex w-full h-[70%] bg-black`}
-            onBarCodeScanned={handleBarCodeScanned}
-            type={CameraType.back}
-            barCodeScannerSettings={{
-              barCodeTypes: ['qr'],
-            }}
-          >
+      {start == 'QR' ? dataElement.active ? (
+        <><View style={tw`w-full items-start  justify-start pb-4 px-2 `}>
+          <TouchableOpacity style={tw`flex items-center justify-center `} onPress={() => handleGoBackQr()}>
+            <ArrowBack color="black" />
+          </TouchableOpacity>
+        </View><CameraPhoto
+          ref={cameraref}
+          style={tw`flex w-full h-[70%] bg-black`}
+          onBarCodeScanned={handleBarCodeScanned}
+          type={CameraType.back}
+          barCodeScannerSettings={{
+            barCodeTypes: ['qr'],
+          }}
+        >
 
-          </CameraPhoto>
-
-          {/* Contenedor para el botón "Cancelar" */}
-
-        </View>
+          </CameraPhoto></>
       ) : null : start == 'Facial' || start === 'FacialRead' ?
         dataElement.active ?
           <ScrollView
@@ -551,23 +551,7 @@ export function Qrcode() {
 
                   </View>
 
-
-
-
-
-
-
-
-
-
                 </View>
-
-
-
-
-
-
-
               </View>
 
             </Modals>
@@ -613,14 +597,9 @@ export function Qrcode() {
                   type='square'
                   text='Cancelar'
                   style={tw`w-[150px]`}
-                  onPress={() => {
-                    dispatch(setScanneds({ active: false }))
-                    dispatch(setFacial({
-                      ...dataFacial,
-
-                    }))
-                    navigates(read);
-                  }} />
+                  onPress={
+                    handleGoBack
+                  } />
               </View>
 
 
