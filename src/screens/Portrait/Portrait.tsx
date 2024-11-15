@@ -224,10 +224,10 @@ const Portrait = () => {
               text="Facial"
               style={tw`w-[350px] `}
               onPress={() => {
-                // dispatch(setScanneds({ scanned: true,active:true }));
-                
+                dispatch(setScanneds({ scanned: true,active:true }));
                 openCloseModal(0);
-                navigates('Working', {  read: 'Inicio',start:'Inicio' });
+                navigates('code', {  read: 'Inicio',start:'FacialRead' });
+                // navigates('Working', {  read: 'Inicio',start:'Inicio' });
               }}
             />
          

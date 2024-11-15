@@ -212,9 +212,9 @@ const Routes = () => {
                             {
                                 //temporary
                                 handleSetRoute('Registro facial')
-                                navigates('Working',{
-                                    start:'Inicio'
-                                })
+                                // navigates('Working',{
+                                //     start:'Inicio'
+                                // })
                             }
                     }}
                     options={{

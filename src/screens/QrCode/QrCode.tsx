@@ -49,7 +49,8 @@ export function Qrcode() {
   const [progressBar, setProgressbar] = useState<number>(0)
   const [detecting, setDetecting] = useState(true);
   const [facesCount, setFacesCount] = useState(0);
-  const [numberofTimes, setNumberofTimes] = useState<number>(5)
+  const [numberofTimes, setNumberofTimes] = useState<number>(10)
+  
   const route = useRoute();
   const toast = useToast()
 
@@ -208,9 +209,9 @@ export function Qrcode() {
     }
   };
 
-  const handleGoBackQr=()=>{
-    navigates(read,{
-      read:false
+  const handleGoBackQr = () => {
+    navigates(read, {
+      read: false
     })
   }
 
@@ -261,16 +262,14 @@ export function Qrcode() {
       setDataFaces((prevData) => [...prevData, ...processedFaces]);
       setFacesCount((prevCount) => {
         const newCount = prevCount + facedetected.length;
-        setProgressbar(newCount * 0.2);
+        setProgressbar(newCount * (1 / numberofTimes));
         if (newCount >= numberofTimes + 1) {
           setDetecting(false); // Detener la detección
         }
-
         return newCount;
       });
       if (dataFaces.length === numberofTimes &&
         start === 'FacialRead') {
-
         const data: PickFacialWrapper = {
           facials: dataFaces
         }
@@ -407,8 +406,8 @@ export function Qrcode() {
                   mode: FaceDetector.FaceDetectorMode.accurate,
                   detectLandmarks: FaceDetector.FaceDetectorLandmarks.all,
                   runClassifications: FaceDetector.FaceDetectorClassifications.all,
-                  minDetectionInterval: 1000,
-                  tracking: false,
+                  minDetectionInterval: 500,
+                  tracking: true,
                 }}
               />
             </View>

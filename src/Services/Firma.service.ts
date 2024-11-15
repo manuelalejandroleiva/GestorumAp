@@ -20,7 +20,7 @@ class FirmaApiService {
             const baseUrl = await getURlBASe();
             
             this.api = axios.create({
-                baseURL: baseUrl || process.env.API_SIGNATURE,
+                baseURL: baseUrl,
                 headers: {
                     Accept: 'application/json',
                     'Content-Type': 'application/json',
