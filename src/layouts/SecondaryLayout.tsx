@@ -60,24 +60,35 @@ const SecondaryLayout = ({ children, text, drop = false, inputText = false, trus
     }
 
     const handlegoBack = () => {
+        
         if (data.routes.length > 0) {
             const currentRouteName = route.name; // Assuming you have route.name available
             const index = data.routes.indexOf(currentRouteName);
             if (index !== -1 && index > 0) {
                 const previousRoute = data.routes[index - 1]; // Get the previous route
-                navigates(previousRoute, {
-                    read: false,
-                });
-
+                if (currentRouteName === 'Asistencia') {
+                    navigates('Inicio', {
+                        read: false
+                    })
+                } else if(currentRouteName==='Documentación') {
+                    navigates('Inicio', {
+                        read: false,
+                    });
+                }else{
+                    navigates(previousRoute, {
+                        read: false,
+                    });
+                }
             } else {
                 navigates('Inicio', {
                     read: false,
                 });
 
             }
-
-
-
+        } else {
+            navigates('Inicio', {
+                read: false,
+            });
 
         }
     };

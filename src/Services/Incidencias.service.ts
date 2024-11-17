@@ -23,6 +23,7 @@ class IncidenciasService {
 
     async IncidentsProfitCenter(): Promise<AxiosResponse<ProfitCenter>> {
         
+        
         try {
             const response = await ApiService.api2.get('/incidents_by_profit_center', {
                 headers: (await AxiosHeaders.headersWithCredentials())

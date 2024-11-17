@@ -19,7 +19,7 @@ import { useRoute } from '@react-navigation/native'
 const Documentacion = () => {
   const dispatch = useAppDispatch()
   const [dataEmployee, setDataEmployee] = useState<EmployeeEnrolle[]>()
-  const route = useRoute()
+  
   const [state, setState] = useState<boolean>(false)
   const [dataStateCopy, setDataStateCopy] = useState<EmployeeEnrolle[]>([]);
 

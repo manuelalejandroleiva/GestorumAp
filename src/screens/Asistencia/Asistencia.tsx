@@ -40,6 +40,7 @@ const Asistencia = () => {
     const [url,setURL]=useState<string>()
 
     const { id_employee } = useAppSelector((state: RootState) => state.accessSlice);
+    alert(id_employee)
     
 
     const saveData = () => {

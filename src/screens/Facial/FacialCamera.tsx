@@ -22,6 +22,8 @@ const FacialCamera = () => {
     const {read,start}=route.params
 
     
+
+    
     
     return (
         <ThirdLayout text='Registro Facial' route={read} start={start}>

@@ -54,7 +54,7 @@ class EmployeeService {
 
     // Read the facial recognition
     async readFaces(facial: PickFacialWrapper): Promise<AxiosResponse<FacialReadData>> {
-        console.log(facial.facials)
+        
         try {
             const response = await ApiService.api2.post('/facial/read', facial, {
                 headers: (await AxiosHeaders.headersWithCredentials())

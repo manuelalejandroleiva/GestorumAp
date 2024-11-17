@@ -104,12 +104,9 @@ const Portrait = () => {
 
        
       }));
-
-
-
       setPieData(pieData as PieDataItem[]);
-
     } catch (error) {
+      alert(error)
       console.error('Error fetching data:', error);
     } finally {
       setState(false); // Cambia el estado después de la llamada async

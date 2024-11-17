@@ -50,7 +50,7 @@ export function Qrcode() {
   const [detecting, setDetecting] = useState(true);
   const [facesCount, setFacesCount] = useState(0);
   const [numberofTimes, setNumberofTimes] = useState<number>(10)
-  
+
   const route = useRoute();
   const toast = useToast()
 
@@ -188,20 +188,30 @@ export function Qrcode() {
     }
 
   }
-
+  
 
   const handleGoBack = () => {
     if (data.routes.length > 0) {
-      const currentRouteName = route.name; // Assuming you have route.name available
-      const index = data.routes.indexOf(currentRouteName);
-      if (index !== -1 && index > 0) {
-        const previousRoute = data.routes[index - 1]; // Get the previous route
+
+      if (start === 'FacialRead') {
         dispatch(setScanneds({ active: false }));
-        navigates(previousRoute, {
+        navigates(read, {
           read: false,
         });
+      } else if (start === 'Facial') {
+        dispatch(setScanneds({ active: false }));
+        navigates('Registro facial')
+      } else {
+        navigates(read, {
+          read: false
+        })
 
       }
+
+
+
+
+
 
 
 
@@ -219,6 +229,7 @@ export function Qrcode() {
 
 
   const handleBarCodeScanned = ({ type, data }: { type: string; data: string }) => {
+
 
     dispatch(setScanneds({ active: false, id_employee: data }));
     // console.log(data)
@@ -298,7 +309,7 @@ export function Qrcode() {
       employee_id: dataFacial ? Number(dataFacial.idEmployee) : 0,
       facials: dataFaces
     }
-    console.log(dataFaces)
+
     const request = (await EmployeeService.addFaces(payload)).data
     if (request.success) {
       showToast(request.message, 'normal')
@@ -495,18 +506,25 @@ export function Qrcode() {
                       color={colorpallet.red}
                       type='button'
                       text='Confirmar'
+                      onPress={() => {
+
+                        dispatch(setScanneds({ active: false, id_employee: facialDataSave?.id.toString() }))
+                        navigates('Asistencia')
+                      }}
                       style={tw`w-[319px] h-[35.73px] mb-2`} // Add margin-bottom
                     />
                     <Buttons
                       color={colorpallet.textprimary}
                       type='button'
-                      text='Confirmar'
+                      text='Reintentar'
+                      onPress={() => restartModal()}
                       style={tw`w-[319px] h-[35.73px]  mt-2`} // Add margin-bottom
                     />
                     <Buttons
                       color={colorpallet.gray}
                       type='button'
                       text='Cancelar'
+                      onPress={() => restartModal()}
                       style={tw`w-[319px] h-[35.73px] mt-4`} // Add margin-bottom
                     />
                   </View>

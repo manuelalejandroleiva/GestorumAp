@@ -17,6 +17,7 @@ class TokenService {
   }
 
   async setToken(user: TOkenData): Promise<void> {
+    
     const tokenObject = await SecureStore.getItemAsync('user');
     const tokenString: TOkenData = tokenObject ? { ...JSON.parse(tokenObject), ...user } : user;
     await SecureStore.setItemAsync('user', JSON.stringify(tokenString));

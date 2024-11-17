@@ -26,8 +26,8 @@ export const Login = () => {
   const dispatch = useAppDispatch();
   const toast = useToast()
   const userData = {
-    email: useFieldControl<string>("", []),
-    password: useFieldControl<string>("", []),
+    email: useFieldControl<string>("eacosta@gestorumrh.com", []),
+    password: useFieldControl<string>("1,<mJVE1=n2", []),
     error: useFieldControl<boolean>(false, [])
   };
 
@@ -48,26 +48,33 @@ export const Login = () => {
         password: userData.password.value
       }
     };
-  
+
     try {
       const response = await AuthService.login(userPayload);
-      
       // Check if the response is not null
       if (response && response.data) {
         const executeQuery = response.data;
-  
-        await TokenService.setToken({
-          token: executeQuery.data.token as string,
-          connect: executeQuery.data.user.connect as string,
-          user: executeQuery.data.user
-        });
-  
+        const token = await TokenService.getFullToken()
+        if (token) {
+          await TokenService.setToken({
+            token: executeQuery.data.token as string || token.token,
+            connect: executeQuery.data.user.connect as string || token.connect,
+            user: executeQuery.data.user || token.user
+          });
+
+        } else {
+          await TokenService.setToken({
+            token: executeQuery.data.token as string,
+            connect: executeQuery.data.user.connect as string,
+            user: executeQuery.data.user
+          });
+        }
         dispatch(setUser(executeQuery.data.user));
         Keyboard.dismiss();
         navigates('Inicio');
       } else {
         // Handle case where response is null
-        showToast("Error during login", "danger");
+        showToast("Usuario o password incorrecto", "danger");
       }
     } catch (error: any) {
       if (axios.isAxiosError(error)) {
@@ -128,8 +135,8 @@ export const Login = () => {
             onChangeText={(s) => userData.password.handleInputValue(s)}
           />
 
-          <TouchableOpacity style={tw`flex w-screen items-start justify-start  px-8`} onPress={() => navigates('Working',{
-            start:'Login'
+          <TouchableOpacity style={tw`flex w-screen items-start justify-start  px-8`} onPress={() => navigates('Working', {
+            start: 'Login'
           })}>
             <Text style={tw`text-[${colorpallet.red}] text-sm font-bold`}> ¿OLVIDASTE TU CONTRASEÑA?</Text>
           </TouchableOpacity>

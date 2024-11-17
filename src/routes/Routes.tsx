@@ -53,8 +53,6 @@ const CustomDrawerContent = (props: any) => {
     const dispatch = useAppDispatch()
 
     const closeSession = async () => {
-        const token = await TokenService.getFullToken();
-        if (!token?.token) return;  // Early return if no token
         await TokenService.removeToken();
         dispatch(resetUser());
         navigates('Login')
