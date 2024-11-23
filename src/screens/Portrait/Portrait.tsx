@@ -223,8 +223,8 @@ const Portrait = () => {
               onPress={() => {
                 dispatch(setScanneds({ scanned: true,active:true }));
                 openCloseModal(0);
-                navigates('code', {  read: 'Inicio',start:'FacialRead' });
-                // navigates('Working', {  read: 'Inicio',start:'Inicio' });
+                // navigates('code', {  read: 'Inicio',start:'FacialRead' });
+                navigates('Working', {  read: 'Inicio',start:'Inicio' });
               }}
             />
          

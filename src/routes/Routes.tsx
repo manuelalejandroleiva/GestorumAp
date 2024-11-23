@@ -206,14 +206,16 @@ const Routes = () => {
 
                 <Drawer.Screen name="Registro facial" component={Facial}
                     listeners={{
-                        focus: () => 
-                            {
-                                //temporary
-                                handleSetRoute('Registro facial')
-                                // navigates('Working',{
-                                //     start:'Inicio'
-                                // })
-                            }
+                        focus: () => {
+                            //temporary
+                            handleSetRoute('Working')
+                            navigates('Working', {
+                                start: 'Inicio',
+                                read: 'Inicio'
+                            })
+                            // handleSetRoute('Registro facial')
+
+                        }
                     }}
                     options={{
                         headerShown: false

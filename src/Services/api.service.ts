@@ -16,10 +16,6 @@ class ApiService {
   api: AxiosInstance;
   api2: AxiosInstance;
   called: boolean = false;
-
-
-
-
   constructor() {
 
     //This is temporary for the login functionality
@@ -40,13 +36,7 @@ class ApiService {
     });
     //This is the temporary
 
-
-
-
-
-    //THis is the original
-    let retryCount = 0;
-    const maxRetries = 3;
+  
 
 
 

@@ -49,7 +49,7 @@ export function Qrcode() {
   const [progressBar, setProgressbar] = useState<number>(0)
   const [detecting, setDetecting] = useState(true);
   const [facesCount, setFacesCount] = useState(0);
-  const [numberofTimes, setNumberofTimes] = useState<number>(10)
+  const [numberofTimes, setNumberofTimes] = useState<number>(20)
 
   const route = useRoute();
   const toast = useToast()
@@ -61,10 +61,12 @@ export function Qrcode() {
 
   const data = useAppSelector((state: RootState) => state.RouteSlice);
 
-
+  type select = 'Acerquese a la camara' | 'Alejese de la camara'
   const [imageArray, setImageArray] = useState<string[]>([]);
   const [facialData, setFacialData] = useState<boolean | null>(null)
   const [facialDataSave, setFacialDataSave] = useState<FacialDataElement | null>(null)
+  const [statefar, setStateFar] = useState<boolean>(false)
+  const [stateCameraFace, setCameraFace] = useState<select | null>()
 
   const dispatch = useAppDispatch();
   const dataElement = useAppSelector((state: RootState) => state.accessSlice);
@@ -188,34 +190,21 @@ export function Qrcode() {
     }
 
   }
-  
+
 
   const handleGoBack = () => {
-    if (data.routes.length > 0) {
-
-      if (start === 'FacialRead') {
-        dispatch(setScanneds({ active: false }));
-        navigates(read, {
-          read: false,
-        });
-      } else if (start === 'Facial') {
-        dispatch(setScanneds({ active: false }));
-        navigates('Registro facial')
-      } else {
-        navigates(read, {
-          read: false
-        })
-
-      }
-
-
-
-
-
-
-
-
-
+    if (start === 'FacialRead') {
+      dispatch(setScanneds({ active: false }));
+      navigates('Inicio', {
+        read: false,
+      });
+    } else if (start === 'Facial') {
+      dispatch(setScanneds({ active: false }));
+      navigates('Registro facial')
+    } else {
+      navigates(read, {
+        read: false
+      })
     }
   };
 
@@ -276,6 +265,10 @@ export function Qrcode() {
         setProgressbar(newCount * (1 / numberofTimes));
         if (newCount >= numberofTimes + 1) {
           setDetecting(false); // Detener la detección
+        } else if (newCount <= (numberofTimes / 2)) {
+          setCameraFace('Acerquese a la camara')
+        } else {
+          setCameraFace('Alejese de la camara')
         }
         return newCount;
       });
@@ -330,11 +323,14 @@ export function Qrcode() {
 
 
   const restartModal = () => {
+    
     setDataFaces([]);
     setProgressbar(0);
     setDetecting(true);
     setFacesCount(0);
     setFacialData(null)
+    setStateFar(false)
+    setCameraFace(null)
 
 
   };
@@ -368,36 +364,41 @@ export function Qrcode() {
       ) : null : start == 'Facial' || start === 'FacialRead' ?
         dataElement.active ?
           <ScrollView
-            contentContainerStyle={tw`flex-grow-1 w-full items-center justify-around`}
+            contentContainerStyle={tw`flex-grow-1 w-full items-center justify-around pr-6`}
             showsVerticalScrollIndicator={true}
           >
-            <View style={tw`flex flex-row w-full items-center justify-between pt-4 pr-8`}>
+            <View style={tw`flex flex-row w-full items-center justify-between pt-8 pr-8`}>
               <TouchableOpacity style={tw`flex items-start justify-start px-2`} onPress={handleGoBack}>
                 <ArrowBack color="black" />
               </TouchableOpacity>
               <View style={tw`flex w-full items-center justify-center`}>
-                <Text style={tw`font-semibold text-lg text-center mb-2`}>Centra tu rostro en el óvalo</Text>
+                <Text style={tw`font-semibold text-lg text-center `}>Centra tu rostro en el óvalo</Text>
               </View>
             </View>
 
-            <View style={[tw`flex w-full items-center justify-center `, {
-              height: 474,
-              width: 300,
-              borderRadius: 474,
-              alignItems: "center",
-              justifyContent: 'center',
-              overflow: 'hidden',
-              position: 'relative',
-            }]}>
+            <View
+              style={[
+                tw`flex w-full items-center justify-center `,
+                {
+                  height: 474,
+                  width: 280,
+                  borderRadius: 474,
+                  alignItems: "center",
+                  justifyContent: "center",
+                  overflow: "hidden",
+                  position: "relative",
+                },
+              ]}
+            >
               {/* Image positioned behind the camera */}
               <Image
-                source={require('@/assets/img/bigellipse.png')}
+                source={require("@/assets/img/bigellipse.png")}
                 style={{
-                  position: 'absolute',
+                  position: "absolute",
                   top: 0,
                   left: 0,
-                  height: '100%',
-                  width: '100%',
+                  height: "100%",
+                  width: "100%",
                   borderRadius: 200,
                   zIndex: 1,
                 }}
@@ -412,7 +413,9 @@ export function Qrcode() {
                   zIndex: 2,
                 }}
                 type={CameraType.front}
-                onFacesDetected={detecting || dataFaces.length === 0 ? handlefaceDetected : undefined}
+                onFacesDetected={
+                  (detecting || dataFaces.length === 0) && statefar ? handlefaceDetected : undefined
+                }
                 faceDetectorSettings={{
                   mode: FaceDetector.FaceDetectorMode.accurate,
                   detectLandmarks: FaceDetector.FaceDetectorLandmarks.all,
@@ -421,9 +424,58 @@ export function Qrcode() {
                   tracking: true,
                 }}
               />
+              {/* Green dot in the middle of the camera */}
+              <View
+                style={[
+                  {
+                    position: "absolute",
+                    height: 10, // Diameter of the dot
+                    width: 10,
+                    borderRadius: 5, // Half of the diameter for a circular shape
+                    backgroundColor: "green",
+                    zIndex: 3, // Ensure it stays on top
+                  },
+                ]}
+              />
+              {/* Left line at the top */}
+
             </View>
 
-            <View style={tw`flex w-full items-center justify-around pr-6`}>
+
+            <View
+              style={[
+                {
+                  position: "absolute",
+                  top: 260, // Adjust as needed for placement
+                  left: 0, // Near the left edge
+                  height: 6, // Thickness of the line
+                  width: 80, // Length of the line
+                  backgroundColor: colorpallet.green, // Color of the line
+                  zIndex: -1,
+                },
+              ]}
+            />
+            {/* Right line at the top */}
+            <View
+              style={[
+                {
+                  position: "absolute",
+                  top: 260, // Adjust as needed for placement
+                  left: 330, // Near the left edge
+                  height: 6, // Thickness of the line
+                  width: 80, // Length of the line
+                  backgroundColor: colorpallet.green, // Color of the line
+                  zIndex: -1,
+                }, ,
+              ]}
+            />
+
+
+
+
+            <View style={tw`flex w-full items-center justify-around `}>
+              <Text style={tw`font-bold text-sm`}>{stateCameraFace && stateCameraFace}</Text>
+
               <Progress.Bar progress={progressBar} width={341} height={20} color={colorpallet.blue} />
             </View>
 
@@ -446,7 +498,17 @@ export function Qrcode() {
                 />
               </View>
             ) : (
-              <View style={[tw`relative flex flex-row inset-x-0 w-full items-center justify-around pr-8`]}>
+              <View style={[tw`relative flex flex-col  w-full items-center justify-around `]}>
+                <Buttons
+                  type='button'
+                  text='Comenzar'
+                  color={colorpallet.red}
+                  style={tw`w-[336px] h-[50px]`}
+                  onPress={() => {
+                    setStateFar(true)
+
+                  }}
+                />
                 <Buttons
                   type='button'
                   text='Ayuda'

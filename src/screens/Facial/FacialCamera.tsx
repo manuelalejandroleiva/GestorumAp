@@ -20,6 +20,7 @@ const FacialCamera = () => {
     const route=useRoute()
     //@ts-ignore
     const {read,start}=route.params
+    
 
     
 
@@ -82,7 +83,7 @@ const FacialCamera = () => {
                             dispatch(setScanneds({ active: true }));
                             navigates('code',{
                                 start:start,
-                                read:'FacialCamera'
+                                read:read
                             })
                         }}
                     />

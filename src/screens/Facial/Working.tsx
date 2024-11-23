@@ -26,10 +26,10 @@ const Working = () => {
 
                 </View>
                 <View style={tw`flex w-full items-center justify-center pt-4`}>
-                    <Text style={tw`text-lg font-bold leading-tight px-2 `} >
-                        Estamos trabajando en una nueva versión de
+                    <Text style={tw`text-lg font-bold leading-tight px-8 `} >
+                        Estamos trabajando en una nueva versión de nuestra app con la innovadora
                     </Text>
-                    <Text style={tw`text-lg font-bold leading-tight px-2 `} > nuestra app con la innovadora</Text>
+                    
                     <Text style={tw`text-lg font-bold leading-tight px-2 `} >implementación de registro de asistencias</Text>
                     <Text style={tw`text-lg font-bold leading-tight px-2 `} >por reconocimiento facial y el cambio de contraseña.</Text>
                 </View>

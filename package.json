@@ -19,7 +19,7 @@
     "axios": "^1.7.2",
     "base-64": "^1.0.0",
     "eventemitter3": "^5.0.1",
-    "expo": "~51.0.39",
+    "expo": "~51.0.37",
     "expo-barcode-scanner": "~13.0.1",
     "expo-camera": "~15.0.16",
     "expo-face-detector": "^12.7.1",
