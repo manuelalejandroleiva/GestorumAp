@@ -25,11 +25,6 @@ export const Login = () => {
   const [isSecureEntry, setIsSecureEntry] = useState(true);
   const dispatch = useAppDispatch();
   const toast = useToast()
-
-
-
-
-
   const userData = {
     email: useFieldControl<string>("eacosta@gestorumrh.com", []),
     password: useFieldControl<string>("1,<mJVE1=n2", []),
@@ -41,13 +36,12 @@ export const Login = () => {
     const token = await TokenService.getFullToken();
     token?.token ? (dispatch(setUser(token.user as User)), navigates('Inicio')) : navigates('Login');
   }, []);
-  
+
   useEffect(() => {
     getUser();
   }, [getUser]);
 
-  const loginFunction = async () => {   
-
+  const loginFunction = async () => {
     const userPayload: AuthInput = {
       user: {
         email: userData.email.value,
@@ -56,39 +50,43 @@ export const Login = () => {
     };
 
     try {
+      const response = await AuthService.login(userPayload);
+      // Check if the response is not null
+      if (response && response.data) {
+        const executeQuery = response.data;
+        const token = await TokenService.getFullToken()
+        if (token) {
+          await TokenService.setToken({
+            token: executeQuery.data.token as string || token.token,
+            connect: executeQuery.data.user.connect as string || token.connect,
+            user: executeQuery.data.user || token.user
+          });
 
-      const executeQuery = (await AuthService.login(userPayload)).data;
-      const token = await TokenService.getFullToken()
-      
-      if (token?.token) {
-        await TokenService.updateLocalAccessToken({
-          token: executeQuery.data.token as string,
-          connect: executeQuery.data.user.connect as string,
-          user: executeQuery.data.user
-        });
-
+        } else {
+          await TokenService.setToken({
+            token: executeQuery.data.token as string,
+            connect: executeQuery.data.user.connect as string,
+            user: executeQuery.data.user
+          });
+        }
+        dispatch(setUser(executeQuery.data.user));
+        Keyboard.dismiss();
+        navigates('Inicio');
       } else {
-        await TokenService.setToken({
-          token: executeQuery.data.token as string,
-          connect: executeQuery.data.user.connect as string,
-          user: executeQuery.data.user
-        });
-
+        // Handle case where response is null
+        showToast("Usuario o password incorrecto", "danger");
       }
-      dispatch(setUser(executeQuery.data.user));
-      Keyboard.dismiss()
-      navigates('Inicio');
     } catch (error: any) {
       if (axios.isAxiosError(error)) {
         if (error.response?.status === 502) {
-          showToast("No existe conexion a internet", "danger")
+          showToast("No existe conexión a internet", "danger");
         } else if (error.response?.status === 401) {
-          showToast("Credenciales invalidas", "danger")
-
+          showToast("Credenciales inválidas", "danger");
         }
+      } else {
+        console.error('Unexpected error:', error);
+        showToast("Ocurrió un error inesperado", "danger");
       }
-      // console.log(error.data)
-
     }
   };
   const showToast = (msg: string, type: string) => {
@@ -137,7 +135,9 @@ export const Login = () => {
             onChangeText={(s) => userData.password.handleInputValue(s)}
           />
 
-          <TouchableOpacity style={tw`flex w-screen items-start justify-start  px-8`} onPress={() => navigates('ForgotPassword')}>
+          <TouchableOpacity style={tw`flex w-screen items-start justify-start  px-8`} onPress={() => navigates('Working', {
+            start: 'Login'
+          })}>
             <Text style={tw`text-[${colorpallet.red}] text-sm font-bold`}> ¿OLVIDASTE TU CONTRASEÑA?</Text>
           </TouchableOpacity>
           <View style={tw`flex w-full items-center justify-between pt-4`}>
@@ -145,7 +145,7 @@ export const Login = () => {
             <Buttons
               type='button'
               text='INICIAR SESIÓN'
-              onPress={()=>loginFunction()}
+              onPress={() => loginFunction()}
             />
           </View>
 

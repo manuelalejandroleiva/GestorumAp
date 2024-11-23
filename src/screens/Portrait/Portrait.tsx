@@ -1,4 +1,4 @@
-import { ActivityIndicator, Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import React, { ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
 import SecondaryLayout from '@/src/layouts/SecondaryLayout';
 import { tw } from '@/lib';
@@ -15,9 +15,7 @@ import ArrowLeft from '@/src/Icons/ArrowLeft';
 import Cross from '@/src/Icons/Cross';
 import { CustomButton as Buttons } from '@/src/components/Common/Button';
 import IncidenciasService from '@/src/Services/Incidencias.service';
-import Exclamation from '@/src/Icons/Exclamation';
-import { ScrollView } from 'react-native-gesture-handler';
-import { groupItems } from '@/src/data/group';
+
 
 interface PieDataItem {
   value: number;
@@ -106,12 +104,9 @@ const Portrait = () => {
 
        
       }));
-
-
-
       setPieData(pieData as PieDataItem[]);
-
     } catch (error) {
+      alert(error)
       console.error('Error fetching data:', error);
     } finally {
       setState(false); // Cambia el estado después de la llamada async
@@ -122,11 +117,12 @@ const Portrait = () => {
     error();
     getData();
   }, [facialData.error]);
+  
 
 
   return (
     <SecondaryLayout text="INICIO">
-      <ScrollView showsVerticalScrollIndicator contentContainerStyle={tw` w-full flex-grow `}>
+      <ScrollView showsVerticalScrollIndicator contentContainerStyle={tw`flex-grow-1 w-full  `}>
         <View style={tw`flex w-full items-center justify-around py-4`}>
           <View
             style={tw`relative w-[346px] h-[160px] bg-white rounded-lg items-start justify-around pt-2 shadow-lg`}
@@ -218,14 +214,28 @@ const Portrait = () => {
             <Text style={tw`font-semibold text-lg`}>Selecciona el método de registro para la incidencia</Text>
           </View>
           <View style={tw`flex w-[340px] h-[140px] items-center justify-around`}>
-            {/* <Buttons title="FACIAL" appearance="rounded" background={colorpallet.primary} /> */}
+
+          <Buttons
+              color={colorpallet.textprimary}
+              type="button"
+              text="Facial"
+              style={tw`w-[350px] `}
+              onPress={() => {
+                dispatch(setScanneds({ scanned: true,active:true }));
+                openCloseModal(0);
+                // navigates('code', {  read: 'Inicio',start:'FacialRead' });
+                navigates('Working', {  read: 'Inicio',start:'Inicio' });
+              }}
+            />
+         
+            
             <Buttons
               color={colorpallet.blue}
               type="button"
               text="CÓDIGO QR"
-              style={tw`w-[350px] `}
+              style={tw`w-[350px] bottom-4 `}
               onPress={() => {
-                dispatch(setScanneds({ scanned: true }));
+                dispatch(setScanneds({ active: true }));
                 openCloseModal(0);
                 navigates('code', { start: 'QR', read: 'Inicio' });
               }}

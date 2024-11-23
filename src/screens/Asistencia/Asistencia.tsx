@@ -21,6 +21,8 @@ import FontAwesome from 'react-native-vector-icons/FontAwesome';
 import moment from 'moment';
 import { AttendanceButton } from '@/src/components/Common/AttendanceButton';
 import { ScrollView } from 'react-native-gesture-handler';
+import { decode } from 'base-64';
+import TokenService from '@/src/Services/token.service'
 
 interface Latitude {
     longitud: number;
@@ -35,14 +37,22 @@ const Asistencia = () => {
     const [state, setState] = useState<boolean>(false)
     const [stateNumber, setStateNumber] = useState<number>(0)
     const toast = useToast();
+    const [url,setURL]=useState<string>()
 
     const { id_employee } = useAppSelector((state: RootState) => state.accessSlice);
+    alert(id_employee)
     
 
     const saveData = () => {
-        dispatch(setScanneds({ scanned: true }));
+        dispatch(setScanneds({ active: true }));
         navigates('code', { start: 'QR',read:'Asistencia' });
     };
+
+
+    async function getURlBASe(): Promise<string> {
+        const token = await TokenService.getFullToken();
+        return `${process.env.API_PROTOCOL}` + decode(token?.connect as string);
+    }
 
     const geolocationAndDataEmployee = useCallback(async () => {
         setState(true)
@@ -50,6 +60,7 @@ const Asistencia = () => {
             enableHighAccuracy: true,
             timeout: 60000,
         });
+        setURL(await getURlBASe())
         const payload: QrInterface = {
             employee_number: id_employee ? id_employee?.toString():``,
         };
@@ -97,6 +108,9 @@ const Asistencia = () => {
         });
     };
 
+   
+
+
     return (
         <SecondaryLayout text="ASISTENCIA DE EMPLEADOS">
              <ScrollView showsVerticalScrollIndicator contentContainerStyle={tw`flex-grow-1 w-full flex-grow `}>
@@ -107,7 +121,7 @@ const Asistencia = () => {
                             size={20}
                             rounded
                             containerStyle={[tw`w-[80px] h-[80px] mx-4`, { zIndex: 15 }]}
-                            source={{ uri: `${process.env.API_SIGNATURE}${dataEmployee?.photo_url}` }}
+                            source={{ uri: `${url}${dataEmployee?.photo_url}` }}
                         />
                         <View style={tw`flex w-[200px] items-start justify-around`}>
                             <Text style={tw`text-[${colorpallet.primary}] font-semibold text-lg uppercase`}>{dataEmployee?.fullname}</Text>
@@ -213,12 +227,12 @@ const Asistencia = () => {
                 
 
             </View> : <View style={tw`flex-1 w-full items-center justify-center py-10`}>
-                <Avatar
-                    size={150}
-                    rounded
-                    containerStyle={[tw`w-[200px] h-[200px] mx-4 `, { zIndex: 15 }]}
-                    source={require('@/assets/img/clockgestorum.gif')}
-                />
+              <Avatar
+                size={150}
+                rounded
+                containerStyle={[tw`w-[150px] h-[150px] mx-4 `, { zIndex: 15 }]}
+                source={require('@/assets/img/clockgestorum.gif')}
+              />
             </View>}
              </ScrollView>
            

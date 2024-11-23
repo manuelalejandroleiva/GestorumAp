@@ -24,6 +24,7 @@ import { setIncidenciaFotografia } from '@/src/Store/Incidenciafotografia.store'
 import { useRoute } from '@react-navigation/native'
 import CameraIncidencias from '@/src/Icons/CameraIncidencias'
 import { LogTypeColors, LogTypes } from '@/src/interfaces/IncidentsDepartament'
+import { resetFacial } from '@/src/Store/facial.store'
 
 const IncidenciasAction = () => {
     const dataEmployee = useAppSelector((state: RootState) => state.DocumentacionSlice);
@@ -78,12 +79,15 @@ const IncidenciasAction = () => {
 
         const request_name = (await IncidenciaService.EmployeesGetAllIncidence()).data.data.find(x => x.letters === name);
         if (request_name) {
+
+
             dispatch(setIncidenciaFotografia(
                 {
                     name: request_name.name,
                     incidencia: incidencia,
                     id, incident_type_id: incidentId
                 }))
+            dispatch(resetFacial())
             navigates('IncidenciaFotografia')
 
         }

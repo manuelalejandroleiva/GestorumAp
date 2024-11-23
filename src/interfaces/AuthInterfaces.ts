@@ -10,18 +10,21 @@ export interface AuthInput{
 
 
 export interface User {
-    active: boolean;
-    auto_check: number;
-    block_imei: boolean;
-    connect: string;
-    email: string;
-    employee_id: number | null;
-    employee_number: string;
-    fullname: string;
-    id: number;
-    imei: string;
-    photo: string;
+
+  id:              number;
+  email:           string;
+  active:          boolean;
+  imei:            string;
+  block_imei:      boolean;
+  connect:         string;
+  employee_id:     null;
+  auto_check:      number;
+  photo:           string;
+  employee_number: string;
+  fullname:        string;
+    
   }
+  
   
 export interface Data {
     token: string;

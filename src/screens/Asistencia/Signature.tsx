@@ -147,8 +147,7 @@ const Signatures = () => {
 
 
 
-  const handleSavePress = () => {
-
+  const handleSavePress = () => {    
     try {
       if (!data.picture?.includes("no-image")) {
         if (ref.current) {

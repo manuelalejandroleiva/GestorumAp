@@ -31,7 +31,7 @@ import { resetFacial } from '@/src/Store/facial.store';
 const { width, height } = Dimensions.get('window');
 
 const DocumentacionFotografia = () => {
-    const routes = useRoute();
+    
     const dispatch = useAppDispatch();
     const data = useAppSelector((state: RootState) => state.pictureSlice);
     const dataDocumentacion = useAppSelector((state: RootState) => state.DocumentacionSlice);
@@ -157,7 +157,7 @@ const DocumentacionFotografia = () => {
                     style={tw`flex bg-gray-200 rounded-lg h-1/2 justify-center items-center mb-4`}
                     onPress={() => {
                         dispatch(setScanneds({ scanned: false }));
-                        navigates('code', { start: true,read:'DocumentacionFotografia' });
+                        navigates('code', { start: 'DFotografias',read:'DFotografias' });
                     }}
                 >
                     {!state ? imageUri ? (

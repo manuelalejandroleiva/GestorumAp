@@ -18,9 +18,9 @@ const PrincipalLayout = ({ children, text }: Props) => {
        
         <View style={tw`flex w-full items-center justify-between  bottom-6 `}>
           <Image source={require('@/assets/img/logo.png')} style={tw`w-[340px] h-[85px]`} />
-          <View style={tw`flex w-full items-center justify-around pt-4
+          <View style={tw`flex w-full items-center justify-around pt-4 
             `}>
-            <Text style={tw`text-[${colorpallet.textprimary}] `}> {text}</Text>
+            <Text style={tw`text-[${colorpallet.textprimary}]  `}> {text}</Text>
           </View>
         </View>
       </SafeAreaView>

@@ -71,7 +71,7 @@ const Password = () => {
 
 
                 </View>
-                <Modals width='335' heigt='252' stateappear={userData.modal.value}  >
+                <Modals  heigt='252' stateappear={userData.modal.value}  >
                     <View style={tw`flex-1 items-center  justify-between px-8`}>
                         <View style={tw`flex items-center justify-between`}>
                             <Exclamation color='#FF5959' />

@@ -18,9 +18,7 @@ export interface ResponseListInterface {
 
 export interface ResponseData {
     success: boolean;
-    data: {
-        with_facial: Employee[];
-        without_facial: Employee[];
-    };
+    data:ResponseListInterface[]
+    error:string
 }
 

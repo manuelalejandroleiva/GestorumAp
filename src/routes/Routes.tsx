@@ -38,6 +38,8 @@ import { navigates } from '@/RootNavigation';
 import IncidenciasModify from '../screens/Incidencias/IncidenciasModify';
 import IncidenciasAction from '../screens/Incidencias/IncidenciasAction';
 import IncidenciasFotografia from '../screens/Incidencias/IncidenciasFotografia';
+import Working from '../screens/Facial/Working';
+
 
 
 
@@ -51,8 +53,6 @@ const CustomDrawerContent = (props: any) => {
     const dispatch = useAppDispatch()
 
     const closeSession = async () => {
-        const token = await TokenService.getFullToken();
-        if (!token?.token) return;  // Early return if no token
         await TokenService.removeToken();
         dispatch(resetUser());
         navigates('Login')
@@ -76,7 +76,7 @@ const CustomDrawerContent = (props: any) => {
                     source={{ uri: `https://${data.photo}` }}
 
                 />
-                
+
                 <View style={tw`flex flex-row items-center justify-around `}>
                     <Text style={tw`font-bold text-lg uppercase mx-1 `}>Bienvenido: {data.fullname}</Text>
 
@@ -204,13 +204,22 @@ const Routes = () => {
 
                     }} />
 
-                {/* <Drawer.Screen name="Registro facial" component={Facial}
+                <Drawer.Screen name="Registro facial" component={Facial}
                     listeners={{
-                        focus: () => handleSetRoute('Registro facial')
+                        focus: () => {
+                            //temporary
+                            handleSetRoute('Working')
+                            navigates('Working', {
+                                start: 'Inicio',
+                                read: 'Inicio'
+                            })
+                            // handleSetRoute('Registro facial')
+
+                        }
                     }}
                     options={{
                         headerShown: false
-                    }} /> */}
+                    }} />
                 <Drawer.Screen name="Login" component={Login} options={{
                     headerShown: false,
                     drawerLabel: () => null, // Oculta el ítem en el drawer
@@ -315,6 +324,21 @@ const Routes = () => {
                         drawerItemStyle: { display: 'none' }
 
                     }} />
+
+
+                <Drawer.Screen name="Working" component={Working}
+                    listeners={{
+                        focus: () => handleSetRoute('Working')
+                    }}
+                    options={{
+                        headerShown: false,
+                        drawerLabel: () => null, // Oculta el ítem en el drawer
+                        drawerItemStyle: { display: 'none' }
+
+                    }} />
+
+
+
 
 
             </Drawer.Navigator>

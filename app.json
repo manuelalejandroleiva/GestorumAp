@@ -12,7 +12,8 @@
       "backgroundColor": "#2D353C"
     },
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.movilizandoideas.gestorum"
     },
     "plugins": [
       [
@@ -22,8 +23,6 @@
           "microphonePermission": "Allow $(PRODUCT_NAME) to access your microphone",
           "recordAudioAndroid": true
         }
-        
-       
       ],
       "expo-secure-store",
       "expo-barcode-scanner"
@@ -31,7 +30,6 @@
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/img/ic_launcher_round.png"
-        
       },
       "package": "com.movilizandoideas.gestorum",
       "permissions": [
