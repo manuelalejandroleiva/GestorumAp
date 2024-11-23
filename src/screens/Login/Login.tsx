@@ -26,8 +26,8 @@ export const Login = () => {
   const dispatch = useAppDispatch();
   const toast = useToast()
   const userData = {
-    email: useFieldControl<string>("eacosta@gestorumrh.com", []),
-    password: useFieldControl<string>("1,<mJVE1=n2", []),
+    email: useFieldControl<string>("", []),
+    password: useFieldControl<string>("", []),
     error: useFieldControl<boolean>(false, [])
   };
 
