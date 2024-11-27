@@ -49,7 +49,7 @@ export function Qrcode() {
   const [progressBar, setProgressbar] = useState<number>(0)
   const [detecting, setDetecting] = useState(true);
   const [facesCount, setFacesCount] = useState(0);
-  const [numberofTimes, setNumberofTimes] = useState<number>(20)
+  const [numberofTimes, setNumberofTimes] = useState<number>(19)
 
   const route = useRoute();
   const toast = useToast()
@@ -58,7 +58,7 @@ export function Qrcode() {
   //@ts-ignore
   const { start, read } = route.params;
 
-
+  const [secondss, setSeconds] = useState(15); // Initial countdown seconds
   const data = useAppSelector((state: RootState) => state.RouteSlice);
 
   type select = 'Acerquese a la camara' | 'Alejese de la camara'
@@ -66,7 +66,9 @@ export function Qrcode() {
   const [facialData, setFacialData] = useState<boolean | null>(null)
   const [facialDataSave, setFacialDataSave] = useState<FacialDataElement | null>(null)
   const [statefar, setStateFar] = useState<boolean>(false)
-  const [stateCameraFace, setCameraFace] = useState<select | null>()
+  const [stateCameraFace, setCameraFace] = useState<select | null>('Acerquese a la camara')
+
+
 
   const dispatch = useAppDispatch();
   const dataElement = useAppSelector((state: RootState) => state.accessSlice);
@@ -121,6 +123,19 @@ export function Qrcode() {
   const changeCamera = () => {
     setFaceCamera(!facecamera)
   }
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -252,7 +267,7 @@ export function Qrcode() {
         }
         return acc;
       }, []);
-      // Remove the 'bounds' field
+
       //@ts-ignore
       const processedFaces = facedetected.map(face => {
         const { bounds, ...rest } = face;
@@ -260,35 +275,76 @@ export function Qrcode() {
       });
       //@ts-ignore
       setDataFaces((prevData) => [...prevData, ...processedFaces]);
-      setFacesCount((prevCount) => {
-        const newCount = prevCount + facedetected.length;
-        setProgressbar(newCount * (1 / numberofTimes));
-        if (newCount >= numberofTimes + 1) {
-          setDetecting(false); // Detener la detección
-        } else if (newCount <= (numberofTimes / 2)) {
-          setCameraFace('Acerquese a la camara')
-        } else {
-          setCameraFace('Alejese de la camara')
-        }
-        return newCount;
-      });
-      if (dataFaces.length === numberofTimes &&
-        start === 'FacialRead') {
-        const data: PickFacialWrapper = {
-          facials: dataFaces
-        }
-        const request = (await EmployeeService.readFaces(data)).data
-        if (request.data) {
-          setFacialData(true)
-          setFacialDataSave(request.data)
-        } else {
-          setFacialData(false)
-        }
+      if (dataFaces.length <= (numberofTimes + 1)) {
+        setFacesCount((prevCount) => {
+          const newCount = prevCount + facedetected.length;
+          if (start === 'Facial') {
+            if (newCount === ((numberofTimes+1)/2) || newCount === (numberofTimes+1)) {              
+              setProgressbar(1); 
+              setCameraFace(null);              
+              setDetecting(false);
+              setTimeout(() => {
+                setDetecting(true);
+                if (newCount === ((numberofTimes+1)/2)) {                 
+                  setProgressbar(0);
+                  setCameraFace('Alejese de la camara');
+                }
+              }, 3000);
+            } else if (newCount < ((numberofTimes+1)/2)) {
+              
+              const progress = newCount / ((numberofTimes+1)/2); // Fracción de la primera mitad
+              setProgressbar(progress);
+              setCameraFace('Acerquese a la camara');
+            } else if (newCount < ((numberofTimes+1))) {
+              // Actualizar el progreso para la segunda mitad
+              const progress = (newCount - ((numberofTimes+1)/2)) / ((numberofTimes+1)/2); // Fracción de la segunda mitad
+              setProgressbar(progress);
+              setCameraFace('Alejese de la camara');
+            }
 
+          } else {
+            setProgressbar(newCount * (1 / numberofTimes));
+            if (newCount >= numberofTimes + 1) {
+              setDetecting(false); // Detener la detección
+            } else if (newCount < ((numberofTimes + 1) / 2)) {
+              setCameraFace('Acerquese a la camara')
+            } else if (newCount == ((numberofTimes + 1) / 2)) {
+              setTimeout(() => {
+                setCameraFace('Alejese de la camara')
+              }, 5000);
+
+            } else {
+              setCameraFace('Alejese de la camara')
+            }
+          }
+
+
+          return newCount;
+        });
 
       }
+
+    
+    };
+    
+
+    if (dataFaces.length === (numberofTimes + 1) &&
+      start === 'FacialRead') {
+      const data: PickFacialWrapper = {
+        facials: dataFaces
+      }
+      const request = (await EmployeeService.readFaces(data)).data
+      if (request.data) {
+        setFacialData(true)
+        setFacialDataSave(request.data)
+      } else {
+        setFacialData(false)
+      }
+
+
     }
-  };
+  }
+
 
 
 
@@ -307,6 +363,7 @@ export function Qrcode() {
     if (request.success) {
       showToast(request.message, 'normal')
       dispatch(setDocumentacion({ counter: dataDocumentacion.counter + 1 }))
+      setStateFar(false)
       navigates('Registro facial', {
         read: 'code'
       })
@@ -323,9 +380,10 @@ export function Qrcode() {
 
 
   const restartModal = () => {
-    
+
     setDataFaces([]);
     setProgressbar(0);
+
     setDetecting(true);
     setFacesCount(0);
     setFacialData(null)
@@ -414,7 +472,8 @@ export function Qrcode() {
                 }}
                 type={CameraType.front}
                 onFacesDetected={
-                  (detecting || dataFaces.length === 0) && statefar ? handlefaceDetected : undefined
+                  ((detecting || dataFaces.length === 0) && statefar) ||
+                    start === 'FacialRead' ? handlefaceDetected : undefined
                 }
                 faceDetectorSettings={{
                   mode: FaceDetector.FaceDetectorMode.accurate,
@@ -480,35 +539,44 @@ export function Qrcode() {
             </View>
 
             {start === 'Facial' ? (
-              <View style={[tw`relative flex flex-row inset-x-0 w-full items-center justify-around px-6`]}>
-                <Buttons
-                  type='button'
-                  text='Guardar'
-                  disabled={detecting}
-                  color={colorpallet.green}
-                  style={tw`w-[166px] h-[42px]`}
-                  onPress={handleSaveFunction}
-                />
-                <Buttons
-                  type='button'
-                  text='Reintentar'
-                  color={colorpallet.textprimary}
-                  style={tw`w-[166px] h-[42px]`}
-                  onPress={restartModal}
-                />
-              </View>
-            ) : (
-              <View style={[tw`relative flex flex-col  w-full items-center justify-around `]}>
+              <View style={[tw`relative flex flex-col inset-x-0 w-full items-center justify-around px-6`]}>
                 <Buttons
                   type='button'
                   text='Comenzar'
                   color={colorpallet.red}
-                  style={tw`w-[336px] h-[50px]`}
+                  style={tw`w-[200px] bottom-4`}
                   onPress={() => {
                     setStateFar(true)
 
                   }}
                 />
+
+
+                <View style={tw`flex flex-row items-center justify-around`} >
+                  <Buttons
+                    type='button'
+                    text='Guardar'
+                    disabled={dataFaces.length<numberofTimes+1}
+                    color={colorpallet.green}
+                    style={tw`w-[166px] h-[42px]`}
+                    onPress={handleSaveFunction}
+                  />
+                  <Buttons
+                    type='button'
+                    text='Reintentar'
+                    color={colorpallet.textprimary}
+                    style={tw`w-[166px] h-[42px]`}
+                    onPress={restartModal}
+                  />
+
+
+                </View>
+
+
+              </View>
+            ) : (
+              <View style={[tw`relative flex flex-col  w-full items-center justify-around `]}>
+
                 <Buttons
                   type='button'
                   text='Ayuda'

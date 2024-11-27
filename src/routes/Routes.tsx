@@ -208,12 +208,12 @@ const Routes = () => {
                     listeners={{
                         focus: () => {
                             //temporary
-                            handleSetRoute('Working')
-                            navigates('Working', {
-                                start: 'Inicio',
-                                read: 'Inicio'
-                            })
-                            // handleSetRoute('Registro facial')
+                            // handleSetRoute('Working')
+                            // navigates('Working', {
+                            //     start: 'Inicio',
+                            //     read: 'Inicio'
+                            // })
+                            handleSetRoute('Registro facial')
 
                         }
                     }}
