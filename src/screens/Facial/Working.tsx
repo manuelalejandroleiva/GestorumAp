@@ -14,7 +14,7 @@ const Working = () => {
     //@ts-ignore
    const {start} =route.params
     return (
-        <ThirdLayout text='Registro Facial' route={start} >
+        <ThirdLayout text='Identificacion Facial' route={start} >
 
             <ScrollView contentContainerStyle={tw`flex-grow-1  w-full items-center justify-center`}>
                 <View style={tw`flex w-full items-center justify-around`}>

@@ -58,6 +58,7 @@ export function Qrcode() {
   //@ts-ignore
   const { start, read } = route.params;
 
+
   const [secondss, setSeconds] = useState(15); // Initial countdown seconds
   const data = useAppSelector((state: RootState) => state.RouteSlice);
 
@@ -112,10 +113,6 @@ export function Qrcode() {
     }, [])
   );
 
-
-
-
-
   useEffect(() => {
     checkPermissions();
   }, [checkPermissions]);
@@ -123,23 +120,6 @@ export function Qrcode() {
   const changeCamera = () => {
     setFaceCamera(!facecamera)
   }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
   const takePictures = async () => {
     if (refFrontCamera2.current) {
       try {
@@ -215,7 +195,7 @@ export function Qrcode() {
       });
     } else if (start === 'Facial') {
       dispatch(setScanneds({ active: false }));
-      navigates('Registro facial')
+      navigates('Identificacion Facial')
     } else {
       navigates(read, {
         read: false
@@ -279,43 +259,32 @@ export function Qrcode() {
         setFacesCount((prevCount) => {
           const newCount = prevCount + facedetected.length;
           if (start === 'Facial') {
-            if (newCount === ((numberofTimes+1)/2) || newCount === (numberofTimes+1)) {              
-              setProgressbar(1); 
-              setCameraFace(null);              
+            if (newCount === ((numberofTimes + 1) / 2) || newCount === (numberofTimes + 1)) {
+              setProgressbar(1);
+              setCameraFace(null);
               setDetecting(false);
               setTimeout(() => {
                 setDetecting(true);
-                if (newCount === ((numberofTimes+1)/2)) {                 
+                if (newCount === ((numberofTimes + 1) / 2)) {
                   setProgressbar(0);
                   setCameraFace('Alejese de la camara');
                 }
               }, 3000);
-            } else if (newCount < ((numberofTimes+1)/2)) {
-              
-              const progress = newCount / ((numberofTimes+1)/2); // Fracción de la primera mitad
+            } else if (newCount < ((numberofTimes + 1) / 2)) {
+
+              const progress = newCount / ((numberofTimes + 1) / 2); // Fracción de la primera mitad
               setProgressbar(progress);
               setCameraFace('Acerquese a la camara');
-            } else if (newCount < ((numberofTimes+1))) {
+            } else if (newCount < ((numberofTimes + 1))) {
               // Actualizar el progreso para la segunda mitad
-              const progress = (newCount - ((numberofTimes+1)/2)) / ((numberofTimes+1)/2); // Fracción de la segunda mitad
+              const progress = (newCount - ((numberofTimes + 1) / 2)) / ((numberofTimes + 1) / 2); // Fracción de la segunda mitad
               setProgressbar(progress);
               setCameraFace('Alejese de la camara');
             }
 
           } else {
-            setProgressbar(newCount * (1 / numberofTimes));
-            if (newCount >= numberofTimes + 1) {
-              setDetecting(false); // Detener la detección
-            } else if (newCount < ((numberofTimes + 1) / 2)) {
-              setCameraFace('Acerquese a la camara')
-            } else if (newCount == ((numberofTimes + 1) / 2)) {
-              setTimeout(() => {
-                setCameraFace('Alejese de la camara')
-              }, 5000);
+            setProgressbar(newCount * (1 / (numberofTimes + 1)));
 
-            } else {
-              setCameraFace('Alejese de la camara')
-            }
           }
 
 
@@ -324,10 +293,8 @@ export function Qrcode() {
 
       }
 
-    
-    };
-    
 
+    };
     if (dataFaces.length === (numberofTimes + 1) &&
       start === 'FacialRead') {
       const data: PickFacialWrapper = {
@@ -364,7 +331,7 @@ export function Qrcode() {
       showToast(request.message, 'normal')
       dispatch(setDocumentacion({ counter: dataDocumentacion.counter + 1 }))
       setStateFar(false)
-      navigates('Registro facial', {
+      navigates('Identificacion Facial', {
         read: 'code'
       })
     } else {
@@ -472,8 +439,7 @@ export function Qrcode() {
                 }}
                 type={CameraType.front}
                 onFacesDetected={
-                  ((detecting || dataFaces.length === 0) && statefar) ||
-                    start === 'FacialRead' ? handlefaceDetected : undefined
+                  ((detecting || dataFaces.length === 0) && statefar) ? handlefaceDetected : undefined
                 }
                 faceDetectorSettings={{
                   mode: FaceDetector.FaceDetectorMode.accurate,
@@ -483,7 +449,7 @@ export function Qrcode() {
                   tracking: true,
                 }}
               />
-              {/* Green dot in the middle of the camera */}
+              {/* Green dot in the middle of the camera
               <View
                 style={[
                   {
@@ -501,39 +467,31 @@ export function Qrcode() {
             </View>
 
 
-            <View
-              style={[
-                {
-                  position: "absolute",
-                  top: 260, // Adjust as needed for placement
-                  left: 0, // Near the left edge
-                  height: 6, // Thickness of the line
-                  width: 80, // Length of the line
-                  backgroundColor: colorpallet.green, // Color of the line
-                  zIndex: -1,
-                },
-              ]}
-            />
-            {/* Right line at the top */}
-            <View
-              style={[
-                {
-                  position: "absolute",
-                  top: 260, // Adjust as needed for placement
-                  left: 330, // Near the left edge
-                  height: 6, // Thickness of the line
-                  width: 80, // Length of the line
-                  backgroundColor: colorpallet.green, // Color of the line
-                  zIndex: -1,
-                }, ,
-              ]}
-            />
+            {(dataFaces.length <= ((numberofTimes + 1) / 2) || start === 'FacialRead') && (
+              <View
+                style={[
+                  {
+                    position: 'absolute',
+                    width: 290, // Set the width of the rectangle
+                    height: 80, // Set the height of the rectangle
+                    left: 60,
+                    top: 250, // Adjust as needed for placement
+                    borderWidth: 4, // Set the thickness of the border (edges)
+                    borderColor: colorpallet.green, // Set the color of the border (edges)
+                    backgroundColor: 'transparent', // Make the inside transparent
+                    zIndex: 1, // Ensure it appears on top
+                  },
+                ]}
+              />
+            )}
+
+
 
 
 
 
             <View style={tw`flex w-full items-center justify-around `}>
-              <Text style={tw`font-bold text-sm`}>{stateCameraFace && stateCameraFace}</Text>
+              {start === "Facial" && <Text style={tw`font-bold text-sm`}>{stateCameraFace && stateCameraFace}</Text>}
 
               <Progress.Bar progress={progressBar} width={341} height={20} color={colorpallet.blue} />
             </View>
@@ -556,7 +514,7 @@ export function Qrcode() {
                   <Buttons
                     type='button'
                     text='Guardar'
-                    disabled={dataFaces.length<numberofTimes+1}
+                    disabled={dataFaces.length < numberofTimes + 1}
                     color={colorpallet.green}
                     style={tw`w-[166px] h-[42px]`}
                     onPress={handleSaveFunction}
@@ -575,13 +533,22 @@ export function Qrcode() {
 
               </View>
             ) : (
-              <View style={[tw`relative flex flex-col  w-full items-center justify-around `]}>
+              <View style={[tw`relative flex flex-row  w-full items-center justify-around `]}>
+                <Buttons
+                  type='button'
+                  text='Comenzar'
+                  color={colorpallet.red}
+                  style={tw`w-[180px] h-[42px]`}
+                  onPress={() => {
+                    setStateFar(true)
 
+                  }}
+                />
                 <Buttons
                   type='button'
                   text='Ayuda'
                   color={colorpallet.blue}
-                  style={tw`w-[336px] h-[50px]`}
+                  style={tw`w-[180px] h-[42px]`}
                   onPress={() => {
                     dispatch(setScanneds({ active: false }));
                     navigates('FacialCamera', {

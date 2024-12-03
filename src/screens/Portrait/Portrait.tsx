@@ -106,7 +106,7 @@ const Portrait = () => {
       }));
       setPieData(pieData as PieDataItem[]);
     } catch (error) {
-      alert(error)
+      
       console.error('Error fetching data:', error);
     } finally {
       setState(false); // Cambia el estado después de la llamada async
@@ -215,7 +215,7 @@ const Portrait = () => {
           </View>
           <View style={tw`flex w-[340px] h-[140px] items-center justify-around`}>
 
-          <Buttons
+          {/* <Buttons
               color={colorpallet.textprimary}
               type="button"
               text="Facial"
@@ -226,7 +226,7 @@ const Portrait = () => {
                 navigates('code', {  read: 'Inicio',start:'FacialRead' });
                 // navigates('Working', {  read: 'Inicio',start:'Inicio' });
               }}
-            />
+            /> */}
          
             
             <Buttons

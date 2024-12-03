@@ -135,11 +135,11 @@ export const Login = () => {
             onChangeText={(s) => userData.password.handleInputValue(s)}
           />
 
-          <TouchableOpacity style={tw`flex w-screen items-start justify-start  px-8`} onPress={() => navigates('Working', {
+          {/* <TouchableOpacity style={tw`flex w-screen items-start justify-start  px-8`} onPress={() => navigates('Working', {
             start: 'Login'
           })}>
             <Text style={tw`text-[${colorpallet.red}] text-sm font-bold`}> ¿OLVIDASTE TU CONTRASEÑA?</Text>
-          </TouchableOpacity>
+          </TouchableOpacity> */}
           <View style={tw`flex w-full items-center justify-between pt-4`}>
 
             <Buttons

@@ -204,7 +204,7 @@ const Routes = () => {
 
                     }} />
 
-                <Drawer.Screen name="Registro facial" component={Facial}
+                <Drawer.Screen name="Identificacion Facial" component={Facial}
                     listeners={{
                         focus: () => {
                             //temporary
@@ -213,7 +213,7 @@ const Routes = () => {
                             //     start: 'Inicio',
                             //     read: 'Inicio'
                             // })
-                            handleSetRoute('Registro facial')
+                            handleSetRoute('Identificacion Facial')
 
                         }
                     }}
