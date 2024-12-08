@@ -204,7 +204,7 @@ const Routes = () => {
 
                     }} />
 
-                <Drawer.Screen name="Identificacion Facial" component={Facial}
+                {/* <Drawer.Screen name="Identificacion Facial" component={Facial}
                     listeners={{
                         focus: () => {
                             //temporary
@@ -219,7 +219,7 @@ const Routes = () => {
                     }}
                     options={{
                         headerShown: false
-                    }} />
+                    }} /> */}
                 <Drawer.Screen name="Login" component={Login} options={{
                     headerShown: false,
                     drawerLabel: () => null, // Oculta el ítem en el drawer

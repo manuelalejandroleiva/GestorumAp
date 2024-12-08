@@ -88,9 +88,9 @@ android {
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
 
-    namespace 'com.movilizandoideas.Gestorum'
+    namespace 'com.movilizandoideas.gestorum'
     defaultConfig {
-        applicationId 'com.movilizandoideas.Gestorum'
+        applicationId 'com.movilizandoideas.gestorum'
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         missingDimensionStrategy 'react-native-camera', 'general'

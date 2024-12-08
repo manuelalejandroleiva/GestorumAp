@@ -232,3 +232,17 @@ export interface DataLatitud {
     user_id: number;
     virdi_terminal_id: null;
 }
+
+
+export interface ResponseEmployee {
+    data:    DatumEmplotee[];
+    message: string;
+    success: boolean;
+}
+
+export interface DatumEmplotee {
+    employee_number: string;
+    fullname:        string;
+    id:              number;
+    photo:           string;
+}

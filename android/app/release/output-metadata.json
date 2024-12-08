@@ -4,7 +4,7 @@
     "type": "APK",
     "kind": "Directory"
   },
-  "applicationId": "com.movilizandoideas.Gestorum",
+  "applicationId": "com.movilizandoideas.gestorum",
   "variantName": "release",
   "elements": [
     {

@@ -9,4 +9,7 @@ export const colorpallet={
     gray:'#7B6F72',
     blue:'#49B6D6',
     red:'#FF5B57',
+    grayred:'#ECECEC',
+    white:'#FFFFFF',
+    shadowstyle:'#6450B0'
 }

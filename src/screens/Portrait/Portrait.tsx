@@ -215,10 +215,10 @@ const Portrait = () => {
           </View>
           <View style={tw`flex w-[340px] h-[140px] items-center justify-around`}>
 
-          {/* <Buttons
+          <Buttons
               color={colorpallet.textprimary}
               type="button"
-              text="Facial"
+              text="Evidencia Facial"
               style={tw`w-[350px] `}
               onPress={() => {
                 dispatch(setScanneds({ scanned: true,active:true }));
@@ -226,7 +226,7 @@ const Portrait = () => {
                 navigates('code', {  read: 'Inicio',start:'FacialRead' });
                 // navigates('Working', {  read: 'Inicio',start:'Inicio' });
               }}
-            /> */}
+            />
          
             
             <Buttons
