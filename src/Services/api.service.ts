@@ -44,41 +44,34 @@ class ApiService {
       },
       async (err) => {
         const originalConfig = err.config;
-    
+
         if (err.response) {
           const state = await NetInfo.fetch();
-    
+
           if (state.isConnected) {
-            if (err.response.status === 401 && !originalConfig._retry) {
-              originalConfig._retry = true;
-    
-              const token = await TokenService.getFullToken(); // Assuming this method refreshes the token
-    
-              if (token) {
-                await TokenService.setToken(token as TOkenData);
-                axios.defaults.headers.common['Authorization'] = `Bearer ${token.token}`;
-    
-                // Retry the original request with new token
-                return this.api2(originalConfig);
-              } else {
-                navigates('Login');
-              }
+            if (err.response.status == 401 && !originalConfig._retry) {
+              await TokenService.removeToken()
+              navigates('Login');
+
             }
-    
+
+
+
+          } else {
             Alert.alert('Ocurrió un problema con la solicitud. Inténtelo de nuevo más tarde.');
           }
         }
-    
+
         return Promise.reject(err);
       }
     );
-    
-
-  
 
 
 
-    
+
+
+
+
 
 
 

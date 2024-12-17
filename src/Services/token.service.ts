@@ -20,7 +20,7 @@ class TokenService {
     const tokenObject = await SecureStore.getItemAsync('user');
     const tokenString: TOkenData = tokenObject ? { ...JSON.parse(tokenObject), ...user } : user;
     await SecureStore.setItemAsync('user', JSON.stringify(tokenString));
-    axios.defaults.headers.common['Authorization'] = `Bearer ${user.token}`;
+    
   }
   
 

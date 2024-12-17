@@ -78,6 +78,7 @@ const Asistencia = () => {
     }, [geolocationAndDataEmployee]);
 
     const registerAttendance = async (cause: string) => {
+        // setLoading(true)
         const payload: PayloadReadingAsistance = {
             employee_number: id_employee as string || '',
             cause,
@@ -88,9 +89,13 @@ const Asistencia = () => {
             const response = await AsistenciaQr.postReadingAssistance(payload);
             if (!response.data.success) {
                 showToast(response.data.error as string, 'danger');
+                // setLoading(false)
             } else {
+                // si tengo guardado una foto en redux entonces ejeuctar el segundo endpoint 
+                //sino hay una foto entonces setLoading es false tambien
                 setStateNumber(stateNumber + 1)
                 showToast(response.data.message as string, "normal")
+                // setLoading(false)
             }
         } catch (error) {
             //@ts-ignore

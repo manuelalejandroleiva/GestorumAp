@@ -21,6 +21,7 @@ import Pipe from "@/src/Icons/Pipe";
 export interface DropDownItem {
   label: string;
   value: string;
+  image?:string
   metaInfo?: any;
 }
 

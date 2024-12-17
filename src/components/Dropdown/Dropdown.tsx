@@ -18,6 +18,7 @@ import { Text } from "react-native";
 export interface DropDownItem {
   label: string;
   value: string;
+  image?:string;
   metaInfo?: any;
 }
 
@@ -26,7 +27,7 @@ export const CustomDropdown = (
     lazy?: boolean;
     loading?: boolean;
     data?: DropDownItem[];
-    onSelect?: (input: string, metaInfo?: any) => void;
+    onSelect?: (input: DropDownItem, metaInfo?: any) => void;
   }
 ) => {
   useDeviceContext(tw);
@@ -87,7 +88,10 @@ export const CustomDropdown = (
           onUpdateValue(item.label);
           setSelectedItem(item);
           if (props.onSelect) {
-            props.onSelect(item.value, item.metaInfo);
+            props.onSelect({label:item.label,
+              value:item.value,
+              image:item.image
+            }, item.metaInfo);
           }
           blur();
         }
@@ -141,7 +145,7 @@ export const CustomDropdown = (
             setValue({ value: item.label });
             setSelectedItem(item); // Set the selected item immediately
             
-            if (props.onSelect) props.onSelect(item.label, item.metaInfo);
+            if (props.onSelect) props.onSelect({ label:item.label,value:item.value,image:item.image}, item.metaInfo);
             blur()
             Keyboard.dismiss();
           }}
@@ -195,7 +199,7 @@ export const CustomDropdown = (
               onSelect: (input) => {
                 setValue({ value: input.label });
                 setSelectedItem(input);
-                if (props.onSelect) props.onSelect(input.value, input.metaInfo);
+                if (props.onSelect) props.onSelect({ label:item.label,value:item.value,image:item.image}, input.metaInfo);
                 blur();
               },
             })
@@ -262,7 +266,7 @@ export const CustomDropdown = (
             style={tw.style([
               "bg-white",
               state.isFocused ? "absolute max-h-[150px]" : "hidden",
-              "w-full",
+              "w-[340px]",
               
               "border",
               

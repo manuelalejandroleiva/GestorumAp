@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
-import { Text, View, StyleSheet, TouchableOpacity, Platform, Dimensions, Image, ScrollView } from "react-native";
+import { Text, View, StyleSheet, TouchableOpacity, Platform, Dimensions, Image, ScrollView, SafeAreaView } from "react-native";
 
 import { Camera, Camera as CameraPhoto, CameraType } from "expo-camera/legacy";
 import * as FaceDetector from "expo-face-detector";
@@ -25,9 +25,12 @@ import FontAwesome from "react-native-vector-icons/FontAwesome";
 import { Rotate } from "@/src/Icons/rotate";
 import { BarCodeScanner } from 'expo-barcode-scanner';
 import { ArrowBack } from "@/src/Icons";
+import { decode as base64Decode } from 'base-64';
 import Marker, { ImageFormat, Position, TextBackgroundType } from "react-native-image-marker"
 
+
 import { FacialData, FacialDataElement, FacialDataWrapper, FacialReadData, PickFacialWrapper } from "@/src/interfaces/FacialInterface";
+import TokenService from '@/src/Services/token.service'
 
 import ThirdLayout from '@/src/layouts/ThirdLayout'
 import { CustomDropdown as DropDown } from "@/src/components/Dropdown/Dropdown";
@@ -35,6 +38,7 @@ import { DropDownItem } from "@/src/components/Common/Dropdown";
 import Lupa from "@/src/Icons/Lupa";
 import { useFieldControl } from "@/lib/Forms";
 import { DatumEmplotee } from "@/src/interfaces/QrInterface";
+import { Avatar } from "react-native-elements";
 
 
 
@@ -44,6 +48,7 @@ export function Qrcode() {
   const cameraref = useRef<CameraPhoto | null>(null);
   const refFrontCamera2 = useRef<CameraPhoto | null>(null);
   const [valDropDown, setValDropDown] = useState<string>()
+  const [connect, setConnect] = useState<string>()
 
   const refFrontCameraEvidence = useRef<CameraPhoto | null>(null)
   const [loading, setLoading] = useState<boolean>(false)
@@ -51,17 +56,22 @@ export function Qrcode() {
   const [facecamera, setFaceCamera] = useState<boolean>(false)
   const [dataFaces, setDataFaces] = useState<FacialData[]>([])
   const [progressBar, setProgressbar] = useState<number>(0)
+  const [employee, setEmployee] = useState<DatumEmplotee>()
   const [detecting, setDetecting] = useState(true);
   const [facesCount, setFacesCount] = useState(0);
   const [pictures, setPictures] = useState<string | null>()
 
   const [peopleDropdown, setPeopleDropDown] = useState<DropDownItem[]>()
+  const [peopleDropdownonly, setPeopleDropDownOnly] = useState<DropDownItem>()
 
   const route = useRoute();
   const toast = useToast()
+  const { height } = Dimensions.get('window');
+  const isSmallScreen = height < 350;
 
   const fieldcontrol = {
     search: useFieldControl<string>("", [])
+
   }
 
 
@@ -99,6 +109,8 @@ export function Qrcode() {
     const permittionGranted = statusBarcode.status === 'granted';
     await AsyncStorage.setItem('cameraPermission', permissionGranted ? 'granted' : 'denied');
     await AsyncStorage.setItem('BarCodePermission', permittionGranted ? 'granted' : 'denied');
+    const tokenconnect = await TokenService.getFullToken()
+    setConnect(tokenconnect?.connect)
 
     setHasPermission(permissionGranted);
   }, []);
@@ -219,7 +231,7 @@ export function Qrcode() {
 
 
     dispatch(setScanneds({ active: false, id_employee: data }));
-    // console.log(data)
+    
     navigates('Asistencia');
   };
 
@@ -357,13 +369,13 @@ export function Qrcode() {
           }],
           scale: 1,
           quality: 100,
-          filename: newImagePath.substring(newImagePath.lastIndexOf('/')+1,newImagePath.length),
+          filename: newImagePath.substring(newImagePath.lastIndexOf('/') + 1, newImagePath.length),
           saveFormat: ImageFormat.png,
         };
         //@ts-ignore
         const markedImage = await Marker.markText(options);
-        const structuredImage=`file://`+markedImage
-        
+        const structuredImage = `file://` + markedImage
+
         setPictures(structuredImage);
 
       } catch (error) {
@@ -407,7 +419,8 @@ export function Qrcode() {
         if (res.success) {
           const newDropdownItems = res.data.map((s: DatumEmplotee) => ({
             label: transformName(s.fullname),
-            value: s.id.toString()
+            value: s.id.toString(),
+            image: s.photo
           }));
           setLoading(false)
 
@@ -424,7 +437,7 @@ export function Qrcode() {
   };
 
 
-
+  const imageSource = peopleDropdownonly?.image?.includes('no-image') ? require('@/assets/img/imge.jpg') : { uri: peopleDropdownonly?.image };
 
 
   return (
@@ -450,9 +463,9 @@ export function Qrcode() {
           <ThirdLayout text='Evidencia Facial' route={'Inicio'} start={start} option>
             <View
               style={[
-                tw`flex-grow-1 w-full items-center justify-center `,
+                tw`flex-grow-1  `,
                 {
-                  height: 450,
+                  height: isSmallScreen ? 400 : 250, // Adjust the height based on screen height
                   width: 349,
 
                   alignItems: "center",
@@ -465,7 +478,7 @@ export function Qrcode() {
               {/* Image positioned behind the camera */}
 
               {/* Camera component */}
-              <View style={tw`flex w-[319px] items-center justify-around `}>
+              <View style={tw`flex w-[350px] items-center justify-around `}>
                 <DropDown
 
                   autoCorrect={false}
@@ -473,13 +486,20 @@ export function Qrcode() {
                   loading={loading}
                   placeholder="Buscar empleados"
                   value={fieldcontrol.search.value}
-                  style={tw`w-[319px] rounded`}
+                  style={tw`w-[340px] rounded`}
 
                   onChangeText={s => filterSearch(s)}
 
-                  onSelect={(newVal: string) => {
+                  onSelect={async (newVal: DropDownItem) => {
+                    const token = await TokenService.getFullToken()
 
-                    fieldcontrol.search.handleInputValue(newVal)
+                    setPeopleDropDownOnly({
+                      label: newVal.label,
+                      value: newVal.value,
+                      image: `https://${base64Decode(token?.connect as string)}/${newVal.image !== 'no-image' ? newVal.image : `no-image`}`
+                    })
+
+                    fieldcontrol.search.handleInputValue(newVal.label)
                   }}
                   data={peopleDropdown}
                 />
@@ -489,7 +509,7 @@ export function Qrcode() {
 
               {!stateCamera ? (
                 <TouchableOpacity
-                  style={tw`flex w-full h-[60%] bg-[${colorpallet.grayred}] my-4 items-center justify-around`}
+                  style={tw`flex w-full h-[60%] bg-[${colorpallet.grayred}]  items-center justify-around`}
                   onPress={() => setStateCamera(true)}
                 >
                   <Image source={require('@/assets/img/Camera.png')} style={tw`w-[250px]`} />
@@ -498,11 +518,11 @@ export function Qrcode() {
                 !pictures ? (
                   <CameraPhoto
                     ref={refFrontCameraEvidence}
-                    style={tw`flex w-full h-[60%] bg-black my-4`}
+                    style={tw`flex w-full h-[60%] bg-black `}
                     type={CameraType.front}
                   />
                 ) : (
-                  <View style={[tw`flex w-full h-[60%] bg-black my-4`]}>
+                  <View style={[tw`flex w-full h-[60%] bg-black `]}>
                     <Image
                       source={{ uri: pictures }}
                       style={tw`w-[350px] h-full`}
@@ -510,6 +530,17 @@ export function Qrcode() {
                   </View>
                 )
               )}
+
+              <View style={tw`flex w-full flex-row items-center justify-between`}>
+                <Image style={{ width: 75, height: 75, zIndex: 15 }} source={imageSource} />
+                <View style={tw`flex w-[250px] items-center justify-start flex-wrap pt-1 px-2`}>
+                  <Text style={tw`text-[${colorpallet.primary}] font-semibold text-lg uppercase`}>
+                    {peopleDropdownonly?.label}
+                  </Text>
+                </View>
+
+
+              </View>
 
 
 
@@ -539,6 +570,7 @@ export function Qrcode() {
 
 
             </View>
+
 
           </ThirdLayout>
 

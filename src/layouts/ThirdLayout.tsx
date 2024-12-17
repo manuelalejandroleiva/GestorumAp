@@ -42,9 +42,8 @@ const PrincipalLayout = ({ children, text, route, start,option}: Props) => {
           <View style={tw`flex flex-row w-full items-center justify-end`}></View>
         </View>
       </SafeAreaView>
-      <ScrollView
-        contentContainerStyle={tw`flex relative w-full h-full items-center justify-between ${option? `pt-2`:``}`} nestedScrollEnabled
-        
+      <ScrollView scrollToOverflowEnabled
+        contentContainerStyle={tw`flex-grow-1 relative w-full h-[750px]  items-center justify-between`} nestedScrollEnabled
       >
         {children}
       </ScrollView>
