@@ -21,8 +21,10 @@ import FontAwesome from 'react-native-vector-icons/FontAwesome';
 import moment from 'moment';
 import { AttendanceButton } from '@/src/components/Common/AttendanceButton';
 import { ScrollView } from 'react-native-gesture-handler';
-import { decode } from 'base-64';
+import { decode, encode } from 'base-64';
 import TokenService from '@/src/Services/token.service'
+import FirmaAction from '@/src/Services/FirmaActions.service'
+import { resetPicturemarked } from '@/src/Store/PictureMarked.store';
 
 interface Latitude {
     longitud: number;
@@ -37,15 +39,16 @@ const Asistencia = () => {
     const [state, setState] = useState<boolean>(false)
     const [stateNumber, setStateNumber] = useState<number>(0)
     const toast = useToast();
-    const [url,setURL]=useState<string>()
+    const [url, setURL] = useState<string>()
 
     const { id_employee } = useAppSelector((state: RootState) => state.accessSlice);
-    
-    
+    const { path } = useAppSelector((state: RootState) => state.PictureMarkedSlice);
+
+
 
     const saveData = () => {
         dispatch(setScanneds({ active: true }));
-        navigates('code', { start: 'QR',read:'Asistencia' });
+        navigates('code', { start: 'QR', read: 'Asistencia' });
     };
 
 
@@ -62,7 +65,7 @@ const Asistencia = () => {
         });
         setURL(await getURlBASe())
         const payload: QrInterface = {
-            employee_number: id_employee ? id_employee?.toString():``,
+            employee_number: id_employee ? id_employee?.toString() : ``,
         };
         if (id_employee) {
             const response = (await AsistenciaQr.postEmployeeData(payload)).data;
@@ -87,19 +90,46 @@ const Asistencia = () => {
         };
         try {
             const response = await AsistenciaQr.postReadingAssistance(payload);
+            
+
             if (!response.data.success) {
                 showToast(response.data.error as string, 'danger');
+                setState(false)
                 // setLoading(false)
             } else {
                 // si tengo guardado una foto en redux entonces ejeuctar el segundo endpoint 
                 //sino hay una foto entonces setLoading es false tambien
-                setStateNumber(stateNumber + 1)
-                showToast(response.data.message as string, "normal")
+                if (path.length > 0) {
+                    const data = new FormData()
+                    const token = await TokenService.getFullToken()
+                    //@ts-ignore
+                    data.append('id', response.data.datas.id);
+                    //@ts-ignore
+                    data.append('document', {
+                        uri: path,
+                        name: path.split('/').pop(),
+                        type: 'image/jpeg',
+                    });
+                    data.append('key', encode(`http://${decode(token?.connect as string)}/`));
+
+
+                    const response = (await FirmaAction.postMarkedImage(data)).data
+                    dispatch(resetPicturemarked())
+
+
+                } else {
+                    setStateNumber(stateNumber + 1)
+                    showToast(response.data.message as string, "normal")
+
+                }
+
                 // setLoading(false)
             }
         } catch (error) {
             //@ts-ignore
-            showToast(error.message,'error');
+            console.log(error.message)
+            //@ts-ignore
+            showToast(error.message, 'error');
         }
     };
 
@@ -113,134 +143,134 @@ const Asistencia = () => {
         });
     };
 
-   
+
 
 
     return (
         <SecondaryLayout text="ASISTENCIA DE EMPLEADOS">
-             <ScrollView showsVerticalScrollIndicator contentContainerStyle={tw`flex-grow-1 w-full flex-grow `}>
-             {!state ? <View style={tw`flex w-full items-center justify-around pt-4`}>
-                <View style={tw`flex-grow-1 w-[360px] bg-white rounded-lg items-center justify-around pt-2 shadow-lg`}>
-                    <View style={tw`flex w-full items-center flex-row justify-start`}>
-                        <Avatar
-                            size={20}
-                            rounded
-                            containerStyle={[tw`w-[80px] h-[80px] mx-4`, { zIndex: 15 }]}
-                            source={{ uri: `${url}${dataEmployee?.photo_url}` }}
-                        />
-                        <View style={tw`flex w-[200px] items-start justify-around`}>
-                            <Text style={tw`text-[${colorpallet.primary}] font-semibold text-lg uppercase`}>{dataEmployee?.fullname}</Text>
+            <ScrollView showsVerticalScrollIndicator contentContainerStyle={tw`flex-grow-1 w-full flex-grow `}>
+                {!state ? <View style={tw`flex w-full items-center justify-around pt-4`}>
+                    <View style={tw`flex-grow-1 w-[360px] bg-white rounded-lg items-center justify-around pt-2 shadow-lg`}>
+                        <View style={tw`flex w-full items-center flex-row justify-start`}>
+                            <Avatar
+                                size={20}
+                                rounded
+                                containerStyle={[tw`w-[80px] h-[80px] mx-4`, { zIndex: 15 }]}
+                                source={{ uri: `${url}${dataEmployee?.photo_url}` }}
+                            />
+                            <View style={tw`flex w-[200px] items-start justify-around`}>
+                                <Text style={tw`text-[${colorpallet.primary}] font-semibold text-lg uppercase`}>{dataEmployee?.fullname}</Text>
+                            </View>
+                        </View>
+                        <View style={tw`flex w-full items-start justify-start px-8 pt-1`}>
+                            <Text style={tw`text-[${colorpallet.primary}] text-md uppercase`}>Puesto</Text>
+                            <Text style={tw`text-[${colorpallet.primary}] font-bold text-md`}>{dataEmployee?.job || 'Cargando...'}</Text>
+
+                            <Text style={tw`text-[${colorpallet.primary}] text-md uppercase mt-2`}>Departamento</Text>
+                            <Text style={tw`text-[${colorpallet.primary}] font-bold text-md`}>{dataEmployee?.profit_name || 'Cargando...'}</Text>
+
+                            <Text style={tw`text-[${colorpallet.primary}] text-md uppercase pt-2`}>Subdepartamento</Text>
+                            <Text style={tw`text-[${colorpallet.primary}] font-semibold text-md`}>{dataEmployee?.sub_department_crew || 'Cargando...'}</Text>
                         </View>
                     </View>
-                    <View style={tw`flex w-full items-start justify-start px-8 pt-1`}>
-                        <Text style={tw`text-[${colorpallet.primary}] text-md uppercase`}>Puesto</Text>
-                        <Text style={tw`text-[${colorpallet.primary}] font-bold text-md`}>{dataEmployee?.job || 'Cargando...'}</Text>
 
-                        <Text style={tw`text-[${colorpallet.primary}] text-md uppercase mt-2`}>Departamento</Text>
-                        <Text style={tw`text-[${colorpallet.primary}] font-bold text-md`}>{dataEmployee?.profit_name || 'Cargando...'}</Text>
-
-                        <Text style={tw`text-[${colorpallet.primary}] text-md uppercase pt-2`}>Subdepartamento</Text>
-                        <Text style={tw`text-[${colorpallet.primary}] font-semibold text-md`}>{dataEmployee?.sub_department_crew || 'Cargando...'}</Text>
-                    </View>
-                </View>
-
-                <View style={tw`flex-grow-1 w-[360px] bg-white rounded-lg items-center justify-around mt-4 shadow-lg`}>
-                    <View style={tw`flex w-full items-center flex-row justify-start`}>
-                        <Text style={tw`text-[${colorpallet.primary}] font-bold text-md px-4 pt-2`}>Registro de entrada y salida</Text>
-                    </View>
-                    <View style={tw`flex-grow-1 w-full flex-row items-center justify-between`}>
-                        {dataEmployee?.reading_assistances.slice(0, 2).map((assistance, index) => {
-                            const titles = ['Entrada', 'Salida'];
-                            const types = ['entry', 'departure'];
+                    <View style={tw`flex-grow-1 w-[360px] bg-white rounded-lg items-center justify-around mt-4 shadow-lg`}>
+                        <View style={tw`flex w-full items-center flex-row justify-start`}>
+                            <Text style={tw`text-[${colorpallet.primary}] font-bold text-md px-4 pt-2`}>Registro de entrada y salida</Text>
+                        </View>
+                        <View style={tw`flex-grow-1 w-full flex-row items-center justify-between`}>
+                            {dataEmployee?.reading_assistances.slice(0, 2).map((assistance, index) => {
+                                const titles = ['Entrada', 'Salida'];
+                                const types = ['entry', 'departure'];
 
 
-                            return (
-                                <AttendanceButton
-                                    key={index}
-                                    title={titles[index]}
-                                    time={assistance.registration_time}
-                                    onpress={() => {
+                                return (
+                                    <AttendanceButton
+                                        key={index}
+                                        title={titles[index]}
+                                        time={assistance.registration_time}
+                                        onpress={() => {
 
-                                        registerAttendance(types[index]);
-
-                                    }}
-                                    isRegistered={!!assistance.registration_time}
-                                />
-                            );
-                        })}
-                    </View>
-
-                    <View style={tw`flex w-full items-center flex-row justify-start`}>
-                        <Text style={tw`text-[${colorpallet.primary}] font-bold text-sm px-4 pt-2`}>Registro de descanso/comida</Text>
-                    </View>
-                    <View style={tw`flex-grow-1 w-full flex-row items-center justify-between`}>
-                        {dataEmployee?.reading_assistances.slice(2, 4).map((assistance, index) => {
-                            const titles = ['Comida', 'Reg.Comida'];
-                            const types = ['meal_start', 'meal_end'];
-
-                            return (
-                                <AttendanceButton
-                                    key={index + 2}
-                                    title={titles[index]}
-                                    time={assistance.registration_time}
-                                    onpress={() => {
-
-                                        registerAttendance(types[index]);
-
-                                    }}
-                                    isRegistered={!!assistance.registration_time}
-                                />
-                            );
-                        })}
-                    </View>
-
-                    <View style={tw`flex w-full items-center flex-row justify-start`}>
-                        <Text style={tw`text-[${colorpallet.primary}] font-bold text-sm px-4 pt-2`}>Registro de tiempo extra</Text>
-                    </View>
-                    <View style={tw`flex-grow-1 w-full flex-row items-center justify-between`}>
-                        {dataEmployee?.reading_assistances.slice(4).map((assistance, index) => {
-                            const titles = ['HE entrada', 'HE salida'];
-                            const types = ['extra_entry', 'extra_departure'];
-
-                            return (
-                                <AttendanceButton
-                                    key={index + 4}
-                                    title={titles[index]}
-                                    time={assistance.registration_time}
-                                    onpress={() => {
-                                        if (!assistance.registration_time) {
                                             registerAttendance(types[index]);
-                                        }
-                                    }}
-                                    isRegistered={!!assistance.registration_time}
-                                />
-                            );
-                        })}
+
+                                        }}
+                                        isRegistered={!!assistance.registration_time}
+                                    />
+                                );
+                            })}
+                        </View>
+
+                        <View style={tw`flex w-full items-center flex-row justify-start`}>
+                            <Text style={tw`text-[${colorpallet.primary}] font-bold text-sm px-4 pt-2`}>Registro de descanso/comida</Text>
+                        </View>
+                        <View style={tw`flex-grow-1 w-full flex-row items-center justify-between`}>
+                            {dataEmployee?.reading_assistances.slice(2, 4).map((assistance, index) => {
+                                const titles = ['Comida', 'Reg.Comida'];
+                                const types = ['meal_start', 'meal_end'];
+
+                                return (
+                                    <AttendanceButton
+                                        key={index + 2}
+                                        title={titles[index]}
+                                        time={assistance.registration_time}
+                                        onpress={() => {
+
+                                            registerAttendance(types[index]);
+
+                                        }}
+                                        isRegistered={!!assistance.registration_time}
+                                    />
+                                );
+                            })}
+                        </View>
+
+                        <View style={tw`flex w-full items-center flex-row justify-start`}>
+                            <Text style={tw`text-[${colorpallet.primary}] font-bold text-sm px-4 pt-2`}>Registro de tiempo extra</Text>
+                        </View>
+                        <View style={tw`flex-grow-1 w-full flex-row items-center justify-between`}>
+                            {dataEmployee?.reading_assistances.slice(4).map((assistance, index) => {
+                                const titles = ['HE entrada', 'HE salida'];
+                                const types = ['extra_entry', 'extra_departure'];
+
+                                return (
+                                    <AttendanceButton
+                                        key={index + 4}
+                                        title={titles[index]}
+                                        time={assistance.registration_time}
+                                        onpress={() => {
+                                            if (!assistance.registration_time) {
+                                                registerAttendance(types[index]);
+                                            }
+                                        }}
+                                        isRegistered={!!assistance.registration_time}
+                                    />
+                                );
+                            })}
+                        </View>
+
                     </View>
-                    
-                </View>
-                <View style={tw`flex w-[360px] pt-2`}>
-                    <Buttons
-                        color='#FF5B57'
-                        type='button'
-                        text='SIGUIENTE EMPLEADO'
-                        icon
-                        onPress={() => saveData()} />
+                    <View style={tw`flex w-[360px] pt-2`}>
+                        <Buttons
+                            color='#FF5B57'
+                            type='button'
+                            text='SIGUIENTE EMPLEADO'
+                            icon
+                            onPress={() => saveData()} />
 
-                </View>
-             
-                
+                    </View>
 
-            </View> : <View style={tw`flex-1 w-full items-center justify-center py-10`}>
-              <Avatar
-                size={150}
-                rounded
-                containerStyle={[tw`w-[150px] h-[150px] mx-4 `, { zIndex: 15 }]}
-                source={require('@/assets/img/clockgestorum.gif')}
-              />
-            </View>}
-             </ScrollView>
-           
+
+
+                </View> : <View style={tw`flex-1 w-full items-center justify-center py-10`}>
+                    <Avatar
+                        size={150}
+                        rounded
+                        containerStyle={[tw`w-[150px] h-[150px] mx-4 `, { zIndex: 15 }]}
+                        source={require('@/assets/img/clockgestorum.gif')}
+                    />
+                </View>}
+            </ScrollView>
+
         </SecondaryLayout>
     );
 };

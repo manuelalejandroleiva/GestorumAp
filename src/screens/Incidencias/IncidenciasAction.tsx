@@ -90,10 +90,10 @@ const IncidenciasAction = () => {
             dispatch(resetFacial())
             navigates('IncidenciaFotografia')
 
-        }
+        }       
 
 
-
+        
     };
 
 

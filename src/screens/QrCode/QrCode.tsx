@@ -39,6 +39,7 @@ import Lupa from "@/src/Icons/Lupa";
 import { useFieldControl } from "@/lib/Forms";
 import { DatumEmplotee } from "@/src/interfaces/QrInterface";
 import { Avatar } from "react-native-elements";
+import { setPictureMarked } from "@/src/Store/PictureMarked.store";
 
 
 
@@ -63,6 +64,7 @@ export function Qrcode() {
 
   const [peopleDropdown, setPeopleDropDown] = useState<DropDownItem[]>()
   const [peopleDropdownonly, setPeopleDropDownOnly] = useState<DropDownItem>()
+
 
   const route = useRoute();
   const toast = useToast()
@@ -231,7 +233,7 @@ export function Qrcode() {
 
 
     dispatch(setScanneds({ active: false, id_employee: data }));
-    
+
     navigates('Asistencia');
   };
 
@@ -375,8 +377,10 @@ export function Qrcode() {
         //@ts-ignore
         const markedImage = await Marker.markText(options);
         const structuredImage = `file://` + markedImage
-
+        dispatch(setPictureMarked({ path: structuredImage }))
+        dispatch(setScanneds({ active: true, id_employee: peopleDropdownonly?.value }));
         setPictures(structuredImage);
+        navigates('Asistencia')
 
       } catch (error) {
         console.error('Error saving image:', error);
@@ -419,7 +423,7 @@ export function Qrcode() {
         if (res.success) {
           const newDropdownItems = res.data.map((s: DatumEmplotee) => ({
             label: transformName(s.fullname),
-            value: s.id.toString(),
+            value: s.employee_number.toString(),
             image: s.photo
           }));
           setLoading(false)
