@@ -36,7 +36,7 @@ const PrincipalLayout = ({ children, text, route, start,option}: Props) => {
               <Cross color="white" />
             </TouchableOpacity>
           </View>
-          <View style={tw`flex w-full items-center ml-[-60px] pt-4 justify-center`}>
+          <View style={tw`flex w-full items-center ml-[-60px] pt-6 justify-center`}>
             <Text style={{ color: colorpallet.textprimary }}>{text}</Text>
           </View>
           <View style={tw`flex flex-row w-full items-center justify-end`}></View>

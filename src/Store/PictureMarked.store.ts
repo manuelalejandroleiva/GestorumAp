@@ -3,13 +3,15 @@ import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
 
 export interface Picture {
-  path: string
+  path?: string,
+  ref:string
 
 
 }
 
 const initialState: Picture = {
   path: "",
+  ref:""
 
 };
 

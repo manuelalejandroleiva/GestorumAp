@@ -10,7 +10,7 @@ import { useAppDispatch, useAppSelector } from '@/src/Store/hooks';
 import { RootState } from '@/src/Store';
 import { CustomButton as Buttons } from '@/src/components/Common/Button';
 import { navigates } from '@/RootNavigation';
-import { setScanneds } from '@/src/Store/access.store';
+import { resetScanneds, setScanneds } from '@/src/Store/access.store';
 import GetLocation from 'react-native-get-location';
 import AsistenciaQr from '@/src/Services/Qr.service';
 
@@ -24,7 +24,9 @@ import { ScrollView } from 'react-native-gesture-handler';
 import { decode, encode } from 'base-64';
 import TokenService from '@/src/Services/token.service'
 import FirmaAction from '@/src/Services/FirmaActions.service'
-import { resetPicturemarked } from '@/src/Store/PictureMarked.store';
+import { resetPicturemarked, setPictureMarked } from '@/src/Store/PictureMarked.store';
+import { useRoute } from '@react-navigation/native';
+import False from '@/src/Icons/False';
 
 interface Latitude {
     longitud: number;
@@ -38,12 +40,13 @@ const Asistencia = () => {
     const [dataEmployee, setDataEmployee] = useState<DataEmpleado>();
     const [state, setState] = useState<boolean>(false)
     const [stateNumber, setStateNumber] = useState<number>(0)
-    const [idNotifier, setIdnotifier] = useState<number>()
+
     const toast = useToast();
     const [url, setURL] = useState<string>()
 
     const { id_employee } = useAppSelector((state: RootState) => state.accessSlice);
-    const { path } = useAppSelector((state: RootState) => state.PictureMarkedSlice);
+    const { path, ref } = useAppSelector((state: RootState) => state.PictureMarkedSlice);
+    
 
 
 
@@ -51,7 +54,13 @@ const Asistencia = () => {
 
     const saveData = () => {
         dispatch(setScanneds({ active: true }));
-        navigates('code', { start: 'QR', read: 'Asistencia' });
+        if (ref === 'I') {
+            dispatch(resetPicturemarked())
+            navigates('code', { start: 'Facial', read: 'Asistencia' });
+        } else {
+            navigates('code', { start: 'QR', read: 'Asistencia' });
+        }
+
     };
 
 
@@ -84,7 +93,7 @@ const Asistencia = () => {
     }, [geolocationAndDataEmployee]);
 
     const registerAttendance = async (cause: string) => {
-
+        setState(true)
         const payload: PayloadReadingAsistance = {
             employee_number: id_employee as string || '',
             cause,
@@ -101,8 +110,9 @@ const Asistencia = () => {
             } else {
                 // si tengo guardado una foto en redux entonces ejeuctar el segundo endpoint 
                 //sino hay una foto entonces setLoading es false tambien
+                setState(true)
 
-                if (path.length > 0) {
+                if (path && path.length > 0) {
                     const data = new FormData()
                     const token = await TokenService.getFullToken()
                     //@ts-ignore
@@ -129,6 +139,7 @@ const Asistencia = () => {
         } catch (error) {
             //@ts-ignore
             console.log(error.message)
+            setState(false)
             //@ts-ignore
             showToast(error.message, 'error');
         }

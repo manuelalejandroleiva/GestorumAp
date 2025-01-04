@@ -89,6 +89,7 @@ export function Qrcode() {
   const dispatch = useAppDispatch();
   const dataElement = useAppSelector((state: RootState) => state.accessSlice);
   const dataFacial = useAppSelector((state: RootState) => state.facialSlice);
+  const { path } = useAppSelector((state: RootState) => state.PictureMarkedSlice);
 
 
   const dataPicture = useAppSelector((state: RootState) => state.pictureSlice);
@@ -117,16 +118,25 @@ export function Qrcode() {
     setHasPermission(permissionGranted);
   }, []);
   useFocusEffect(
+
     useCallback(() => {
       // When the screen is focused, you can start or resume the camera
+      setLoading(true)
       setDataFaces([]);
       setProgressbar(0);
       setDetecting(true);
+      setPictures(null)
+      setStateCamera(false)
+      fieldcontrol.search.handleInputValue("")
       setFacesCount(0);
+      setPeopleDropDownOnly(undefined)
+      setLoading(false)
       return () => {
         // Cleanup logic when the screen is unfocused
         setScanned(false);
+        setLoading(false)
       };
+
     }, [])
   );
 
@@ -166,15 +176,7 @@ export function Qrcode() {
   };
 
 
-  const showToast = (msg: string, type: string) => {
-    toast.show(msg, {
-      placement: "bottom",
-      type: type,
-      duration: 3000,
-      successColor: colorpallet.red,
-      successIcon: <FontAwesome name="check" size={18} color={"white"} />,
-    });
-  };
+
 
 
 
@@ -343,49 +345,74 @@ export function Qrcode() {
 
   const handleSaveFunction = async () => {
     if (refFrontCameraEvidence.current) {
+
       try {
         const datas = await refFrontCameraEvidence.current.takePictureAsync();
         const newImagePath = datas?.uri;
-        const options = {
-          // background image
-          backgroundImage: {
-            src: newImagePath,
-            scale: 1,
-          },
-          watermarkTexts: [{
-            text: new Date().toLocaleDateString(),
-            position: {
-              position: Position.bottomCenter,
+
+        if (newImagePath) {
+          const options = {
+            // background image
+            backgroundImage: {
+              src: newImagePath,
+              scale: 1,
             },
-            style: {
-              color: colorpallet.white,
-              fontSize: 100,
-              fontName: 'Arial',
-              shadowStyle: {
-                dx: 10,
-                dy: 10,
-                radius: 10,
-                color: colorpallet.shadowstyle,
+            watermarkTexts: [{
+              text: new Date().toLocaleDateString(),
+              position: {
+                position: Position.bottomCenter,
               },
-            },
-          }],
-          scale: 1,
-          quality: 100,
-          filename: newImagePath.substring(newImagePath.lastIndexOf('/') + 1, newImagePath.length),
-          saveFormat: ImageFormat.png,
-        };
-        //@ts-ignore
-        const markedImage = await Marker.markText(options);
-        const structuredImage = `file://` + markedImage
-        
-        dispatch(setPictureMarked({ path: structuredImage }))
-        dispatch(setScanneds({ active: true, id_employee: peopleDropdownonly?.value }));
-        setPictures(structuredImage);
-        navigates('Asistencia')
+              style: {
+                color: colorpallet.white,
+                fontSize: 100,
+                fontName: 'Arial',
+                shadowStyle: {
+                  dx: 10,
+                  dy: 10,
+                  radius: 10,
+                  color: colorpallet.shadowstyle,
+                },
+              },
+            }],
+            scale: 1,
+            quality: 100,
+            filename: newImagePath.substring(newImagePath.lastIndexOf('/') + 1, newImagePath.length),
+            saveFormat: ImageFormat.png,
+          };
+
+          //@ts-ignore
+          const markedImage = await Marker.markText(options);
+          const structuredImage = `file://` + markedImage;
+          // Update the state with the new image
+          dispatch(setPictureMarked({ path: structuredImage, ref: 'I' }));
+          setStateCamera(true);
+          setPictures(structuredImage);  // Ensure this state updates properly
+        } else {
+          showToast('Debe de activar la camara y tomar una fotografia', "info");
+        }
 
       } catch (error) {
         console.error('Error saving image:', error);
       }
+
+    } else {
+      showToast('Debe de seleccionar una foto', 'danger')
+    }
+  };
+
+
+
+  const handleAcceptFunction = () => {
+    if (pictures) {
+      if (fieldcontrol.search.value.length > 0) {
+        // Navigate to the "Asistencia" page if the picture is accepted
+        dispatch(setScanneds({ active: true, id_employee: peopleDropdownonly?.value }));
+        navigates('Asistencia');
+      } else {
+        showToast('Debe de seleccionar una persona en buscar empleados ', 'info')
+      }
+    } else {
+      showToast('Debe de activar la camara presionando el boton de capturar ', 'info')
     }
   };
 
@@ -443,6 +470,15 @@ export function Qrcode() {
 
 
   const imageSource = peopleDropdownonly?.image?.includes('no-image') ? require('@/assets/img/imge.jpg') : { uri: peopleDropdownonly?.image };
+  const showToast = (msg: string, type: string) => {
+    toast.show(msg, {
+      placement: "bottom",
+      type: type,
+      duration: 3000,
+      successColor: colorpallet.red,
+      successIcon: <FontAwesome name="check" size={18} color={"white"} />,
+    });
+  };
 
 
   return (
@@ -529,7 +565,7 @@ export function Qrcode() {
                 ) : (
                   <View style={[tw`flex w-full h-[60%] bg-black `]}>
                     <Image
-                      source={{ uri: pictures }}
+                      source={{ uri: path && path }}
                       style={tw`w-[350px] h-full`}
                     />
                   </View>
@@ -554,10 +590,12 @@ export function Qrcode() {
               <View style={tw`flex flex-row w-full items-end justify-between pt-4`}>
                 <Buttons
                   type='button'
-                  text={!stateCamera ? `Capturar` : !pictures ? `Capturar` : `Aceptar`}
+                  text={pictures ? `Aceptar` : `Capturar`}
+
+
                   color={colorpallet.green}
                   style={tw`w-[166px] h-[42px] `}
-                  onPress={handleSaveFunction}
+                  onPress={pictures ? handleAcceptFunction : handleSaveFunction} // Different handlers based on the condition
                 />
                 <Buttons
                   type='button'

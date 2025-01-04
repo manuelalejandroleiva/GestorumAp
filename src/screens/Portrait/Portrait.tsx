@@ -15,6 +15,7 @@ import ArrowLeft from '@/src/Icons/ArrowLeft';
 import Cross from '@/src/Icons/Cross';
 import { CustomButton as Buttons } from '@/src/components/Common/Button';
 import IncidenciasService from '@/src/Services/Incidencias.service';
+import { setPictureMarked } from '@/src/Store/PictureMarked.store';
 
 
 interface PieDataItem {
@@ -237,6 +238,7 @@ const Portrait = () => {
               onPress={() => {
                 dispatch(setScanneds({ active: true }));
                 openCloseModal(0);
+                dispatch(setPictureMarked({ ref:'P' }));
                 navigates('code', { start: 'QR', read: 'Inicio' });
               }}
             />
