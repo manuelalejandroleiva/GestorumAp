@@ -38,11 +38,14 @@ const Asistencia = () => {
     const [dataEmployee, setDataEmployee] = useState<DataEmpleado>();
     const [state, setState] = useState<boolean>(false)
     const [stateNumber, setStateNumber] = useState<number>(0)
+    const [idNotifier, setIdnotifier] = useState<number>()
     const toast = useToast();
     const [url, setURL] = useState<string>()
 
     const { id_employee } = useAppSelector((state: RootState) => state.accessSlice);
     const { path } = useAppSelector((state: RootState) => state.PictureMarkedSlice);
+
+
 
 
 
@@ -81,17 +84,16 @@ const Asistencia = () => {
     }, [geolocationAndDataEmployee]);
 
     const registerAttendance = async (cause: string) => {
-        // setLoading(true)
+
         const payload: PayloadReadingAsistance = {
             employee_number: id_employee as string || '',
             cause,
             latitude: measures?.latitude?.toString() || '',
             longitude: measures?.longitud?.toString() || '',
         };
+
         try {
             const response = await AsistenciaQr.postReadingAssistance(payload);
-            
-
             if (!response.data.success) {
                 showToast(response.data.error as string, 'danger');
                 setState(false)
@@ -99,11 +101,12 @@ const Asistencia = () => {
             } else {
                 // si tengo guardado una foto en redux entonces ejeuctar el segundo endpoint 
                 //sino hay una foto entonces setLoading es false tambien
+
                 if (path.length > 0) {
                     const data = new FormData()
                     const token = await TokenService.getFullToken()
                     //@ts-ignore
-                    data.append('id', response.data.datas.id);
+                    data.append('id', response.data.data.id);
                     //@ts-ignore
                     data.append('document', {
                         uri: path,
@@ -111,17 +114,15 @@ const Asistencia = () => {
                         type: 'image/jpeg',
                     });
                     data.append('key', encode(`http://${decode(token?.connect as string)}/`));
-
-
-                    const response = (await FirmaAction.postMarkedImage(data)).data
-                    dispatch(resetPicturemarked())
-
-
+                    await FirmaAction.postMarkedImage(data)
+                    // dispatch(resetPicturemarked())
+                    setState(false)
                 } else {
-                    setStateNumber(stateNumber + 1)
-                    showToast(response.data.message as string, "normal")
-
+                    showToast('Debe de enviar una foto', 'danger')
+                    return;
                 }
+                setStateNumber(stateNumber + 1)
+                showToast(response.data.message as string, "normal")
 
                 // setLoading(false)
             }

@@ -30,6 +30,7 @@ class QrService {
                   },
                 
             });
+            // console.log(response)
             return response;
             
         } catch (error) {

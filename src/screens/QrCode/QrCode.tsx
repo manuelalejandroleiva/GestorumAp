@@ -377,6 +377,7 @@ export function Qrcode() {
         //@ts-ignore
         const markedImage = await Marker.markText(options);
         const structuredImage = `file://` + markedImage
+        
         dispatch(setPictureMarked({ path: structuredImage }))
         dispatch(setScanneds({ active: true, id_employee: peopleDropdownonly?.value }));
         setPictures(structuredImage);
@@ -566,6 +567,9 @@ export function Qrcode() {
                   onPress={() => {
                     setPictures(null)
                     setStateCamera(false)
+                    fieldcontrol.search.handleInputValue("")
+                    setPeopleDropDownOnly(undefined)
+
                   }}
                 />
               </View>

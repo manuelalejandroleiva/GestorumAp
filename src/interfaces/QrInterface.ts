@@ -206,7 +206,7 @@ export interface PayloadReadingAsistance {
 
 export interface CombinedResponse {
     success: boolean;            // Campo común
-    datas?: DataLatitud;        // Datos opcionales
+    data: DataLatitud;        // Datos opcionales
     error?: string;             // Error opcional
     message?: string;           // Mensaje opcional
   }
