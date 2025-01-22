@@ -377,7 +377,7 @@ export function Qrcode() {
             scale: 1,
             quality: 100,
             filename: newImagePath.substring(newImagePath.lastIndexOf('/') + 1, newImagePath.length),
-            saveFormat: ImageFormat.png,
+            saveFormat: ImageFormat.jpg,
           };
 
           //@ts-ignore
