@@ -10,6 +10,7 @@ import IncidenciasDataSlice from './IncidenciaData.store'
 import RouteSlice from './Route.store'
 import DocumentacionSlice from './documentacion.store'
 import IncidenciaFotografiaSlice from './Incidenciafotografia.store'
+import PictureMarkedSlice from './PictureMarked.store'
 
 
 
@@ -29,7 +30,8 @@ export const store = configureStore({
    RouteSlice,
    IncidenciasDataSlice,
    DocumentacionSlice,
-   IncidenciaFotografiaSlice
+   IncidenciaFotografiaSlice,
+   PictureMarkedSlice
    
   },
   

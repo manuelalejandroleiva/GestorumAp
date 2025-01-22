@@ -111,7 +111,7 @@ const Facial = () => {
         } as FacialInterface));
         navigates('FacialCamera',{
             start:'Facial',
-            read:'Registro facial'
+            read:'Identificacion Facial'
         });
     }, [dispatch]);
 
@@ -167,7 +167,7 @@ const Facial = () => {
     );
 
     return (
-        <SecondaryLayout text='Registro Facial' inputText>
+        <SecondaryLayout text='Identificacion Facial' inputText>
             {!state ?<View style={tw`flex w-full items-center justify-around`}>
                 <FilterButton />
                 <InfinityScroll

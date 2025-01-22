@@ -204,22 +204,22 @@ const Routes = () => {
 
                     }} />
 
-                <Drawer.Screen name="Registro facial" component={Facial}
+                {/* <Drawer.Screen name="Identificacion Facial" component={Facial}
                     listeners={{
                         focus: () => {
                             //temporary
-                            handleSetRoute('Working')
-                            navigates('Working', {
-                                start: 'Inicio',
-                                read: 'Inicio'
-                            })
-                            // handleSetRoute('Registro facial')
+                            // handleSetRoute('Working')
+                            // navigates('Working', {
+                            //     start: 'Inicio',
+                            //     read: 'Inicio'
+                            // })
+                            handleSetRoute('Identificacion Facial')
 
                         }
                     }}
                     options={{
                         headerShown: false
-                    }} />
+                    }} /> */}
                 <Drawer.Screen name="Login" component={Login} options={{
                     headerShown: false,
                     drawerLabel: () => null, // Oculta el ítem en el drawer

@@ -25,7 +25,8 @@
         }
       ],
       "expo-secure-store",
-      "expo-barcode-scanner"
+      "expo-barcode-scanner",
+      "react-native-image-marker"
     ],
     "android": {
       "adaptiveIcon": {

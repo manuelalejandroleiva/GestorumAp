@@ -15,6 +15,7 @@ import ArrowLeft from '@/src/Icons/ArrowLeft';
 import Cross from '@/src/Icons/Cross';
 import { CustomButton as Buttons } from '@/src/components/Common/Button';
 import IncidenciasService from '@/src/Services/Incidencias.service';
+import { setPictureMarked } from '@/src/Store/PictureMarked.store';
 
 
 interface PieDataItem {
@@ -106,7 +107,7 @@ const Portrait = () => {
       }));
       setPieData(pieData as PieDataItem[]);
     } catch (error) {
-      alert(error)
+      
       console.error('Error fetching data:', error);
     } finally {
       setState(false); // Cambia el estado después de la llamada async
@@ -218,13 +219,13 @@ const Portrait = () => {
           <Buttons
               color={colorpallet.textprimary}
               type="button"
-              text="Facial"
+              text="Evidencia Facial"
               style={tw`w-[350px] `}
               onPress={() => {
                 dispatch(setScanneds({ scanned: true,active:true }));
                 openCloseModal(0);
-                // navigates('code', {  read: 'Inicio',start:'FacialRead' });
-                navigates('Working', {  read: 'Inicio',start:'Inicio' });
+                navigates('code', {  read: 'Inicio',start:'FacialRead' });
+                // navigates('Working', {  read: 'Inicio',start:'Inicio' });
               }}
             />
          
@@ -237,6 +238,7 @@ const Portrait = () => {
               onPress={() => {
                 dispatch(setScanneds({ active: true }));
                 openCloseModal(0);
+                dispatch(setPictureMarked({ ref:'P' }));
                 navigates('code', { start: 'QR', read: 'Inicio' });
               }}
             />

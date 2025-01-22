@@ -36,8 +36,6 @@ class ApiService {
     });
     //This is the temporary
 
-  
-
 
 
     this.api2.interceptors.response.use(
@@ -51,22 +49,14 @@ class ApiService {
           const state = await NetInfo.fetch();
 
           if (state.isConnected) {
-            const token = await TokenService.getFullToken()
-            if (err.response.status === 401
-
-            ) {
-              originalConfig._retry = true;
-
-              await TokenService.setToken(token as TOkenData)
-
+            if (err.response.status == 401 && !originalConfig._retry) {
+              await TokenService.removeToken()
               navigates('Login');
 
-              return Promise.reject(err);  // Exit the interceptor for this error case
-            } else {
-
-              await TokenService.setToken(token as TOkenData)
-
             }
+
+
+
           } else {
             Alert.alert('Ocurrió un problema con la solicitud. Inténtelo de nuevo más tarde.');
           }
@@ -75,6 +65,13 @@ class ApiService {
         return Promise.reject(err);
       }
     );
+
+
+
+
+
+
+
 
 
 

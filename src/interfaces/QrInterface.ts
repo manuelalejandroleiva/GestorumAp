@@ -206,7 +206,7 @@ export interface PayloadReadingAsistance {
 
 export interface CombinedResponse {
     success: boolean;            // Campo común
-    datas?: DataLatitud;        // Datos opcionales
+    data: DataLatitud;        // Datos opcionales
     error?: string;             // Error opcional
     message?: string;           // Mensaje opcional
   }
@@ -231,4 +231,18 @@ export interface DataLatitud {
     updated_at: Date;
     user_id: number;
     virdi_terminal_id: null;
+}
+
+
+export interface ResponseEmployee {
+    data:    DatumEmplotee[];
+    message: string;
+    success: boolean;
+}
+
+export interface DatumEmplotee {
+    employee_number: string;
+    fullname:        string;
+    id:              number;
+    photo:           string;
 }

@@ -27,7 +27,7 @@ const FacialCamera = () => {
     
     
     return (
-        <ThirdLayout text='Registro Facial' route={read} start={start}>
+        <ThirdLayout text='Identificacion Facial' route={read} start={start}>
             <ScrollView contentContainerStyle={tw`flex-grow-1  w-full items-center `}>
 
                 <View style={tw`flex w-[323px] h-[80px] items-center justify-around flex-wrap pt-4`}>
