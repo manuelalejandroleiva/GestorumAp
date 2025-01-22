@@ -111,6 +111,7 @@ const Asistencia = () => {
                 // si tengo guardado una foto en redux entonces ejeuctar el segundo endpoint 
                 //sino hay una foto entonces setLoading es false tambien
                 setState(true)
+                
 
                 if (path && path.length > 0) {
                     const data = new FormData()

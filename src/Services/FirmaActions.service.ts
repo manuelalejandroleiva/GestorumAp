@@ -36,6 +36,7 @@ class FirmaServiceActions {
                     return status >= 200 && status <= 500; // default
                   },
             })
+            
             return response
             
         } catch (error) {
