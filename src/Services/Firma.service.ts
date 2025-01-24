@@ -19,6 +19,7 @@ class FirmaApiService {
         try {
             const baseUrl = await getURlBASe();
             
+            
             this.api = axios.create({
                 baseURL: baseUrl,
                 headers: {

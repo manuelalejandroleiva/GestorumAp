@@ -448,7 +448,7 @@ export function Qrcode() {
       if (search.length >= 3) {
         setLoading(true)
         const res = (await QrService.searchingPersons(search)).data;
-        if (res.success) {
+        if (res.success) {          
           const newDropdownItems = res.data.map((s: DatumEmplotee) => ({
             label: transformName(s.fullname),
             value: s.employee_number.toString(),
@@ -533,7 +533,6 @@ export function Qrcode() {
 
                   onSelect={async (newVal: DropDownItem) => {
                     const token = await TokenService.getFullToken()
-
                     setPeopleDropDownOnly({
                       label: newVal.label,
                       value: newVal.value,

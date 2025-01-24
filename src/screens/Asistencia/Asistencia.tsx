@@ -46,7 +46,7 @@ const Asistencia = () => {
 
     const { id_employee } = useAppSelector((state: RootState) => state.accessSlice);
     const { path, ref } = useAppSelector((state: RootState) => state.PictureMarkedSlice);
-    
+
 
 
 
@@ -100,6 +100,7 @@ const Asistencia = () => {
             latitude: measures?.latitude?.toString() || '',
             longitude: measures?.longitud?.toString() || '',
         };
+        
 
         try {
             const response = await AsistenciaQr.postReadingAssistance(payload);
@@ -111,7 +112,7 @@ const Asistencia = () => {
                 // si tengo guardado una foto en redux entonces ejeuctar el segundo endpoint 
                 //sino hay una foto entonces setLoading es false tambien
                 setState(true)
-                
+
 
                 if (path && path.length > 0) {
                     const data = new FormData()
@@ -125,8 +126,13 @@ const Asistencia = () => {
                         type: 'image/jpeg',
                     });
                     data.append('key', encode(`http://${decode(token?.connect as string)}/`));
-                    await FirmaAction.postMarkedImage(data)
-                    // dispatch(resetPicturemarked())
+                    const request = await FirmaAction.postMarkedImage(data)
+                    const { message} = request.data.payload
+
+                    showToast(message && message as string, "normal")
+
+
+                  
                     setState(false)
                 } else {
                     showToast('Debe de enviar una foto', 'danger')
