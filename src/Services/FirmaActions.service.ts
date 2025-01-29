@@ -29,7 +29,7 @@ class FirmaServiceActions {
 
 
     async postMarkedImage(data: FormData): Promise<AxiosResponse<ResponseIdentification>> {
-        
+
         try {
             const api = FirmaServices.getApi()
             const response = (await api).post(`/service/upload_identify`, data, {
@@ -39,7 +39,7 @@ class FirmaServiceActions {
                 },
             })
 
-            
+
 
             return response
 

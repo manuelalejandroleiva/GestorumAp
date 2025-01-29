@@ -76,7 +76,7 @@ const Portrait = () => {
       }, {});
 
       const colors = [
-        '#FF5733', // Vibrant orange
+        '#FF5734', // Vibrant orange
         '#33FF57', // Bright green
         '#3357FF', // Bright blue
         '#FF33A8', // Bright pink
@@ -119,7 +119,7 @@ const Portrait = () => {
     getData();
   }, [facialData.error]);
   
-
+  
 
   return (
     <SecondaryLayout text="INICIO">
@@ -130,6 +130,7 @@ const Portrait = () => {
           >
             {/* Avatar positioned absolutely to overlap */}
             <View style={tw`flex w-full  items-center justify-center     z-100`}>
+            
               <Avatar
                 size={120}
                 rounded
@@ -144,7 +145,7 @@ const Portrait = () => {
             {/* Rest of the content */}
             <View style={tw`flex w-full items-center justify-around mb-4 mt-10`}>
               <Text style={tw`text-[${colorpallet.primary}] font-semibold text-lg`}>Bienvenido</Text>
-              <Text style={tw`text-[${colorpallet.primary}] font-semibold text-lg`}>{data.fullname}</Text>
+              <Text style={tw`text-[${colorpallet.primary}] font-semibold `}>{data.fullname}</Text>
             </View>
           </View>
 

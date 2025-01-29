@@ -47,9 +47,10 @@ class ApiService {
 
         if (err.response) {
           const state = await NetInfo.fetch();
-
+          
           if (state.isConnected) {
-            if (err.response.status == 401 ) {
+            if (err.response.status == 401 && !originalConfig._retry ) {
+              originalConfig._retry = true;
               await TokenService.removeToken()
               navigates('Login');
 

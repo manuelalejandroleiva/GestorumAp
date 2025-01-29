@@ -35,7 +35,7 @@ export const Login = () => {
   const getUser = useCallback(async () => {
     const token = await TokenService.getFullToken();
     token?.token ? (dispatch(setUser(token.user as User)), navigates('Inicio')) : navigates('Login');
-  }, []);
+  }, [dispatch, navigates]);
 
   useEffect(() => {
     getUser();
@@ -54,24 +54,23 @@ export const Login = () => {
       // Check if the response is not null
       if (response && response.data) {
         const executeQuery = response.data;
-        const token = await TokenService.getFullToken()
-        if (token) {
-          await TokenService.setToken({
-            token: executeQuery.data.token as string || token.token,
-            connect: executeQuery.data.user.connect as string || token.connect,
-            user: executeQuery.data.user || token.user
-          });
+        console.log(executeQuery)
+       
+        await TokenService.setToken({
+          token: executeQuery.data.token as string,
+          connect: executeQuery.data.user.connect as string,
+          user: executeQuery.data.user
+        });
+        const tokensecond = await TokenService.getFullToken()
+        if (tokensecond?.token) {
+          dispatch(setUser(executeQuery.data.user));
+          Keyboard.dismiss();
+          
+          navigates('Inicio');
 
-        } else {
-          await TokenService.setToken({
-            token: executeQuery.data.token as string,
-            connect: executeQuery.data.user.connect as string,
-            user: executeQuery.data.user
-          });
         }
-        dispatch(setUser(executeQuery.data.user));
-        Keyboard.dismiss();
-        navigates('Inicio');
+
+
       } else {
         // Handle case where response is null
         showToast("Usuario o password incorrecto", "danger");
