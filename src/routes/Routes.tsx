@@ -39,6 +39,7 @@ import IncidenciasModify from '../screens/Incidencias/IncidenciasModify';
 import IncidenciasAction from '../screens/Incidencias/IncidenciasAction';
 import IncidenciasFotografia from '../screens/Incidencias/IncidenciasFotografia';
 import Working from '../screens/Facial/Working';
+import { resetToken } from '../Store/token.store';
 
 
 
@@ -55,6 +56,7 @@ const CustomDrawerContent = (props: any) => {
     const closeSession = async () => {
         await TokenService.removeToken();
         dispatch(resetUser());
+        dispatch(resetToken())
         navigates('Login')
     };
 

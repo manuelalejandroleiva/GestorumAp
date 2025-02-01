@@ -1,12 +1,12 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import SecondaryLayout from '@/src/layouts/SecondaryLayout';
 import { tw } from '@/lib';
 import { Avatar } from 'react-native-elements';
 import { colorpallet } from '@/src/color/color';
 import { ArrowFront } from '@/src/Icons/ButtonArrowFront';
 import { BarChart } from 'react-native-gifted-charts';
-import { navigates } from '@/RootNavigation';
+import { navigates, navigationRef } from '@/RootNavigation';
 import { useAppDispatch, useAppSelector } from '@/src/Store/hooks';
 import { setScanneds } from '@/src/Store/access.store';
 import { RootState } from '@/src/Store';
@@ -17,6 +17,7 @@ import { CustomButton as Buttons } from '@/src/components/Common/Button';
 import IncidenciasService from '@/src/Services/Incidencias.service';
 import { setPictureMarked } from '@/src/Store/PictureMarked.store';
 import TokenService from '@/src/Services/token.service';
+import { useFocusEffect } from '@react-navigation/native';
 
 interface PieDataItem {
   value: number;
@@ -28,7 +29,7 @@ interface PieDataItem {
 const Portrait = () => {
   const dispatch = useAppDispatch();
   const data = useAppSelector((state: RootState) => state.userSlice);
-  const facialData = useAppSelector((state: RootState) => state.facialSlice);
+  const dataToken = useAppSelector((state: RootState) => state.TokenSlice);
 
   const [token, setToken] = useState<string | null>(null);
   const [state, setState] = useState<boolean>(false);
@@ -40,17 +41,71 @@ const Portrait = () => {
     { appear: false },
   ]);
 
-  // Load token once when component mounts
-  const loadToken = useCallback(async () => {
-    const token = await TokenService.getFullToken();
-    setToken(token?.token ?? null);
-  }, []);
+
+
+
+
+
+
+
+
+
+
+  // Fetch data for incidents
+  const getData = useCallback(async () => {
+    try {
+      if (dataToken.token) {
+        setState(true); // Set loading state
+        const response = await IncidenciasService.IncidentsProfitCenter();
+        const data = response.data.data.map((s) => s.incidents);
+
+        const result = data.flat().reduce((incidentDashboard: any, item) => {
+          const { name, total } = item;
+          incidentDashboard[name] = (incidentDashboard[name] || 0) + total;
+          return incidentDashboard;
+        }, {});
+
+        const colors = [
+          '#FF5734', '#33FF57', '#3357FF', '#FF33A8', '#FFFF33', '#00FFFF',
+          '#FF6600', '#00FF00', '#FF0000', '#00FF7F', '#FF1493', '#FFD700',
+          '#ADFF2F', '#8A2BE2', '#FF6347', '#4682B4'
+        ];
+
+        const pieData = Object.entries(result).map(([name, total], index) => ({
+          value: total as number,
+          label: name,
+          topLabelComponent: () => (
+            <Text style={{ color: 'white', fontSize: 18, marginTop: 16 }}>{total as number}</Text>
+          ),
+          frontColor: colors[index % colors.length],
+        }));
+        setPieData(pieData); // Set pie chart data
+        setState(false); // Set loading state to false
+
+      }
+
+    } catch (error) {
+      console.error('Error fetching data from the portrait :', error);
+      setState(false); // Set loading state to false if there's an error
+    }
+  }, [dataToken.token]);
+
+
+
 
   useEffect(() => {
-    loadToken();
-  }, [loadToken]);
 
-  // Handle modal opening/closing
+    getData();
+
+  }, [getData]);
+
+
+
+
+
+
+
+
   const openCloseModal = (id: number) => {
     setStateManagement((prevState) =>
       prevState.map((item, index) =>
@@ -59,47 +114,6 @@ const Portrait = () => {
     );
   };
 
-
-
-  // Fetch data for incidents
-  const getData = async () => {
-    try {
-      setState(true);
-      const response = await IncidenciasService.IncidentsProfitCenter();
-      const data = response.data.data.map((s) => s.incidents);
-
-      const result = data.flat().reduce((incidentDashboard: any, item) => {
-        const { name, total } = item;
-        incidentDashboard[name] = (incidentDashboard[name] || 0) + total;
-        return incidentDashboard;
-      }, {});
-
-      const colors = [
-        '#FF5734', '#33FF57', '#3357FF', '#FF33A8', '#FFFF33', '#00FFFF',
-        '#FF6600', '#00FF00', '#FF0000', '#00FF7F', '#FF1493', '#FFD700',
-        '#ADFF2F', '#8A2BE2', '#FF6347', '#4682B4'
-      ];
-
-      const pieData = Object.entries(result).map(([name, total], index) => ({
-        value: total as number,
-        label: name,
-        topLabelComponent: () => (
-          <Text style={{ color: 'white', fontSize: 18, marginTop: 16 }}>{total as number}</Text>
-        ),
-        frontColor: colors[index % colors.length],
-      }));
-      setPieData(pieData);
-      setState(false)
-    } catch (error) {
-      console.error('Error fetching data:', error);
-    } finally {
-      setState(false);
-    }
-  };
-
-  useEffect(() => {
-    if (token) getData();
-  }, [token]);
 
   return (
     <SecondaryLayout text="INICIO">

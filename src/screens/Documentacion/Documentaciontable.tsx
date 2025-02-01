@@ -27,7 +27,7 @@ const Documentaciontable = () => {
     const [documentacion, setDocumentacions] = useState<DatumDocumentacion[]>()
     const [state, setState] = useState<boolean>(false)
     //@ts-ignore
-    const [idEmployee,setEmployeeID]=useState<number>(dataDocumentacion.idEmployee)
+    
 
     
 
