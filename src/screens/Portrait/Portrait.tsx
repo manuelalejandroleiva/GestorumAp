@@ -31,7 +31,7 @@ const Portrait = () => {
   const data = useAppSelector((state: RootState) => state.userSlice);
   const dataToken = useAppSelector((state: RootState) => state.TokenSlice);
 
-  const [token, setToken] = useState<string | null>(null);
+  
   const [state, setState] = useState<boolean>(false);
   const [pieData, setPieData] = useState<PieDataItem[]>([]);
   const [stateManagement, setStateManagement] = useState([
