@@ -5,7 +5,7 @@ import { tw } from '@/lib';
 import { Avatar } from 'react-native-elements';
 import { colorpallet } from '@/src/color/color';
 import { ArrowFront } from '@/src/Icons/ButtonArrowFront';
-import {  BarChart } from 'react-native-gifted-charts';
+import { BarChart } from 'react-native-gifted-charts';
 import { navigates } from '@/RootNavigation';
 import { useAppDispatch, useAppSelector } from '@/src/Store/hooks';
 import { setScanneds } from '@/src/Store/access.store';
@@ -38,7 +38,7 @@ const Portrait = () => {
   ]);
 
 
- 
+
 
   const openCloseModal = (id: number) => {
     setStateManagement(prevState =>
@@ -99,15 +99,15 @@ const Portrait = () => {
         label: name.toString(),
         topLabelComponent: () =>
         (
-          <Text style={{ color: 'white', fontSize: 18, marginTop: 16}}>{total as number}</Text>
+          <Text style={{ color: 'white', fontSize: 18, marginTop: 16 }}>{total as number}</Text>
         ),
         frontColor: colors[index % colors.length]
 
-       
+
       }));
       setPieData(pieData as PieDataItem[]);
     } catch (error) {
-      
+
       console.error('Error fetching data:', error);
     } finally {
       setState(false); // Cambia el estado después de la llamada async
@@ -115,11 +115,11 @@ const Portrait = () => {
   };
 
   useEffect(() => {
-    error();
+    
     getData();
-  }, [facialData.error]);
-  
-  
+  }, [data]);
+
+
 
   return (
     <SecondaryLayout text="INICIO">
@@ -130,7 +130,7 @@ const Portrait = () => {
           >
             {/* Avatar positioned absolutely to overlap */}
             <View style={tw`flex w-full  items-center justify-center     z-100`}>
-            
+
               <Avatar
                 size={120}
                 rounded
@@ -159,32 +159,32 @@ const Portrait = () => {
           </View>
 
           {!state ? (
-           <View
-           style={tw`flex w-[346px] items-center justify-between max-h-[490px] bg-[${colorpallet.primary}] rounded-lg mt-4 pb-4 shadow-md`}
-         >
-           <View style={tw`flex-grow-1 w-full items-center justify-center pt-4`}>
-             <BarChart
-               data={pieData}
-               xAxisLabelTextStyle={tw`text-white`}               
-               yAxisTextStyle={tw`text-white`}
-               adjustToWidth
-               isAnimated
-               hideRules
-               barWidth={35}               
-               
-               
-             />
-           </View>
-         
-           <View style={tw`flex w-full flex-row ml-2 items-end justify-end`}>
-             <TouchableOpacity
-               style={tw`flex items-end justify-between pt-2 pr-4`}
-               onPress={() => navigates('Incidenciass')}
-             >
-               <ArrowFront background={colorpallet.textprimary} color={colorpallet.graphcolor} />
-             </TouchableOpacity>
-           </View>
-         </View>
+            <View
+              style={tw`flex w-[346px] items-center justify-between max-h-[490px] bg-[${colorpallet.primary}] rounded-lg mt-4 pb-4 shadow-md`}
+            >
+              <View style={tw`flex-grow-1 w-full items-center justify-center pt-4`}>
+                <BarChart
+                  data={pieData}
+                  xAxisLabelTextStyle={tw`text-white`}
+                  yAxisTextStyle={tw`text-white`}
+                  adjustToWidth
+                  isAnimated
+                  hideRules
+                  barWidth={35}
+
+
+                />
+              </View>
+
+              <View style={tw`flex w-full flex-row ml-2 items-end justify-end`}>
+                <TouchableOpacity
+                  style={tw`flex items-end justify-between pt-2 pr-4`}
+                  onPress={() => navigates('Incidenciass')}
+                >
+                  <ArrowFront background={colorpallet.textprimary} color={colorpallet.graphcolor} />
+                </TouchableOpacity>
+              </View>
+            </View>
           ) : (
             <View style={tw`w-full items-center justify-center py-10`}>
               <Avatar
@@ -217,20 +217,21 @@ const Portrait = () => {
           </View>
           <View style={tw`flex w-[340px] h-[140px] items-center justify-around`}>
 
-          <Buttons
+
+            <Buttons
               color={colorpallet.textprimary}
               type="button"
               text="Evidencia Facial"
               style={tw`w-[350px] `}
               onPress={() => {
-                dispatch(setScanneds({ scanned: true,active:true }));
+                dispatch(setScanneds({ scanned: true, active: true }));
                 openCloseModal(0);
-                navigates('code', {  read: 'Inicio',start:'FacialRead' });
-                // navigates('Working', {  read: 'Inicio',start:'Inicio' });
+                navigates('code', { read: 'Inicio', start: 'FacialRead' });
+                // navigates('Working', { read: 'Inicio', start: 'Inicio' });
               }}
             />
-         
-            
+
+
             <Buttons
               color={colorpallet.blue}
               type="button"
@@ -239,7 +240,7 @@ const Portrait = () => {
               onPress={() => {
                 dispatch(setScanneds({ active: true }));
                 openCloseModal(0);
-                dispatch(setPictureMarked({ ref:'P' }));
+                dispatch(setPictureMarked({ ref: 'P' }));
                 navigates('code', { start: 'QR', read: 'Inicio' });
               }}
             />

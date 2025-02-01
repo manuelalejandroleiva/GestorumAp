@@ -100,7 +100,7 @@ const Asistencia = () => {
             latitude: measures?.latitude?.toString() || '',
             longitude: measures?.longitud?.toString() || '',
         };
-        
+
 
         try {
             const response = await AsistenciaQr.postReadingAssistance(payload);
@@ -112,8 +112,6 @@ const Asistencia = () => {
                 // si tengo guardado una foto en redux entonces ejeuctar el segundo endpoint 
                 //sino hay una foto entonces setLoading es false tambien
                 setState(true)
-
-
                 if (path && path.length > 0) {
                     const data = new FormData()
                     const token = await TokenService.getFullToken()
@@ -127,16 +125,9 @@ const Asistencia = () => {
                     });
                     data.append('key', encode(`http://${decode(token?.connect as string)}/`));
                     const request = await FirmaAction.postMarkedImage(data)
-                    const { message} = request.data.payload
-
+                    const { message } = request.data.payload
                     showToast(message && message as string, "normal")
-
-
-                  
                     setState(false)
-                } else {
-                    showToast('Debe de enviar una foto', 'danger')
-                    return;
                 }
                 setStateNumber(stateNumber + 1)
                 showToast(response.data.message as string, "normal")

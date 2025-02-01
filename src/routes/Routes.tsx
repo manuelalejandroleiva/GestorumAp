@@ -172,9 +172,9 @@ const Routes = () => {
                     options={{
                         headerShown: false
                     }} />
-                <Drawer.Screen name="Documentación" component={Documentacion}
+                <Drawer.Screen name="Estructura Documental" component={Documentacion}
                     listeners={{
-                        focus: () => handleSetRoute('Documentación')
+                        focus: () => handleSetRoute('Estructura Documental')
                     }}
                     options={{
                         headerShown: false

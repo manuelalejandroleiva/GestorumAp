@@ -70,7 +70,7 @@ const SecondaryLayout = ({ children, text, drop = false, inputText = false, trus
                     navigates('Inicio', {
                         read: false
                     })
-                } else if(currentRouteName==='Documentación') {
+                } else if(currentRouteName==='Estructura Documental') {
                     navigates('Inicio', {
                         read: false,
                     });

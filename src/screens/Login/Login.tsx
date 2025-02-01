@@ -54,8 +54,6 @@ export const Login = () => {
       // Check if the response is not null
       if (response && response.data) {
         const executeQuery = response.data;
-        console.log(executeQuery)
-       
         await TokenService.setToken({
           token: executeQuery.data.token as string,
           connect: executeQuery.data.user.connect as string,
