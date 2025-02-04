@@ -67,7 +67,7 @@ export const Login = () => {
           connect: executeQuery.data.user.connect,
           user: executeQuery.data.user,
         });
-
+        
         dispatch(setUser(executeQuery.data.user));
         dispatch(setToken({ token: executeQuery.data.token }));
 

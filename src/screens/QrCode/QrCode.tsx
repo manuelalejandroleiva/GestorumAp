@@ -57,7 +57,7 @@ export function Qrcode() {
   const [facecamera, setFaceCamera] = useState<boolean>(false)
   const [dataFaces, setDataFaces] = useState<FacialData[]>([])
   const [progressBar, setProgressbar] = useState<number>(0)
-  const [employee, setEmployee] = useState<DatumEmplotee>()
+ 
   const [detecting, setDetecting] = useState(true);
   const [facesCount, setFacesCount] = useState(0);
   const [pictures, setPictures] = useState<string | null>()
@@ -75,6 +75,8 @@ export function Qrcode() {
     search: useFieldControl<string>("", [])
 
   }
+
+  
 
 
   //@ts-ignore
@@ -127,7 +129,7 @@ export function Qrcode() {
       setDetecting(true);
       setPictures(null)
       setStateCamera(false)
-      fieldcontrol.search.handleInputValue("")
+      start === 'FacialRead' && fieldcontrol.search.handleInputValue("")
       setFacesCount(0);
       setPeopleDropDownOnly(undefined)
       setLoading(false)
@@ -604,7 +606,7 @@ export function Qrcode() {
                   onPress={() => {
                     setPictures(null)
                     setStateCamera(false)
-                    fieldcontrol.search.handleInputValue("")
+                    // fieldcontrol.search.handleInputValue("")
                     setPeopleDropDownOnly(undefined)
 
                   }}

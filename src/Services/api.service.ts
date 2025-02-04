@@ -15,10 +15,11 @@ const url = process.env.API_URL_ORIGINAL
 class ApiService {
   api: AxiosInstance;
   api2: AxiosInstance;
-  called: boolean = false;
+  
   constructor() {
 
     //This is temporary for the login functionality
+    
     this.api = axios.create({
       baseURL: baseURL,
       headers: {
