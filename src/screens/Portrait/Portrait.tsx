@@ -40,7 +40,7 @@ const Portrait = () => {
     { appear: false },
     { appear: false },
   ]);
-
+// alert(process.env.API_URL_ORIGINAL)
 
 
 

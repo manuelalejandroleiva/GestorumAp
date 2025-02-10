@@ -131,7 +131,7 @@ export function Qrcode() {
       setStateCamera(false)
       start === 'FacialRead' && fieldcontrol.search.handleInputValue("")
       setFacesCount(0);
-      setPeopleDropDownOnly(undefined)
+      start === 'FacialRead' && setPeopleDropDownOnly(undefined)
       setLoading(false)
       return () => {
         // Cleanup logic when the screen is unfocused
@@ -482,6 +482,8 @@ export function Qrcode() {
     });
   };
 
+  
+
 
   return (
     <View style={styles.container}>
@@ -607,7 +609,7 @@ export function Qrcode() {
                     setPictures(null)
                     setStateCamera(false)
                     // fieldcontrol.search.handleInputValue("")
-                    setPeopleDropDownOnly(undefined)
+                    // start === 'FacialRead' && setPeopleDropDownOnly(undefined)
 
                   }}
                 />
