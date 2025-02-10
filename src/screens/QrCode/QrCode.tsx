@@ -57,7 +57,7 @@ export function Qrcode() {
   const [facecamera, setFaceCamera] = useState<boolean>(false)
   const [dataFaces, setDataFaces] = useState<FacialData[]>([])
   const [progressBar, setProgressbar] = useState<number>(0)
-  const [employee, setEmployee] = useState<DatumEmplotee>()
+ 
   const [detecting, setDetecting] = useState(true);
   const [facesCount, setFacesCount] = useState(0);
   const [pictures, setPictures] = useState<string | null>()
@@ -75,6 +75,8 @@ export function Qrcode() {
     search: useFieldControl<string>("", [])
 
   }
+
+  
 
 
   //@ts-ignore
@@ -127,9 +129,9 @@ export function Qrcode() {
       setDetecting(true);
       setPictures(null)
       setStateCamera(false)
-      fieldcontrol.search.handleInputValue("")
+      start === 'FacialRead' && fieldcontrol.search.handleInputValue("")
       setFacesCount(0);
-      setPeopleDropDownOnly(undefined)
+      start === 'FacialRead' && setPeopleDropDownOnly(undefined)
       setLoading(false)
       return () => {
         // Cleanup logic when the screen is unfocused
@@ -448,7 +450,7 @@ export function Qrcode() {
       if (search.length >= 3) {
         setLoading(true)
         const res = (await QrService.searchingPersons(search)).data;
-        if (res.success) {
+        if (res.success) {          
           const newDropdownItems = res.data.map((s: DatumEmplotee) => ({
             label: transformName(s.fullname),
             value: s.employee_number.toString(),
@@ -479,6 +481,8 @@ export function Qrcode() {
       successIcon: <FontAwesome name="check" size={18} color={"white"} />,
     });
   };
+
+  
 
 
   return (
@@ -533,7 +537,6 @@ export function Qrcode() {
 
                   onSelect={async (newVal: DropDownItem) => {
                     const token = await TokenService.getFullToken()
-
                     setPeopleDropDownOnly({
                       label: newVal.label,
                       value: newVal.value,
@@ -605,8 +608,8 @@ export function Qrcode() {
                   onPress={() => {
                     setPictures(null)
                     setStateCamera(false)
-                    fieldcontrol.search.handleInputValue("")
-                    setPeopleDropDownOnly(undefined)
+                    // fieldcontrol.search.handleInputValue("")
+                    // start === 'FacialRead' && setPeopleDropDownOnly(undefined)
 
                   }}
                 />

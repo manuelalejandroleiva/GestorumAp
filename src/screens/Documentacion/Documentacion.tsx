@@ -19,20 +19,25 @@ import { useRoute } from '@react-navigation/native'
 const Documentacion = () => {
   const dispatch = useAppDispatch()
   const [dataEmployee, setDataEmployee] = useState<EmployeeEnrolle[]>()
-  
+
   const [state, setState] = useState<boolean>(false)
   const [dataStateCopy, setDataStateCopy] = useState<EmployeeEnrolle[]>([]);
+  const dataToken = useAppSelector((state: RootState) => state.TokenSlice);
 
   const searchData = useAppSelector((state: RootState) => state.IncidenciasListSlice);
 
 
   const getEmployee = useCallback(async () => {
-    setState(true)
-    const employee = (await Employees.getEnrolleEmployees()).data
-    setDataEmployee(employee.data)
-    setDataStateCopy(employee.data)
-    setState(false)
-  }, []);
+    if (dataToken.token) {
+      setState(true)
+      const employee = (await Employees.getEnrolleEmployees()).data
+      setDataEmployee(employee.data)
+      setDataStateCopy(employee.data)
+      setState(false)
+
+    }
+
+  }, [dataToken.token]);
 
 
   const handleSearch = useCallback(() => {
@@ -114,7 +119,7 @@ const Documentacion = () => {
 
       {!state ? <InfinityScroll
         data={dataEmployee as EmployeeEnrolle[]}
-        Component={renderItem}   style={tw`mb-[60px]`} />
+        Component={renderItem} style={tw`mb-[60px]`} />
         :
         <View style={tw`flex-1 w-full items-center justify-center py-10`}>
           <Avatar

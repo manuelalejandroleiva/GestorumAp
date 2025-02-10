@@ -19,23 +19,30 @@ import SweetAlert from 'react-bootstrap-sweetalert'; // Ensure this is a valid R
 import { useToast } from 'react-native-toast-notifications';
 import { colorpallet } from '@/src/color/color';
 import axios from 'axios';
+import { setToken } from '@/src/Store/token.store';
 
 
 export const Login = () => {
   const [isSecureEntry, setIsSecureEntry] = useState(true);
   const dispatch = useAppDispatch();
+
   const toast = useToast()
   const userData = {
-    email: useFieldControl<string>("eacosta@gestorumrh.com", []),
-    password: useFieldControl<string>("1,<mJVE1=n2", []),
+    email: useFieldControl<string>("", []),
+    password: useFieldControl<string>("", []),
     error: useFieldControl<boolean>(false, [])
   };
 
 
   const getUser = useCallback(async () => {
     const token = await TokenService.getFullToken();
-    token?.token ? (dispatch(setUser(token.user as User)), navigates('Inicio')) : navigates('Login');
-  }, []);
+
+    token?.token ?
+      (dispatch(setUser(token.user as User)),
+        dispatch(setToken({ token: token.token })),
+        navigates('Inicio'))
+      : navigates('Login');
+  }, [dispatch, navigates]);
 
   useEffect(() => {
     getUser();
@@ -45,50 +52,46 @@ export const Login = () => {
     const userPayload: AuthInput = {
       user: {
         email: userData.email.value,
-        password: userData.password.value
-      }
+        password: userData.password.value,
+      },
     };
 
     try {
       const response = await AuthService.login(userPayload);
-      // Check if the response is not null
+
       if (response && response.data) {
         const executeQuery = response.data;
-        const token = await TokenService.getFullToken()
-        if (token) {
-          await TokenService.setToken({
-            token: executeQuery.data.token as string || token.token,
-            connect: executeQuery.data.user.connect as string || token.connect,
-            user: executeQuery.data.user || token.user
-          });
 
-        } else {
-          await TokenService.setToken({
-            token: executeQuery.data.token as string,
-            connect: executeQuery.data.user.connect as string,
-            user: executeQuery.data.user
-          });
-        }
+        await TokenService.setToken({
+          token: executeQuery.data.token,
+          connect: executeQuery.data.user.connect,
+          user: executeQuery.data.user,
+        });
+        
         dispatch(setUser(executeQuery.data.user));
+        dispatch(setToken({ token: executeQuery.data.token }));
+
         Keyboard.dismiss();
         navigates('Inicio');
       } else {
-        // Handle case where response is null
         showToast("Usuario o password incorrecto", "danger");
       }
     } catch (error: any) {
       if (axios.isAxiosError(error)) {
-        if (error.response?.status === 502) {
-          showToast("No existe conexión a internet", "danger");
-        } else if (error.response?.status === 401) {
-          showToast("Credenciales inválidas", "danger");
-        }
+        const { status } = error.response ?? {};
+        const errorMessage = status === 502
+          ? "No existe conexión a internet"
+          : status === 401
+            ? "Credenciales inválidas"
+            : "Ocurrió un error inesperado";
+        showToast(errorMessage, "danger");
       } else {
         console.error('Unexpected error:', error);
         showToast("Ocurrió un error inesperado", "danger");
       }
     }
   };
+
   const showToast = (msg: string, type: string) => {
     toast.show(msg, {
       placement: "bottom",

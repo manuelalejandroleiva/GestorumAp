@@ -15,10 +15,11 @@ const url = process.env.API_URL_ORIGINAL
 class ApiService {
   api: AxiosInstance;
   api2: AxiosInstance;
-  called: boolean = false;
+  
   constructor() {
 
     //This is temporary for the login functionality
+    
     this.api = axios.create({
       baseURL: baseURL,
       headers: {
@@ -46,20 +47,17 @@ class ApiService {
         const originalConfig = err.config;
 
         if (err.response) {
-          const state = await NetInfo.fetch();
+          
+          if (err.response.status == 401 && !originalConfig._retry) {
+            originalConfig._retry = true;
+            await TokenService.removeToken()
+            navigates('Login');
 
-          if (state.isConnected) {
-            if (err.response.status == 401 && !originalConfig._retry) {
-              await TokenService.removeToken()
-              navigates('Login');
-
-            }
-
-
-
-          } else {
-            Alert.alert('Ocurrió un problema con la solicitud. Inténtelo de nuevo más tarde.');
           }
+
+
+
+
         }
 
         return Promise.reject(err);

@@ -29,6 +29,7 @@ const Enrolar = () => {
     const [rollState, setRollState] = useState<boolean>(false);
     const [state, setState] = useState<boolean>(false)
     const searchData = useAppSelector((state: RootState) => state.IncidenciasListSlice);
+    const dataToken = useAppSelector((state: RootState) => state.TokenSlice);
     const dispatch = useAppDispatch();
     const toast = useToast()
     const [employeeEnrolled, setEmployeeEnrolled] = useState<EmployeeEnrolle[]>([]);
@@ -37,26 +38,30 @@ const Enrolar = () => {
 
     const getEmployeeEnrolled = useCallback(async () => {
         try {
-            setState(true)
-            const response = await EnrolarService.getEnrolleEmployees();
-            const data = response.data.data;
+            if (dataToken.token) {
+                setState(true)
+                const response = await EnrolarService.getEnrolleEmployees();
+                const data = response.data.data;
 
-            // Filtrar según rollState
-            const filteredEmployees = !rollState
-                ? data.filter(x => !x.has_enrolled) // Mostrar solo no inscritos cuando rollState es false
-                : data.filter(x => x.has_enrolled); // Mostrar solo inscritos cuando rollState es true
+                // Filtrar según rollState
+                const filteredEmployees = !rollState
+                    ? data.filter(x => !x.has_enrolled) // Mostrar solo no inscritos cuando rollState es false
+                    : data.filter(x => x.has_enrolled); // Mostrar solo inscritos cuando rollState es true
 
-            setEmployeeEnrolled(filteredEmployees);
-            setDataStateCopy(filteredEmployees); // Copiar la lista filtrada en dataStateCopy
-            setDataCopy(data); // Mantener una copia del conjunto completo de datos
-            setState(false)
+                setEmployeeEnrolled(filteredEmployees);
+                setDataStateCopy(filteredEmployees); // Copiar la lista filtrada en dataStateCopy
+                setDataCopy(data); // Mantener una copia del conjunto completo de datos
+                setState(false)
+
+            }
+
         } catch (error) {
             console.error('Error fetching employees:', error);
         }
-    }, [rollState, route]);
+    }, [rollState, dataToken.token]);
 
     const handleSearch = useCallback(() => {
-        if (searchData.empleadossearch && searchData.empleadossearch.length>0) {
+        if (searchData.empleadossearch && searchData.empleadossearch.length > 0) {
             const filteredIncidencias = dataCopy.filter(x =>
                 //@ts-ignore
                 x.fullname.toLowerCase().includes(searchData.empleadossearch.toLowerCase())
@@ -64,8 +69,8 @@ const Enrolar = () => {
             setDataStateCopy(filteredIncidencias);
         } else {
             const filteredEmployees = !rollState
-            ? dataCopy.filter(x => !x.has_enrolled) // Mostrar solo no inscritos cuando rollState es false
-            : dataCopy.filter(x => x.has_enrolled); // Mostrar solo inscritos cuando rollState es true
+                ? dataCopy.filter(x => !x.has_enrolled) // Mostrar solo no inscritos cuando rollState es false
+                : dataCopy.filter(x => x.has_enrolled); // Mostrar solo inscritos cuando rollState es true
 
             setDataStateCopy([...filteredEmployees])
         }

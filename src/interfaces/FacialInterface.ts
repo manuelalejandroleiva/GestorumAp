@@ -74,3 +74,14 @@ export interface LocationInterfaces{
     accuracy:number
 
 }
+
+
+
+export interface ResponseIdentification {
+    payload: Payload;
+    success: boolean;
+}
+
+export interface Payload {
+    message: string;
+}
