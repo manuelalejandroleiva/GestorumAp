@@ -2,11 +2,9 @@ import axios, { AxiosInstance } from "axios";
 
 import TokenService from "./token.service";
 import { navigates } from "@/RootNavigation";
+import { Platform } from "react-native";
 
-import Toast from 'react-native-toast-message';
-import NetInfo from '@react-native-community/netinfo';
-import { Alert } from "react-native";
-import { TOkenData } from "../interfaces/AuthInterfaces";
+
 
 
 const baseURL = process.env.API_URL_LOGIN;
@@ -25,6 +23,7 @@ class ApiService {
       headers: {
         Accept: "application/json",
         "Content-Type": "application/json",
+        ...(Platform.OS === "ios" && { "iOS-App": "User-Agent" }),
       },
     });
     //This is the original
@@ -33,9 +32,19 @@ class ApiService {
       headers: {
         Accept: "application/json",
         "Content-Type": "application/json",
+        ...(Platform.OS === "ios" && { "iOS-App": "User-Agent" }),
       },
     });
     //This is the temporary
+
+
+    this.api2.interceptors.request.use(
+      async (config) => {
+        console.log("Request Headers (iOS):", config.headers);
+        return config;
+      },
+      (error) => Promise.reject(error)
+    );
 
 
 
@@ -45,9 +54,7 @@ class ApiService {
       },
       async (err) => {
         const originalConfig = err.config;
-
-        if (err.response) {
-          
+        if (err.response) {          
           if (err.response.status == 401 && !originalConfig._retry) {
             originalConfig._retry = true;
             await TokenService.removeToken()
