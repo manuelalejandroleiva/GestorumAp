@@ -1,4 +1,4 @@
-import { AxiosResponse } from "axios";
+import { Axios, AxiosResponse } from "axios";
 import ApiService from "./api.service";
 import AxiosHeaders from "./axiosheaders.service";
 import { ProfitCenter, IncidentsInterface, PayloadIncidencias, IncidenciasList, LastIncidenceId, IncidenciasLast, IncidenciasListData } from "../interfaces/IncidenciasInterface";
@@ -23,10 +23,13 @@ class IncidenciasService {
 
     async IncidentsProfitCenter(): Promise<AxiosResponse<ProfitCenter>> {
         
+        const headers = await AxiosHeaders.headersWithCredentials()
+        console.log(headers)
         
         try {
-            const response = await ApiService.api2.get('/incidents_by_profit_center', {
-                headers: (await AxiosHeaders.headersWithCredentials())
+            const response = await ApiService.api2.get<any>('/incidents_by_profit_center', {
+                headers: headers,
+                withCredentials:true
             });
             return response;
 
@@ -72,6 +75,7 @@ class IncidenciasService {
         } catch (error) {
             
             //@ts-ignore
+                    
             throw new Error(error.message)
 
         }

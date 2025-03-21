@@ -9,8 +9,8 @@ import { Alert } from "react-native";
 import { TOkenData } from "../interfaces/AuthInterfaces";
 
 
-const baseURL = process.env.API_URL_LOGIN;
-const url = process.env.API_URL_ORIGINAL
+const baseURL = process.env.API_URL_LOGIN ?? 'https://api.gestorumael.com';
+const url = process.env.API_URL_ORIGINAL  ?? 'https://api.gestorumael.com/api/v2'
 
 class ApiService {
   api: AxiosInstance;
@@ -50,7 +50,7 @@ class ApiService {
           
           if (err.response.status == 401 && !originalConfig._retry) {
             originalConfig._retry = true;
-            await TokenService.removeToken()
+            
             navigates('Login');
 
           }
