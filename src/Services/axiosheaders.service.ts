@@ -1,4 +1,6 @@
+import { Platform } from "react-native";
 import TokenService from "./token.service";
+import { decode } from "base-64";
 
 
 
@@ -9,6 +11,7 @@ import TokenService from "./token.service";
 export const defaultHeaders = {
   Accept: "application/json",
   "Content-Type": "application/json",
+  "os": Platform.OS === 'ios' ? 'ios': 'android'
 };
 
 // Headers with Data
@@ -34,11 +37,15 @@ const headersWithCredentials = async () => {
   //Get token to Log In
   const token = await (TokenService.getFullToken());
  
-  return {
+  
+  return  {
     ...defaultHeaders,
     Authorization: `Bearer ${token?.token}`,
-    "X-API-TOKEN": `${token?.connect}`
+    ...(Platform.OS === 'ios' 
+    ? { "X-API-TOKEN": decode(token?.connect as string) } 
+    : { "X-API-TOKEN": token?.connect  })
   };
+ 
 }
 
 

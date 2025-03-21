@@ -18,6 +18,7 @@
     "Buffer": "^0.0.0",
     "axios": "^1.7.2",
     "base-64": "^1.0.0",
+    "buffer": "^6.0.3",
     "eventemitter3": "^5.0.1",
     "expo": "~51.0.37",
     "expo-barcode-scanner": "~13.0.1",

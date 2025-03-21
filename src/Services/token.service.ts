@@ -1,6 +1,6 @@
 import * as SecureStore from 'expo-secure-store';
 import { TOkenData } from '../interfaces/AuthInterfaces';
-import axios from 'axios';
+
 
 class TokenService {
   async getFullToken(): Promise<TOkenData | null> {

@@ -61,12 +61,13 @@ export const Login = () => {
 
       if (response && response.data) {
         const executeQuery = response.data;
-
+        
         await TokenService.setToken({
           token: executeQuery.data.token,
           connect: executeQuery.data.user.connect,
           user: executeQuery.data.user,
         });
+       
         
         dispatch(setUser(executeQuery.data.user));
         dispatch(setToken({ token: executeQuery.data.token }));

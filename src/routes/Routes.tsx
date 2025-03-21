@@ -5,7 +5,7 @@ import { Login } from '../screens/Login';
 import Portrait from '../screens/Portrait/Portrait';
 import { createDrawerNavigator, DrawerContentScrollView, DrawerItemList } from '@react-navigation/drawer';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { tw } from '@/lib';
+import { tw } from '../../lib';
 
 import { Avatar } from 'react-native-elements';
 import { Lines } from '../Icons/Line';
