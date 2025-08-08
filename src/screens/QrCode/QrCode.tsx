@@ -270,7 +270,7 @@ export function Qrcode() {
   //     }, []);
 
   //     //@ts-ignore
-  //     const processedFaces = facedetected.map(face => {
+  //     const processedFaces = facedetectrelativeed.map(face => {
   //       const { bounds, ...rest } = face;
   //       return rest;
   //     });
